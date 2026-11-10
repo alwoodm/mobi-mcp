@@ -1,0 +1,40 @@
+{
+  "browser": {
+    "mode": "connect",
+    "cdp_endpoint": "http://127.0.0.1:9222",
+    "target_id": "WSTAW_AKTUALNY_TARGET_ID"
+  },
+  "start_url": {
+    "url": "https://school.example/dziennik/mapastrony"
+  },
+  "actions": [
+    {
+      "step_id": "grades_current",
+      "action": "goto",
+      "destination": {
+        "url": "https://school.example/dziennik/oceny"
+      },
+      "wait_until": "load",
+      "timeout_ms": 15000
+    },
+    {
+      "step_id": "grades_final",
+      "action": "goto",
+      "destination": {
+        "url": "https://school.example/dziennik/oceny/",
+        "query": [
+          {
+            "name": "koncowe",
+            "value": {"source": "literal", "value": "true"}
+          }
+        ]
+      },
+      "wait_until": "load",
+      "timeout_ms": 15000
+    }
+  ],
+  "capture": {
+    "after_each_step": ["dom", "url"],
+    "events": []
+  }
+}

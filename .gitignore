@@ -1,0 +1,24 @@
+# Local account data and research captures.
+/private-export/
+/private-data/
+/analysis/
+/exports/
+/captures/
+/downloads/
+
+# Authentication and browser state.
+/.env
+/.env.*
+!/.env.example
+/browser-profiles/
+/chrome-profile/
+/playwright/.auth/
+**/storage-state*.json
+**/auth-state*.json
+**/cookies*.json
+*.har
+
+# Local dependencies and caches.
+/node_modules/
+__pycache__/
+*.pyc
