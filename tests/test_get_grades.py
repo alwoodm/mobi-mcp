@@ -2,7 +2,9 @@ import unittest
 
 import httpx
 
-from get_grades import MobiError, login, parse_grades, request
+from mobidziennik.errors import MobiError
+from mobidziennik.client import login, request
+from mobidziennik.parser import parse_grades
 
 HTML = '''<table><tr class="subject"><td>Matematyka</td><td>
 <div class="page-marks-prt-mrk" data-id="42">4+</div>
@@ -16,17 +18,17 @@ class GradesTests(unittest.TestCase):
     def test_template_and_summary_deduplication(self):
         grades = parse_grades(HTML)
         self.assertEqual(len(grades), 1)
-        self.assertEqual(grades[0]['display_value'], '4+')
-        self.assertEqual(grades[0]['subject'], 'Matematyka')
-        self.assertEqual(grades[0]['details'], ['Ocena: 4+', 'Waga: 2'])
+        self.assertEqual(grades[0].display_value, '4+')
+        self.assertEqual(grades[0].subject, 'Matematyka')
+        self.assertEqual(grades[0].details, ['Ocena: 4+', 'Waga: 2'])
 
     def test_description_from_adjacent_cell_and_category(self):
         html = HTML.replace('<table>\n<tr>', '<div class="acc-elm"><div class="acc-elm-head-left">Sprawdzian</div><table>\n<tr><td>Równania liniowe</td>')
         html = html.replace('</table></template>', '</table></div></template>')
         grade = parse_grades(html)[0]
-        self.assertEqual(grade['description'], 'Równania liniowe')
-        self.assertEqual(grade['category'], 'Sprawdzian')
-        from get_grades import format_grades
+        self.assertEqual(grade.description, 'Równania liniowe')
+        self.assertEqual(grade.category, 'Sprawdzian')
+        from mobidziennik.formatting import format_grades
         self.assertIn('Opis: Równania liniowe', format_grades([grade]))
 
     def test_login_page_is_not_empty_grades(self):
