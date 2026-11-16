@@ -4,11 +4,10 @@ from decimal import Decimal
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 
-class Model(BaseModel):
-    model_config = ConfigDict(extra='forbid', hide_input_in_errors=True)
+from .common import Model, Entity, NamedRef, SourceRef, Text, Number
 
 
-class Grade(Model):
+class Grade(Entity):
     source_id: str = Field(min_length=1)
     subject: str = Field(min_length=1)
     display_value: str = Field(min_length=1)
@@ -32,3 +31,13 @@ class GradesResponse(Model):
     observed_at: AwareDatetime
     scope: str = 'Oceny cząstkowe obecne w widoku /mobile/oceny'
     grades: list[Grade]
+
+
+class ClassificationGrade(Entity):
+    subject: NamedRef
+    display_value: Text
+    kind_raw: Text
+    term: SourceRef | None = None
+    numeric_value: Number | None = None
+    author: NamedRef | None = None
+    entered_at: AwareDatetime | None = None

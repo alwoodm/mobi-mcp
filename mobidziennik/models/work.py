@@ -1,0 +1,47 @@
+from pydantic import AwareDatetime
+from .common import Entity, NamedRef, Period, SourceRef, Text
+from .messages import Attachment
+
+
+class Assignment(Entity):
+    title: Text
+    description: str | None = None
+    subject: NamedRef | None = None
+    author: NamedRef | None = None
+    due: Period | None = None
+    assigned_at: AwareDatetime | None = None
+    attachments: list[Attachment] | None = None
+
+
+class Submission(Entity):
+    assignment: SourceRef
+    student: SourceRef | None = None
+    author: NamedRef | None = None
+    body_text: str | None = None
+    submitted_at: AwareDatetime | None = None
+    feedback: str | None = None
+    attachments: list[Attachment] | None = None
+
+
+class AssignmentStudent(Entity):
+    assignment: SourceRef
+    student: SourceRef
+    is_completed: bool | None = None
+
+
+class Assessment(Entity):
+    kind_raw: Text
+    period: Period
+    subject: NamedRef | None = None
+    description: str | None = None
+    author: NamedRef | None = None
+    announced_at: AwareDatetime | None = None
+
+
+class CalendarEvent(Entity):
+    title: Text
+    period: Period
+    description: str | None = None
+    kind_raw: str | None = None
+    related_record: SourceRef | None = None
+    is_synthetic: bool | None = None

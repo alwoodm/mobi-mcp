@@ -56,7 +56,7 @@ Dokumentacja sprawdzona przez Context7: [HTTPX](https://github.com/encode/httpx/
 - `mobidziennik/client.py` — sesja HTTP, logowanie i `get_grades()`.
 - `mobidziennik/parser.py` — odczyt HTML do listy modeli `Grade`.
 - `mobidziennik/normalization.py` — interpretacja jawnych wartości i polskich dat.
-- `mobidziennik/models.py` — modele Pydantic v2: `Grade`, `GradesResponse`.
+- `mobidziennik/models/` — wspólne modele Pydantic v2 dla działów dziennika.
 - `mobidziennik/formatting.py` i `cli.py` — prezentacja i obsługa komendy.
 - `get_grades.py` — dotychczasowy punkt uruchomienia.
 
@@ -71,3 +71,5 @@ Niepoprawne wartości są błędem walidacji, nie są po cichu pomijane.
 Wersja Pydantic z lockfile: 2.14.3. Implementacja oparta na dokumentacji
 [Pydantic v2.14.1](https://github.com/pydantic/pydantic/blob/v2.14.1/docs/concepts/models.md)
 sprawdzonej przez Context7. API, baza i MCP pozostają kolejnymi etapami.
+
+Opis kontraktów, zakresu i ograniczeń: [Modele domenowe](docs/domain-models.md).
