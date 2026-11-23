@@ -250,6 +250,64 @@ def get_message(
     return "\n".join(lines)
 
 
+@mcp.tool(annotations=READ_ONLY, structured_output=False)
+@_school_errors
+def list_homework(
+    subject: Subject = None,
+    due_from: Annotated[str | None, Field(description="Earliest due date, ISO, inclusive.")] = None,
+    due_to: Annotated[str | None, Field(description="Latest due date, ISO, inclusive.")] = None,
+    include_archived: Annotated[
+        bool, Field(description="Also read the archive (archiwalne), up to 10 pages.")
+    ] = False,
+    limit: Limit = render.DEFAULT_LIMIT,
+    refresh: Refresh = False,
+) -> str:
+    """List homework (zadania domowe), upcoming first then past newest first: ID, due date,
+    subject, title start, done state, teacher. Use get_homework for the full text."""
+    limit = render.clamp_limit(limit)
+    start, end = render.date_range(due_from, due_to)
+    tasks, fetched_at, stale = service().homework(include_archived, refresh)
+    if subject:
+        try:
+            subject = render.pick(subject, [t.subject.name for t in tasks if t.subject], "subject")
+        except render.ToolInputError as error:
+            if include_archived:
+                raise
+            raise render.ToolInputError(
+                f"{error} Subjects that only have archived tasks need include_archived=True."
+            ) from None
+    today = service().today()
+    matching = [
+        t
+        for t in tasks
+        if (subject is None or (t.subject and t.subject.name == subject))
+        and render.within(render.homework_day(t), start, end)
+    ]
+    matching.sort(key=lambda t: render.homework_sort_key(t, today))
+    lines = [render.homework_line(t) for t in matching[:limit]]
+    return render.rows(lines, len(matching), limit, fetched_at, stale)
+
+
+@mcp.tool(annotations=READ_ONLY, structured_output=False)
+@_school_errors
+def get_homework(
+    id: Annotated[str, Field(description="Homework ID from list_homework.")],
+    max_chars: Annotated[
+        int,
+        Field(
+            ge=1, description="Longest text block; the task text and each answer are cut apiece."
+        ),
+    ] = 6000,
+    refresh: Refresh = False,
+) -> str:
+    """Show one homework task (zadanie domowe): full text, existing answers and attachment IDs.
+    Never sends or changes an answer."""
+    (task, *_), answers, fetched_at, stale = service().homework_detail(id, refresh)
+    return "\n".join(
+        [*render.homework(id, task, answers, max_chars), render.freshness(fetched_at, stale)]
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="mobiDziennik MCP server (read-only).")
     parser.add_argument("--transport", choices=["stdio", "http"], default="stdio")

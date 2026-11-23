@@ -88,7 +88,7 @@ def parse_message_list(html: str) -> tuple[list[MessageSummary], str | None]:
     return messages, str(href) if href else None
 
 
-def _plain(body: Tag) -> str:
+def plain(body: Tag) -> str:
     """Body as plain text: one line per block, list items as "- ", links as `text (url)`."""
     for link in body.select("a[href]"):
         label, href = text(link), str(link["href"])
@@ -167,7 +167,7 @@ def parse_message(html: str) -> Message:
     return Message(
         subject=text(heading),
         sender=sender,
-        body_text=_plain(body),
+        body_text=plain(body),
         recipients=recipients,
         attachments=[_attachment(a) for a in soup.select("ul#zalaczniki a.link1")],
     )

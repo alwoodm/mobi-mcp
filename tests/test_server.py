@@ -54,6 +54,20 @@ PAGES |= {
     ("/dziennik/wiadomosciwyslane/", ""): (MESSAGES / "wyslane.html").read_text(),
     ("/dziennik/wiadodebrana", "id=10148"): (MESSAGES / "odebrana-4-zalaczniki.html").read_text(),
 }
+HOMEWORK = Path(__file__).parent / "fixtures" / "homework"
+_DETAIL = "/dziennik/wyslijzadanie/"
+PAGES |= {
+    ("/dziennik/zadaniadomowe", ""): (HOMEWORK / "zadaniadomowe.html").read_text(),
+    ("/dziennik/zadaniadomowearchiwalne", ""): (
+        HOMEWORK / "zadaniadomowearchiwalne.html"
+    ).read_text(),
+    (_DETAIL, "id_zadania=10189&o=zadaniadomowe&uczen=10083"): (
+        HOMEWORK / "zadanie-zalacznik.html"
+    ).read_text(),
+    (_DETAIL, "id_zadania=10191&o=zadaniadomowe&strona=1&uczen=10083"): (
+        HOMEWORK / "zadanie.html"
+    ).read_text(),
+}
 ROW = re.compile(r"^\d+ \| ")
 ROW_DATE = re.compile(r"^\d{4}-\d\d-\d\d\|")
 
@@ -102,6 +116,8 @@ def test_tools_are_read_only() -> None:
         "get_timetable",
         "list_messages",
         "get_message",
+        "list_homework",
+        "get_homework",
     }
     for tool in tools.values():
         assert tool.annotations.read_only_hint is True
@@ -110,6 +126,7 @@ def test_tools_are_read_only() -> None:
     assert "(frekwencja)" in tools["get_attendance"].description
     assert "(plan lekcji)" in tools["get_timetable"].description
     assert "(wiadomości)" in tools["list_messages"].description
+    assert "(zadania domowe)" in tools["list_homework"].description
 
 
 def test_default_call_returns_at_most_20_rows() -> None:
@@ -462,3 +479,40 @@ def _full_body() -> str:
         .split("\n\n", 1)[1]
         .split("\nAttachment", 1)[0]
     )
+
+
+def test_homework_lists_upcoming_first_then_the_past_newest_first() -> None:
+    error, text = call({"include_archived": True}, "list_homework")
+    ids = [line.split(" | ")[0] for line in text.splitlines() if ROW.match(line)]
+    assert not error
+    # Today is 2026-11-23: all are past, so newest due date first.
+    assert ids[:3] == ["10190", "10189", "10191"]
+    assert len(text) < 2500
+
+
+def test_homework_default_skips_the_archive_and_filters_narrow() -> None:
+    _, text = call({}, "list_homework")
+    assert len([line for line in text.splitlines() if ROW.match(line)]) == 2
+    _, text = call({"subject": "J. NIEMIECKI"}, "list_homework")
+    assert "include_archived" in text  # a subject that may live only in the archive
+    _, text = call(
+        {"subject": "Język angielski zawodowy", "include_archived": True}, "list_homework"
+    )
+    assert len([line for line in text.splitlines() if ROW.match(line)]) == 4
+    _, text = call({"due_from": "2026-11-12", "due_to": "2026-11-12"}, "list_homework")
+    assert text.startswith("10189 | ")
+    error, text = call({"subject": "x"}, "list_homework")
+    assert error and "Unknown subject" in text
+
+
+def test_get_homework_shows_text_answers_and_attachment_ids() -> None:
+    call({"include_archived": True}, "list_homework")
+    error, text = call({"id": "10191"}, "get_homework")
+    assert not error
+    assert "Tekst279 z 3" in text and "Answer 1" in text and "2." in text
+    assert text.splitlines()[1].count(" | ") == 3 and "10191" not in text.splitlines()[1]
+    error, text = call({"id": "10189", "max_chars": 5}, "get_homework")
+    assert "Attachment att:homework:10189:0 | " in text
+    assert "truncated" in text and "https://" not in text
+    error, text = call({"id": "1"}, "get_homework")
+    assert error and "list_homework" in text

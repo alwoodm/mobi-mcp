@@ -1,6 +1,7 @@
 from collections.abc import Iterator, Mapping
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
+from typing import Any
 
 import httpx
 import pytest
@@ -509,3 +510,112 @@ def test_unknown_id_error_suggests_list_messages(store: Store, clock: Clock) -> 
         service.message("12; DROP", "inbox")
     with pytest.raises(MobiError, match="No such attachment"):
         service.attachment("att:message:inbox-1:0")
+
+
+HW = FIXTURES / "homework"
+HW_CURRENT = "/dziennik/zadaniadomowe"
+HW_ARCHIVE = "/dziennik/zadaniadomowearchiwalne"
+HW_DETAIL = "/dziennik/wyslijzadanie/"
+
+
+class RecordingSession(FakeSession):
+    """FakeSession that records the HTTP method of every request kind the real Session has."""
+
+    def __init__(self, pages: Mapping[tuple[str, str], str]) -> None:
+        super().__init__(pages)
+        self.methods: list[str] = []
+
+    def get(self, path: str, params: Mapping[str, str] | None = None) -> str:
+        self.methods.append("GET")
+        return super().get(path, params)
+
+    def post_form(self, *args: Any, **kwargs: Any) -> str:
+        self.methods.append("POST")
+        raise AssertionError("homework must never POST")
+
+    def get_bytes(self, *args: Any, **kwargs: Any) -> bytes:
+        self.methods.append("GET_BYTES")
+        raise AssertionError("homework must not download")
+
+
+def homework_session() -> RecordingSession:
+    return RecordingSession(
+        {
+            (HW_CURRENT, ""): (HW / "zadaniadomowe.html").read_text(),
+            (HW_ARCHIVE, ""): (HW / "zadaniadomowearchiwalne.html").read_text(),
+            (HW_DETAIL, "id_zadania=10189&o=zadaniadomowe&uczen=10083"): (
+                HW / "zadanie-zalacznik.html"
+            ).read_text(),
+            (HW_DETAIL, "id_zadania=10191&o=zadaniadomowe&strona=1&uczen=10083"): (
+                HW / "zadanie.html"
+            ).read_text(),
+        }
+    )
+
+
+def test_homework_caches_per_scope_and_archive_is_opt_in(store: Store, clock: Clock) -> None:
+    session = homework_session()
+    service = Service(session, store, clock)
+    assert len(service.homework(False)[0]) == 2
+    assert session.calls == [(HW_CURRENT, "")]
+    assert len(service.homework(True)[0]) == 11
+    service.homework(True)
+    assert len(session.calls) == 3  # current again, archive once; the repeat is cached
+    clock.now += timedelta(minutes=31)
+    service.homework(False)
+    assert len(session.calls) == 4
+
+
+def test_detail_uses_stored_link_parameters(store: Store, clock: Clock) -> None:
+    session = homework_session()
+    service = Service(session, store, clock)
+    with pytest.raises(MobiError, match="list_homework"):
+        service.homework_detail("10189")  # not listed yet: nothing is constructed
+    assert not any(path == HW_DETAIL for path, _ in session.calls)
+    service.homework(True)
+    session.calls.clear()
+    (task, *_), answers, _, _ = service.homework_detail("10191")
+    assert session.calls == [(HW_DETAIL, "id_zadania=10191&o=zadaniadomowe&strona=1&uczen=10083")]
+    assert len(answers) == 1
+    service.homework_detail("10191")
+    assert len(session.calls) == 1
+
+
+def test_homework_attachments_are_registered(store: Store, clock: Clock) -> None:
+    service = Service(homework_session(), store, clock)
+    service.homework(False)
+    (task, *_), _, _, _ = service.homework_detail("10189")
+    assert task.attachments is not None and task.attachments[0].source_ref is not None
+    assert task.attachments[0].source_ref.source_key == "att:homework:10189:0"
+    link = service.attachment("att:homework:10189:0").source_ref
+    assert link is not None and link.source_key.endswith("zalacznik=10200")
+
+
+def test_no_request_is_a_post(store: Store, clock: Clock) -> None:
+    session = homework_session()
+    service = Service(session, store, clock)
+    service.homework(True)
+    service.homework_detail("10189")
+    assert set(session.methods) == {"GET"}
+    assert not any("zmien_status" in q for _, q in session.calls)
+
+
+def test_archive_follows_pagination_links_up_to_ten_pages(store: Store, clock: Clock) -> None:
+    class Endless(FakeSession):
+        def get(self, path: str, params: Mapping[str, str] | None = None) -> str:
+            self.calls.append((path, "&".join(f"{k}={v}" for k, v in (params or {}).items())))
+            if path == HW_CURRENT:
+                return (HW / "zadaniadomowe.html").read_text()
+            page = int((params or {}).get("strona", "1"))
+            html = (HW / "zadaniadomowearchiwalne.html").read_text()
+            return html.replace(
+                '&amp;strona=1" title="Tekst150 1">1</a>',
+                f'&amp;strona={page}" title="x">{page}</a>'
+                f'<a href="{HW_ARCHIVE}/?uczen=10083&amp;strona={page + 1}">next</a>',
+            )
+
+    session = Endless({})
+    service = Service(session, store, clock)
+    service.homework(True)
+    archive_calls = [c for c in session.calls if c[0] == HW_ARCHIVE]
+    assert len(archive_calls) == 10

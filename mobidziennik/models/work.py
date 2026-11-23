@@ -12,6 +12,10 @@ class Assignment(Entity):
     due: Period | None = None
     assigned_at: AwareDatetime | None = None
     attachments: list[Attachment] | None = None
+    # Relative detail link exactly as built from the list row; never typed by a caller.
+    detail_href: str | None = None
+    # Part of the text lives in an iframe the saved HTML does not contain.
+    content_incomplete: bool | None = None
 
 
 class Submission(Entity):
