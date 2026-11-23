@@ -750,3 +750,35 @@ def test_calendar_event_unknown_or_without_form_is_an_error(store: Store, clock:
     with pytest.raises(MobiError, match="no detail"):
         service.calendar_event("10207")  # a table row carries no form fields
     assert session.posts == []
+
+
+def test_announcements_and_behavior_cache_and_follow_the_pages(store: Store, clock: Clock) -> None:
+    session = FakeSession(
+        {
+            ("/dziennik/komunikaty", ""): (
+                FIXTURES / "announcements" / "komunikaty.html"
+            ).read_text(),
+            ("/dziennik/zachowanie", ""): (FIXTURES / "behavior" / "zachowanie.html").read_text(),
+        }
+    )
+    service = Service(session, store, clock)
+    assert service.announcements()[0] == []
+    assert len(service.behavior()[0]) == 1
+    service.announcements()
+    service.behavior()
+    assert session.calls == [("/dziennik/komunikaty", ""), ("/dziennik/zachowanie", "")]
+
+
+def test_same_title_announcements_are_both_stored(
+    store: Store, clock: Clock, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from mobidziennik import service as service_module
+    from mobidziennik.models import Announcement
+
+    items = [
+        Announcement(title="Zebranie", body_text="maj"),
+        Announcement(title="Zebranie", body_text="czerwiec"),
+    ]
+    monkeypatch.setattr(service_module, "parse_announcements", lambda html: items)
+    Service(FakeSession({("/dziennik/komunikaty", ""): ""}), store, clock).announcements()
+    assert len(store.records_first_seen_since("announcements", T0 - timedelta(seconds=1))) == 2

@@ -1,6 +1,7 @@
 """Draft contracts for additional documented modules; no collectors yet."""
 
 from datetime import date
+from typing import Literal
 
 from pydantic import AwareDatetime, Field
 
@@ -16,6 +17,9 @@ class Announcement(Entity):
 
 class BehaviorEntry(Entity):
     student: SourceRef | None = None
+    kind_raw: Text
+    # Derived from kind_raw; "other" when the school's word is not one we know.
+    kind: Literal["positive", "negative", "neutral", "other"] = "other"
     body_text: str
     author: NamedRef | None = None
     points: Number | None = None

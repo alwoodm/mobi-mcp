@@ -79,6 +79,12 @@ PAGES |= {
 CALENDAR = Path(__file__).parent / "fixtures" / "calendar"
 PAGES[("/dziennik/kalendarz", "")] = (CALENDAR / "kalendarz.html").read_text()
 PAGES[("/dziennik/kalendarzklasowy", "")] = (CALENDAR / "kalendarzklasowy.html").read_text()
+PAGES[("/dziennik/komunikaty", "")] = (
+    Path(__file__).parent / "fixtures" / "announcements" / "komunikaty.html"
+).read_text()
+PAGES[("/dziennik/zachowanie", "")] = (
+    Path(__file__).parent / "fixtures" / "behavior" / "zachowanie.html"
+).read_text()
 ROW = re.compile(r"^\d+ \| ")
 ROW_DATE = re.compile(r"^\d{4}-\d\d-\d\d\|")
 
@@ -132,6 +138,8 @@ def test_tools_are_read_only() -> None:
         "list_exams",
         "list_calendar",
         "get_calendar_event",
+        "list_announcements",
+        "list_behavior",
     }
     for tool in tools.values():
         assert tool.annotations.read_only_hint is True
@@ -143,6 +151,8 @@ def test_tools_are_read_only() -> None:
     assert "(zadania domowe)" in tools["list_homework"].description
     assert "(sprawdziany i kartkówki)" in tools["list_exams"].description
     assert "(kalendarz)" in tools["list_calendar"].description
+    assert "(komunikaty)" in tools["list_announcements"].description
+    assert "(zachowanie)" in tools["list_behavior"].description
 
 
 def test_default_call_returns_at_most_20_rows() -> None:
@@ -596,3 +606,37 @@ def test_calendar_filters_and_size() -> None:
 def test_get_calendar_event_needs_a_listed_event() -> None:
     error, text = call({"id": "1"}, "get_calendar_event")
     assert error and "list_calendar" in text
+
+
+def test_behavior_lists_the_note_and_filters_by_kind() -> None:
+    error, text = call({}, "list_behavior")
+    assert not error and "2026-10-01 | pozytywna | points 20 | Tekst362 | Tekst360." in text
+    assert len(text) < 2500
+    _, text = call({"kind": "POSITIVE"}, "list_behavior")
+    assert "pozytywna" in text
+    _, text = call({"kind": "negative"}, "list_behavior")
+    assert text.startswith("Nothing matches")
+    _, text = call({"from_": "2026-10-02"}, "list_behavior")
+    assert text.startswith("Nothing matches")
+    error, text = call({"kind": "nope"}, "list_behavior")
+    assert error and "positive" in text
+
+
+def test_empty_announcements_say_nothing_matches() -> None:
+    error, text = call({}, "list_announcements")
+    assert not error and text.startswith("Nothing matches") and len(text) < 2500
+
+
+def test_announcement_preview_is_cut_at_120_chars() -> None:
+    from mobidziennik.models import Announcement
+    from mobidziennik.render import announcement_line
+
+    line = announcement_line(Announcement(title="T", body_text="x" * 300))
+    assert line == "- | - | T | " + "x" * 119 + "…"
+
+
+def test_preview_joins_lines() -> None:
+    from mobidziennik.models import Announcement
+    from mobidziennik.render import announcement_line
+
+    assert announcement_line(Announcement(title="T", body_text="a\nb")).endswith("| a b")

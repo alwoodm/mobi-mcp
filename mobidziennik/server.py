@@ -354,6 +354,53 @@ def list_exams(
 
 @mcp.tool(annotations=READ_ONLY, structured_output=False)
 @_school_errors
+def list_announcements(
+    from_: From = None,
+    to: To = None,
+    limit: Limit = render.DEFAULT_LIMIT,
+    refresh: Refresh = False,
+) -> str:
+    """List school announcements (komunikaty), newest first: date, author, title and the first
+    120 characters of the text."""
+    limit = render.clamp_limit(limit)
+    start, end = render.date_range(from_, to)
+    items, fetched_at, stale = service().announcements(refresh)
+    matching = [i for i in items if render.within(render.announcement_day(i), start, end)]
+    matching.sort(key=lambda i: render.announcement_day(i) or date.min, reverse=True)
+    lines = [render.announcement_line(i) for i in matching[:limit]]
+    return render.rows(lines, len(matching), limit, fetched_at, stale)
+
+
+@mcp.tool(annotations=READ_ONLY, structured_output=False)
+@_school_errors
+def list_behavior(
+    from_: From = None,
+    to: To = None,
+    kind: Annotated[
+        str | None, Field(description="Kind of note (uwaga): positive, negative, neutral, other.")
+    ] = None,
+    limit: Limit = render.DEFAULT_LIMIT,
+    refresh: Refresh = False,
+) -> str:
+    """List behavior notes (zachowanie), newest first: date, kind, points when shown, teacher
+    and the first 120 characters of the note."""
+    limit = render.clamp_limit(limit)
+    start, end = render.date_range(from_, to)
+    entries, fetched_at, stale = service().behavior(refresh)
+    if kind:
+        kind = render.pick(kind, render.BEHAVIOR_KINDS, "kind")
+    matching = [
+        e
+        for e in entries
+        if (kind is None or e.kind == kind) and render.within(render.behavior_day(e), start, end)
+    ]
+    matching.sort(key=lambda e: e.entered_at.isoformat() if e.entered_at else "", reverse=True)
+    lines = [render.behavior_line(e) for e in matching[:limit]]
+    return render.rows(lines, len(matching), limit, fetched_at, stale)
+
+
+@mcp.tool(annotations=READ_ONLY, structured_output=False)
+@_school_errors
 def list_calendar(
     from_: From = None,
     to: To = None,

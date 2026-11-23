@@ -13,11 +13,13 @@ from .client import Session
 from .config import Settings
 from .errors import MobiError
 from .models import (
+    Announcement,
     Assessment,
     Assignment,
     Attachment,
     AttendanceRecord,
     AttendanceSummary,
+    BehaviorEntry,
     CalendarEvent,
     ClassificationGrade,
     Grade,
@@ -31,11 +33,13 @@ from .models import (
     TimetableEntry,
 )
 from .normalization import MONTHS
+from .parsers.announcements import parse_announcements
 from .parsers.attendance import (
     parse_attendance_summary,
     parse_attendance_week,
     parse_attendance_week_start,
 )
+from .parsers.behavior import parse_behavior
 from .parsers.calendar import parse_calendar, parse_calendar_array, parse_calendar_event
 from .parsers.exams import parse_exams
 from .parsers.grades import parse_final_grades, parse_grade_subjects, parse_grades
@@ -53,7 +57,8 @@ from .store import Store
 TTL = {
     **dict.fromkeys(("messages", "substitutions", "overview"), timedelta(minutes=5)),
     **dict.fromkeys(
-        ("grades", "attendance", "homework", "exams", "calendar"), timedelta(minutes=30)
+        ("grades", "attendance", "homework", "exams", "calendar", "announcements", "behavior"),
+        timedelta(minutes=30),
     ),
     **dict.fromkeys(("timetable", "context", "files"), timedelta(hours=24)),
     "message": timedelta.max,  # a fetched body is immutable
@@ -484,6 +489,32 @@ class Service:
             lambda e: "|".join(
                 (e.period.start.isoformat(), e.subject.name if e.subject else "-", e.kind_raw)
             ),
+            refresh=refresh,
+        )
+
+    def announcements(self, refresh: bool = False) -> Cached[Announcement]:
+        """School announcements (komunikaty)."""
+        return self._cached(
+            "announcements",
+            "",
+            TTL["announcements"],
+            lambda: parse_announcements(self._session.get("/dziennik/komunikaty", {})),
+            Announcement,
+            # The page has no ID: title and text together identify an announcement.
+            lambda a: f"{a.title}|{a.body_text}",
+            refresh=refresh,
+        )
+
+    def behavior(self, refresh: bool = False) -> Cached[BehaviorEntry]:
+        """Behavior notes (zachowanie)."""
+        return self._cached(
+            "behavior",
+            "",
+            TTL["behavior"],
+            lambda: parse_behavior(self._session.get("/dziennik/zachowanie", {})),
+            BehaviorEntry,
+            # The page has no ID: time, kind and text identify a note.
+            lambda b: f"{b.entered_at}|{b.kind_raw}|{b.body_text}",
             refresh=refresh,
         )
 

@@ -7,11 +7,13 @@ from typing import get_args
 from mcp.server.mcpserver.exceptions import ToolError
 
 from .models import (
+    Announcement,
     Assessment,
     Assignment,
     AttendanceRecord,
     AttendanceStatus,
     AttendanceSummary,
+    BehaviorEntry,
     CalendarEvent,
     ClassificationGrade,
     Grade,
@@ -26,6 +28,8 @@ from .models import (
 ATTENDANCE_KINDS: tuple[str, ...] = get_args(AttendanceStatus.model_fields["kind"].annotation)
 DEFAULT_LIMIT = 20
 MAX_LIMIT = 100
+PREVIEW_CHARS = 120
+BEHAVIOR_KINDS: tuple[str, ...] = get_args(BehaviorEntry.model_fields["kind"].annotation)
 
 
 class ToolInputError(ToolError):
@@ -316,3 +320,41 @@ def calendar_line(event: CalendarEvent) -> str:
 
 def calendar_event(event: CalendarEvent) -> list[str]:
     return [calendar_line(event), event.description or "-"]
+
+
+def _preview(value: str | None) -> str:
+    """The first PREVIEW_CHARS characters on one line; "-" when empty."""
+    if not value:
+        return "-"
+    value = " ".join(value.split())
+    return value if len(value) <= PREVIEW_CHARS else value[: PREVIEW_CHARS - 1] + "…"
+
+
+def announcement_day(item: Announcement) -> date | None:
+    return item.published_at.date() if item.published_at else None
+
+
+def announcement_line(item: Announcement) -> str:
+    fields = (
+        announcement_day(item) or "-",
+        item.author.name if item.author else "-",
+        item.title,
+        _preview(item.body_text),
+    )
+    return " | ".join(str(f) for f in fields)
+
+
+def behavior_day(entry: BehaviorEntry) -> date | None:
+    return entry.entered_at.date() if entry.entered_at else None
+
+
+def behavior_line(entry: BehaviorEntry) -> str:
+    points = f"{entry.points.normalize():f}" if entry.points is not None else "-"
+    fields = (
+        behavior_day(entry) or "-",
+        entry.kind_raw,
+        f"points {points}",
+        entry.author.name if entry.author else "-",
+        _preview(entry.body_text),
+    )
+    return " | ".join(str(f) for f in fields)

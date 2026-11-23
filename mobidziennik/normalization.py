@@ -82,3 +82,24 @@ def normalize_details(details: list[str]) -> dict[str, Any]:
                 "A grade has an invalid entry time; the parser needs an update."
             ) from None
     return result
+
+
+_DATE = re.compile(r"(\d{1,2}) (\w+) (\d{4})")
+_CLOCK = re.compile(r"(\d{1,2}):(\d{2})(?::(\d{2}))?")
+_ZONE = ZoneInfo("Europe/Warsaw")
+
+
+def moment(value: str, error: str) -> datetime | None:
+    """The first date in `value` with the first clock time after it, in the school's zone."""
+    found = _DATE.search(value)
+    if not found or found[2] not in MONTHS:
+        return None
+    clock = _CLOCK.search(value, found.end())
+    if clock is None:
+        return None
+    try:
+        day = date(int(found[3]), MONTHS[found[2]], int(found[1]))
+        hour, minute, second = int(clock[1]), int(clock[2]), int(clock[3] or 0)
+        return datetime(day.year, day.month, day.day, hour, minute, second, tzinfo=_ZONE)
+    except ValueError:
+        raise MobiError(error) from None

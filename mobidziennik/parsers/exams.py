@@ -1,37 +1,15 @@
-import re
-from datetime import date, datetime
 from typing import Literal
-from zoneinfo import ZoneInfo
 
 from bs4 import BeautifulSoup, Tag
 
 from ..errors import MobiError
 from ..models import Assessment, NamedRef, TimedPeriod
-from ..normalization import MONTHS
+from ..normalization import moment
 from .grades import logged_in, text
 
 _LAYOUT = "The exam list has an unknown layout; the parser needs an update."
-_DATE = re.compile(r"(\d{1,2}) (\w+) (\d{4})")
-_CLOCK = re.compile(r"(\d{1,2}):(\d{2})(?::(\d{2}))?")
-_ZONE = ZoneInfo("Europe/Warsaw")
 # The school's own words for the kinds we name; anything else is "other".
 _KINDS: dict[str, Literal["test", "quiz", "other"]] = {"sprawdzian": "test", "kartkówka": "quiz"}
-
-
-def _moment(value: str) -> datetime | None:
-    """The first date in `value` with the first clock time after it, in the school's zone."""
-    found = _DATE.search(value)
-    if not found or found[2] not in MONTHS:
-        return None
-    clock = _CLOCK.search(value, found.end())
-    if clock is None:
-        return None
-    try:
-        day = date(int(found[3]), MONTHS[found[2]], int(found[1]))
-        hour, minute, second = int(clock[1]), int(clock[2]), int(clock[3] or 0)
-        return datetime(day.year, day.month, day.day, hour, minute, second, tzinfo=_ZONE)
-    except ValueError:
-        raise MobiError(_LAYOUT) from None
 
 
 def parse_exams(html: str) -> tuple[list[Assessment], str | None]:
@@ -47,7 +25,7 @@ def parse_exams(html: str) -> tuple[list[Assessment], str | None]:
         cells = row.find_all("td", recursive=False)
         if len(cells) != 6:
             raise MobiError(_LAYOUT)
-        when = _moment(text(cells[0]))
+        when = moment(text(cells[0]), _LAYOUT)
         kind_tip = cells[3].find("span")
         kind = str(kind_tip.get("title", "")) if isinstance(kind_tip, Tag) else ""
         subject_tip = cells[2].find("span")
@@ -63,7 +41,7 @@ def parse_exams(html: str) -> tuple[list[Assessment], str | None]:
                 subject=NamedRef(name=subject) if subject else None,
                 description=text(cells[4]) or None,
                 author=NamedRef(name=names[0]) if names else None,
-                announced_at=_moment(names[1]) if len(names) > 1 else None,
+                announced_at=moment(names[1], _LAYOUT) if len(names) > 1 else None,
             )
         )
     current = soup.select_one(".stronnicowanie a.button-current")
