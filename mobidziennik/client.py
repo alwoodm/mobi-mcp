@@ -125,7 +125,9 @@ class Session:
     def post_form(self, path: str, data: Mapping[str, str]) -> str:
         if path not in ALLOWED_POST_PATHS:
             raise MobiError(f"POST to {path} is refused: only known read-only forms may be sent.")
-        return self._fetch("POST", path, data=data).text
+        # The school's own UI sends this header with the detail POST (docs/http-reference.md).
+        headers = {"X-Requested-With": "XMLHttpRequest"}
+        return self._fetch("POST", path, data=data, headers=headers).text
 
     def get_bytes(
         self, path: str, params: Mapping[str, str] | None = None

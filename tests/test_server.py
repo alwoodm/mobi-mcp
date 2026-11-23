@@ -76,6 +76,9 @@ PAGES |= {
     (_ARCHIVE, "strona=2&uczen=10083"): exam_page("archiwum-strona-2.html"),
     (_ARCHIVE, "strona=3&uczen=10083"): exam_page("archiwum-strona-3.html"),
 }
+CALENDAR = Path(__file__).parent / "fixtures" / "calendar"
+PAGES[("/dziennik/kalendarz", "")] = (CALENDAR / "kalendarz.html").read_text()
+PAGES[("/dziennik/kalendarzklasowy", "")] = (CALENDAR / "kalendarzklasowy.html").read_text()
 ROW = re.compile(r"^\d+ \| ")
 ROW_DATE = re.compile(r"^\d{4}-\d\d-\d\d\|")
 
@@ -127,6 +130,8 @@ def test_tools_are_read_only() -> None:
         "list_homework",
         "get_homework",
         "list_exams",
+        "list_calendar",
+        "get_calendar_event",
     }
     for tool in tools.values():
         assert tool.annotations.read_only_hint is True
@@ -137,6 +142,7 @@ def test_tools_are_read_only() -> None:
     assert "(wiadomości)" in tools["list_messages"].description
     assert "(zadania domowe)" in tools["list_homework"].description
     assert "(sprawdziany i kartkówki)" in tools["list_exams"].description
+    assert "(kalendarz)" in tools["list_calendar"].description
 
 
 def test_default_call_returns_at_most_20_rows() -> None:
@@ -551,3 +557,42 @@ def test_exams_archive_filters_and_unknown_subject() -> None:
     assert len(exam_rows(text)) == 1 and "kartkówka" in text
     error, text = call({"subject": "x"}, "list_exams")
     assert error and "Unknown subject" in text
+
+
+def calendar_rows(text: str) -> list[str]:
+    return [line for line in text.splitlines() if re.match(r"^\d+ \| \d{4}-", line)]
+
+
+def test_default_range_is_next_14_days(monkeypatch: pytest.MonkeyPatch) -> None:
+    store = Store(":memory:")
+    service = Service(FakeSession(), store, lambda: datetime(2026, 11, 1, 8, 0, tzinfo=UTC))
+    monkeypatch.setattr(server, "service", lambda: service)
+    _, text = call({}, "list_calendar")
+    # 1 Nov, 11 Nov and the 12-13 Nov range; 22 Dec is outside the window.
+    assert [line.split(" | ")[0] for line in calendar_rows(text)] == ["10209", "10210", "10211"]
+    _, text = call({"from_": "2026-11-13", "to": "2026-11-13"}, "list_calendar")
+    assert [line.split(" | ")[0] for line in calendar_rows(text)] == ["10211"]  # overlaps
+    # 14 days, inclusive: from 9 Dec the 22nd (today+13) is in and the 23rd (today+14) is out.
+    service._clock = lambda: datetime(2026, 12, 9, 8, 0, tzinfo=UTC)
+    _, text = call({"refresh": True}, "list_calendar")
+    assert [line.split(" | ")[0] for line in calendar_rows(text)] == ["10212"]
+    store.close()
+
+
+def test_calendar_filters_and_size() -> None:
+    _, text = call({"from_": "2026-09-01", "to": "2027-12-31", "limit": 100}, "list_calendar")
+    assert len(calendar_rows(text)) == 26 and "https://" not in text
+    _, text = call({"from_": "2026-09-01", "to": "2027-12-31"}, "list_calendar")
+    assert len(calendar_rows(text)) == 20 and "more" in text and len(text) < 2500
+    _, text = call({}, "list_calendar")
+    assert len(text) < 2500
+    wide = {"from_": "2026-09-01", "to": "2027-12-31"}
+    _, text = call({**wide, "kind": "DZIEŃ WOLNY"}, "list_calendar")
+    assert calendar_rows(text) and all("dzień wolny" in r for r in calendar_rows(text))
+    error, text = call({"kind": "nope"}, "list_calendar")
+    assert error and "Unknown kind" in text
+
+
+def test_get_calendar_event_needs_a_listed_event() -> None:
+    error, text = call({"id": "1"}, "get_calendar_event")
+    assert error and "list_calendar" in text

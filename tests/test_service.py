@@ -6,6 +6,7 @@ from typing import Any
 import httpx
 import pytest
 
+from mobidziennik.client import ALLOWED_POST_PATHS
 from mobidziennik.config import Settings
 from mobidziennik.errors import MobiError
 from mobidziennik.models import Grade, MessageSummary
@@ -25,11 +26,17 @@ class FakeSession:
     def __init__(self, pages: Mapping[tuple[str, str], str]) -> None:
         self.pages = dict(pages)
         self.calls: list[tuple[str, str]] = []
+        self.posts: list[tuple[str, dict[str, str]]] = []
+        self.forms: dict[str, str] = {}
 
     def get(self, path: str, params: Mapping[str, str] | None = None) -> str:
         key = (path, "&".join(f"{k}={v}" for k, v in sorted((params or {}).items())))
         self.calls.append(key)
         return self.pages[key]
+
+    def post_form(self, path: str, data: Mapping[str, str]) -> str:
+        self.posts.append((path, dict(data)))
+        return self.forms[path]
 
 
 class Clock:
@@ -669,3 +676,77 @@ def test_exam_archive_follows_pagination_links_up_to_ten_pages(store: Store, clo
     session = Endless({})
     Service(session, store, clock).exams(True)
     assert len([c for c in session.calls if c[0] == EX_ARCHIVE]) == 10
+
+
+CAL = FIXTURES / "calendar"
+CAL_PATH = "/dziennik/kalendarz"
+WIDGET_PATH = "/dziennik/kalendarzklasowy"
+DETAIL_PATH = "/dziennik/ajaxkalendarzklasowy"
+_ARRAY_PAGE = (
+    "<script>$(c).fullCalendar({ events: "
+    '[{"id": "55", "title": "Trip", "start": "2026-09-22", "end": "2026-09-24",'
+    ' "typ": "102", "uczen": "7"}] });</script>'
+)
+
+
+def test_calendar_is_cached_per_page(store: Store, clock: Clock) -> None:
+    session = FakeSession({(CAL_PATH, ""): (CAL / "kalendarz.html").read_text()})
+    session.pages[(WIDGET_PATH, "")] = (CAL / "kalendarzklasowy.html").read_text()
+    service = Service(session, store, clock)
+    assert len(service.calendar()[0]) == 26
+    service.calendar()
+    assert session.calls == [(CAL_PATH, ""), (WIDGET_PATH, "")]
+
+
+def test_table_events_get_detail_forms_from_the_widget_array(store: Store, clock: Clock) -> None:
+    table = (CAL / "kalendarz.html").read_text()
+    array = (
+        '<script>x({ events: [{"id": "10211", "title": "t", "start": "2026-11-12",'
+        ' "typ": "5", "uczen": "7"}] });</script>'
+    )
+    session = FakeSession({(CAL_PATH, ""): table, (WIDGET_PATH, ""): array})
+    session.forms[DETAIL_PATH] = (CAL / "szczegol-wycieczka.html").read_text()
+    service = Service(session, store, clock)
+    service.calendar()
+    service.calendar_event("10211")
+    assert session.posts == [(DETAIL_PATH, {"typ": "5", "uczen": "7", "id": "10211"})]
+
+
+def test_detail_posts_form_encoded_to_allowed_path(store: Store, clock: Clock) -> None:
+    session = FakeSession({(CAL_PATH, ""): _ARRAY_PAGE, (WIDGET_PATH, ""): _ARRAY_PAGE})
+    session.forms[DETAIL_PATH] = (CAL / "szczegol-wycieczka.html").read_text()
+    service = Service(session, store, clock)
+    service.calendar()
+    (event, *_), _, stale = service.calendar_event("55")
+    assert session.posts == [(DETAIL_PATH, {"typ": "102", "uczen": "7", "id": "55"})]
+    assert DETAIL_PATH in ALLOWED_POST_PATHS and len(ALLOWED_POST_PATHS) == 1
+    assert event.title == "Wycieczka" and "Termin: 2026-09-22" in (event.description or "")
+    assert str(event.period.start) == "2026-09-22" and not stale
+    service.calendar_event("55")
+    assert len(session.posts) == 1  # served from the store
+
+
+def test_empty_get_body_is_not_treated_as_no_details(store: Store, clock: Clock) -> None:
+    session = FakeSession({(CAL_PATH, ""): _ARRAY_PAGE, (WIDGET_PATH, ""): _ARRAY_PAGE})
+    session.forms[DETAIL_PATH] = ""
+    service = Service(session, store, clock)
+    service.calendar()
+    with pytest.raises(MobiError, match="empty detail response"):
+        service.calendar_event("55")
+    assert store.load_snapshot("calendar_event", "id=55") is None
+    session.forms[DETAIL_PATH] = (CAL / "szczegol-wycieczka.html").read_text()
+    (event, *_), _, _ = service.calendar_event("55")
+    assert event.description  # the details come from the POST
+    assert all(path != DETAIL_PATH for path, _ in session.calls)  # never a GET there
+
+
+def test_calendar_event_unknown_or_without_form_is_an_error(store: Store, clock: Clock) -> None:
+    session = FakeSession({(CAL_PATH, ""): (CAL / "kalendarz.html").read_text()})
+    session.pages[(WIDGET_PATH, "")] = (CAL / "kalendarzklasowy.html").read_text()
+    service = Service(session, store, clock)
+    service.calendar()
+    with pytest.raises(MobiError, match="list_calendar"):
+        service.calendar_event("nope")
+    with pytest.raises(MobiError, match="no detail"):
+        service.calendar_event("10207")  # a table row carries no form fields
+    assert session.posts == []

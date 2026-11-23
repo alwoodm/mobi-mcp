@@ -54,3 +54,5 @@ class CalendarEvent(Entity):
     kind_raw: str | None = None
     related_record: SourceRef | None = None
     is_synthetic: bool | None = None
+    # Form fields (typ, uczen, id) for the detail POST, exactly as the list gave them.
+    detail_form: dict[str, str] | None = None
