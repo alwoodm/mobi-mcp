@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html><head>
+<title>
+        Strona główna
+     - mobiDziennik</title>
+<meta charset="UTF-8"/>
+<meta content="pl" http-equiv="Osoba1"/>
+<meta content="text/html; charset=utf-8" http-equiv="Osoba2"/>
+<meta content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<meta content="mobiDziennik, dziennik Tekst1 dziennik Tekst2" name="keywords"/>
+<meta content="Tekst3" name="description"/>
+<meta content="Tekst4 26/28, 43-300 Osoba4" name="Osoba3"/>
+<meta content="ALL" name="ROBOTS"/>
+<meta content="1 Tekst5" name="revisit-after"/>
+<link href="https://school.example/grafika/mobidziennik-app.png" rel="Osoba5 Osoba6" type="Tekst6/Tekst7"/>
+<link href="https://school.example/szablony/szablon1/mobile/css/fonts.css?ver=19.2" rel="stylesheet" type="Tekst8/Tekst9"/>
+<link href="https://school.example/szablony/szablon1/mobile/css/plik1.css?ver=19.2" rel="stylesheet" type="Tekst8/Tekst9"/>
+<link href="https://school.example/szablony/szablon1/mobile/css/plik2.css?ver=19.2" rel="stylesheet" type="Tekst8/Tekst9"/>
+<link href="https://school.example/szablony/szablon1/mobile/css/plik3.css?ver=19.2" rel="stylesheet" type="Tekst8/Tekst9"/>
+<link href="https://school.example/szablony/szablon1/mobile/css/toastr.css?ver=19.2" rel="stylesheet" type="Tekst8/Tekst9"/>
+<link href="https://school.example/szablony/szablon1/mobile/css/basic.css?ver=19.2" rel="stylesheet" type="Tekst8/Tekst9"/>
+<link href="https://school.example/szablony/szablon1/api2/css/api2.css?ver=19.2&amp;id=10001" rel="stylesheet" type="Tekst8/Tekst9"/>
+
+
+
+
+
+
+
+
+
+
+<link href="https://school.example/biblioteki/valums-file-uploader/mobile-fileuploader.css?id=10002" rel="stylesheet" type="Tekst8/Tekst9"/>
+
+</head>
+<body data-baseurl="https://school.example/mobile/" data-systemurl="https://school.example">
+<div data-user="1"></div>
+<div id="tmp"></div>
+<div id="dim"></div>
+<div id="sync">
+<div id="sync-cnt">
+<div>
+<img src="https://school.example/grafika/mobidziennik.png" title="Logo"/><br/>
+<i class="fas fa-sync-alt fa-4x" id="sync-spin"></i><br/>
+<span id="sync-text">Osoba7 danych..</span><br/>
+</div>
+</div>
+</div>
+<div class="act" id="head">
+<a data-page="glowna" id="head-logo" title="Strona główna">
+<img src="https://school.example/grafika/mobidziennik.png" title="Logo"/>
+</a>
+<div id="head-buttons">
+<a href="javascript:void(0)" title="Tekst10">
+<i class="fas fa-sync-alt"></i>
+</a>
+<a data-page="wiadomosci" title="Wiadomości">
+<i class="far fa-envelope fa-lg"></i>
+<span class="head-buttons-badge" data-bnd="wiadomosci-nieprzeczytane" style="display: none;">0</span>
+</a>
+<a href="javascript:void(0)" title="Menu">
+<i class="fas fa-bars fa-lg"></i>
+</a>
+</div>
+</div>
+<div id="nav">
+<div id="nav-cnt">
+<div id="nav-head">
+<div id="nav-head-user">
+<div id="nav-head-user-circle" title="Tekst11">Osoba8</div>
+<div id="nav-head-user-right">
+<div id="nav-head-user-right-name" title="Tekst12">Osoba9 Osoba10</div>
+<div id="nav-head-user-right-type" title="Rodzaj Tekst13">Uczeń</div>
+</div>
+</div>
+<div id="nav-head-btm">
+<div id="nav-head-btm-school" title="Nazwa Tekst14">
+            Osoba11 Osoba12 Osoba13        </div>
+<div class="nav-head-btm-btns-2" id="nav-head-btm-btns">
+<a data-type="my-account" href="javascript:void(0)" id="nav-head-btm-btns-my-account" title="Tekst15">
+<i class="fas fa-user fa-lg"></i>
+<span>Tekst15</span>
+</a>
+<a href="javascript:void(0)" id="nav-head-btm-btns-logout" title="Wyloguj">
+<i class="fas fa-power-off fa-lg"></i>
+<span>Wyloguj</span>
+</a>
+</div>
+</div>
+<div id="nav-head-my-account">
+<div class="nav-head-my-account-elm" data-page="powiadomienia">
+<i class="fas fa-bell"></i>
+            Powiadomienia
+        </div>
+<div class="nav-head-my-account-elm" data-page="edycjaprofilu">
+<i class="fas fa-user-edit"></i>
+            Tekst18
+        </div>
+<div class="nav-head-my-account-elm" data-page="polaczonekonta">
+<i class="fas fa-link"></i>
+                Tekst19            </div>
+<div class="nav-head-my-account-elm" data-page="zmianahasla">
+<i class="fas fa-key"></i>
+                Tekst20
+            </div>
+<div class="nav-head-my-account-elm" data-page="mojeurzadzenia">
+<i class="fas fa-mobile-alt"></i>
+                Tekst21
+            </div>
+</div>
+</div>
+<div id="nav-body">
+<a class="nav-body-elm act" data-page="glowna">
+<span class="nav-body-elm-icon"><i class="fas fa-home"></i></span>
+<span class="nav-body-elm-text">Strona główna</span>
+</a>
+<a class="nav-body-elm" data-page="wiadomosci">
+<span class="nav-body-elm-icon"><i class="far fa-envelope"></i></span>
+<span class="nav-body-elm-text">
+            Wiadomości
+                <span class="nav-body-elm-text-badge" data-bnd="wiadomosci-nieprzeczytane" style="display:none;">0</span>
+</span>
+</a>
+<a class="nav-body-elm" data-page="Tekst16?typ=podstawowy">
+<span class="nav-body-elm-icon"><i class="fas fa-calendar-week"></i></span>
+<span class="nav-body-elm-text">Plan lekcji</span>
+</a>
+<a class="nav-body-elm" data-page="zastepstwa">
+<span class="nav-body-elm-icon"><i class="fas fa-exchange-alt"></i></span>
+<span class="nav-body-elm-text">
+                Zastępstwa
+                            </span>
+</a>
+<a class="nav-body-elm" data-page="oceny">
+<span class="nav-body-elm-icon"><i class="far custom-icons-marks"></i></span>
+<span class="nav-body-elm-text">Oceny</span>
+</a>
+<a class="nav-body-elm" data-page="zachowanie">
+<span class="nav-body-elm-icon"><i class="fas fa-exclamation-circle"></i></span>
+<span class="nav-body-elm-text">Zachowanie</span>
+</a>
+<a class="nav-body-elm" data-page="frekwencja">
+<span class="nav-body-elm-icon"><i class="fas fa-user"></i></span>
+<span class="nav-body-elm-text">Frekwencja</span>
+</a>
+<a class="nav-body-elm" data-page="zadaniadomowe">
+<span class="nav-body-elm-icon"><i class="fas fa-clipboard-check"></i></span>
+<span class="nav-body-elm-text">
+            Zadania
+                    </span>
+</a>
+<a class="nav-body-elm" data-page="sprawdziany">
+<span class="nav-body-elm-icon"><i class="fas fa-tasks"></i></span>
+<span class="nav-body-elm-text">
+            Sprawdziany
+                    </span>
+</a>
+<a class="nav-body-elm" data-page="kalendarz">
+<span class="nav-body-elm-icon"><i class="far fa-calendar-alt"></i></span>
+<span class="nav-body-elm-text">Kalendarz</span>
+</a>
+<a class="nav-body-elm" data-page="komunikaty">
+<span class="nav-body-elm-icon"><i class="fas fa-bullhorn"></i></span>
+<span class="nav-body-elm-text">Komunikaty</span>
+</a>
+<a class="nav-body-elm" href="https://school.example/dziennik/historia" id="nav-body-pc">
+<span class="nav-body-elm-icon"><i class="fas fa-desktop"></i></span>
+<span class="nav-body-elm-text">Tekst22</span>
+</a>
+</div>
+</div>
+</div>
+<div id="pages-cnt">
+<div class="pages act">
+<div class="page-head">
+<div class="page-head-title">
+        Strona główna
+    </div>
+<div class="page-head-right page-head-right-text">
+<span>
+<span data-page="kalendarz">wt., 10 listopada  <i class="far fa-calendar-alt"></i></span>
+</span>
+</div>
+</div>
+<div class="border" id="page-dz-home-btns">
+<a class="color1" data-page="Tekst381?Tekst363">
+<i class="far fa-envelope fa-3x"></i>
+<span class="page-dz-home-btns-title">Wiadomości</span>
+<span class="page-dz-home-btns-badge">
+<span data-bnd="wiadomosci-nieprzeczytane" style="display:none;">0</span>
+</span>
+</a>
+<a class="color1" data-page="oceny">
+<i class="custom-icons-marks fa-3x"></i>
+<span class="page-dz-home-btns-title">Oceny</span>
+</a>
+<a class="color1" data-page="Tekst16?typ=podstawowy">
+<i class="fas fa-calendar-week fa-3x"></i>
+<span class="page-dz-home-btns-title">Plan lekcji</span>
+</a>
+</div>
+<div class="tabs tabs-2">
+<a class="tabs-tab act" data-page="glowna">
+<span>Historia wpisów</span>
+<div></div>
+</a>
+<a class="tabs-tab" data-page="Tekst382?typ=Tekst383">
+<span>Tekst384</span>
+<div></div>
+</a>
+</div>
+<div class="acc">
+<div class="acc-elm act">
+<div class="acc-elm-head acc-elm-head-student" style="display: none;">
+<div class="acc-elm-head-left">
+<i class="fas fa-user fa-lg"></i>
+<span>Osoba10 Osoba9</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<div class="acc">
+<div class="acc-elm act">
+<div class="acc-elm-head">
+<div class="acc-elm-head-left">
+<span>Tekst385: wtorek, 10 listopada</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody>
+<tr>
+<td class="page-dz-home-hist-type" width="55">
+<div class="brd"></div>
+<i class="far color1 custom-icons-marks fs11"></i>
+</td>
+<td class="page-dz-home-hist-cnt">
+                                                                j. polski
+                                                            </td>
+<td class="page-dz-home-hist-cnt text-center" width="60">
+                                                        5-<sup>4</sup>
+</td>
+</tr>
+<tr class="rowRolling">
+<td colspan="3">
+<div>
+<div><p><b>Ocena:</b> 5-</p><p><b>Przedmiot:</b> j. polski</p><p><b>Grupa:</b> sprawdzian - " Osoba39 "</p><p><b>Wartość oceny:</b> 4.75</p><p><b>Wpisał(a):</b> Osoba38 Osoba37</p>
+<p>
+<b>Wpisano na lekcji:</b> 
+                                                                                08:55 - 09:40, 4 Osoba18, j. polski w Tekst346 wtorek, 10 listopada 2026
+                                                                            </p>
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="page-dz-home-hist-type" width="55">
+<div class="brd"></div>
+<img alt="" class="oobch_uspraw" src="https://school.example/grafika/oobch_uspraw.png" style="width:21px; height:auto;"/>
+</td>
+<td class="page-dz-home-hist-cnt" colspan="2">
+                                                            Usprawiedliwienie
+                                                        </td>
+</tr>
+<tr class="rowRolling">
+<td colspan="3">
+<div>
+<div>
+<b>Nieobecność Tekst386:</b>
+<ul style="margin:0;">
+<li>
+                                                                                08:00 - 08:45 - pracownia programowania aplikacji mobilnych (2026-11-05), </li>
+<li>
+                                                                                08:55 - 09:40 - matematyka (2026-11-05), </li>
+<li>
+                                                                                09:50 - 10:35 - matematyka (2026-11-05), </li>
+<li>
+                                                                                10:45 - 11:30 - historia (2026-11-05), </li>
+<li>
+                                                                                11:50 - 12:35 - j. polski (2026-11-05), </li>
+<li>
+                                                                                12:45 - 13:30 - j. polski (2026-11-05), </li>
+<li>
+                                                                                08:00 - 08:45 - pracownia zaawansowanych aplikacji webowych (2026-11-04), </li>
+<li>
+                                                                                08:55 - 09:40 - pracownia testowania i dokumentowania aplikacji (2026-11-04), </li>
+<li>
+                                                                                09:50 - 10:35 - projektowanie aplikacji webowych i mobilnych (2026-11-04), </li>
+<li>
+                                                                                10:45 - 11:30 - projektowanie aplikacji webowych i mobilnych (2026-11-04), </li>
+<li>
+                                                                                11:50 - 12:35 - pracownia zaawansowanych aplikacji webowych (2026-11-04), </li>
+<li>
+                                                                                12:45 - 13:30 - zajęcia z wychowawcą (2026-11-04), </li>
+<li>
+                                                                                13:40 - 14:25 - wychowanie fizyczne (2026-11-04), </li>
+<li>
+                                                                                14:35 - 15:20 - wychowanie fizyczne (2026-11-04), </li>
+<li>
+                                                                                08:55 - 09:40 - j. polski (2026-11-03), </li>
+<li>
+                                                                                09:50 - 10:35 - wychowanie fizyczne (2026-11-03), </li>
+<li>
+                                                                                10:45 - 11:30 - matematyka (2026-11-03), </li>
+<li>
+                                                                                11:50 - 12:35 - matematyka (2026-11-03), </li>
+<li>
+                                                                                13:40 - 14:25 - pracownia programowania obiektowego (2026-11-02)</li>
+</ul>
+</div>
+</div>
+</td>
+</tr>
+</tbody></table></div></div><br/>
+<div class="acc-elm act">
+<div class="acc-elm-head">
+<div class="acc-elm-head-left">
+<span>Tekst385: poniedziałek, 9 listopada</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody>
+<tr>
+<td class="page-dz-home-hist-type" width="55">
+<div class="brd"></div>
+<i class="far color1 custom-icons-marks fs11"></i>
+</td>
+<td class="page-dz-home-hist-cnt">
+                                                                pracownia podstaw programowania
+                                                            </td>
+<td class="page-dz-home-hist-cnt text-center" width="60">
+                                                        5<sup>1</sup>
+</td>
+</tr>
+<tr class="rowRolling">
+<td colspan="3">
+<div>
+<div><p><b>Ocena:</b> 5</p><p><b>Przedmiot:</b> pracownia podstaw programowania</p><p><b>Grupa:</b> Zadanie - Osoba47</p><p><b>Wartość oceny:</b> 5</p><p><b>Wpisał(a):</b> Osoba46 Osoba26</p>
+<p>
+<b>Wpisano na lekcji:</b> 
+                                                                                08:00 - 08:45, 4 Osoba18, pracownia podstaw programowania w Tekst346 poniedziałek, 9 listopada 2026
+                                                                            </p>
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="page-dz-home-hist-type" width="55">
+<div class="brd"></div>
+<i class="far color1 custom-icons-marks fs11"></i>
+</td>
+<td class="page-dz-home-hist-cnt">
+                                                                pracownia programowania obiektowego
+                                                            </td>
+<td class="page-dz-home-hist-cnt text-center" width="60">
+                                                        4<sup>3</sup>
+</td>
+</tr>
+<tr class="rowRolling">
+<td colspan="3">
+<div>
+<div><p><b>Ocena:</b> 4</p><p><b>Przedmiot:</b> pracownia programowania obiektowego</p><p><b>Grupa:</b> Osoba48 wiadomości - 2</p><p><b>Wartość oceny:</b> 4</p><p><b>Wpisał(a):</b> Osoba49 Osoba26</p>
+<p>
+<b>Wpisano na lekcji:</b> 
+                                                                                13:40 - 14:25, 4 Osoba18, pracownia programowania obiektowego w Tekst346 poniedziałek, 9 listopada 2026
+                                                                            </p>
+</div>
+</div>
+</td>
+</tr>
+</tbody></table></div></div><br/><div class="acc-more">Tekst387</div>
+<div class="acc-elm act acc-elm-rolled-up">
+<div class="acc-elm-head">
+<div class="acc-elm-head-left">
+<span>Tekst385: niedziela, 8 listopada</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody>
+<tr>
+<td class="page-dz-home-hist-type" width="55">
+<div class="brd"></div>
+<i class="far color1 custom-icons-marks fs11"></i>
+</td>
+<td class="page-dz-home-hist-cnt">
+                                                                biologia
+                                                            </td>
+<td class="page-dz-home-hist-cnt text-center" width="60">
+                                                        Osoba15<sup>2</sup>
+</td>
+</tr>
+<tr class="rowRolling">
+<td colspan="3">
+<div>
+<div><p><b>Ocena:</b> Osoba15</p><p><b>Przedmiot:</b> biologia</p><p><b>Grupa:</b> Tekst25 - I Tekst27 T.2.1 (2.11)</p><p><b>Wartość oceny:</b> 1</p><p><b>Wpisał(a):</b> Osoba17 Osoba16</p>
+<p>
+<b>Wpisano na lekcji:</b> 
+                                                                                09:50 - 10:35, 4 Osoba18, biologia w Tekst346 poniedziałek, 2 listopada 2026
+                                                                            </p>
+</div>
+</div>
+</td>
+</tr>
+</tbody></table></div></div><br/>
+<div class="acc-elm act acc-elm-rolled-up">
+<div class="acc-elm-head">
+<div class="acc-elm-head-left">
+<span>Tekst385: piątek, 6 listopada</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody>
+<tr>
+<td class="page-dz-home-hist-type" width="55">
+<div class="brd"></div>
+<i class="far color1 custom-icons-marks fs11"></i>
+</td>
+<td class="page-dz-home-hist-cnt">
+                                                                informatyka
+                                                            </td>
+<td class="page-dz-home-hist-cnt text-center" width="60">
+                                                        6<sup>1</sup>
+</td>
+</tr>
+<tr class="rowRolling">
+<td colspan="3">
+<div>
+<div><p><b>Ocena:</b> 6</p><p><b>Przedmiot:</b> informatyka</p><p><b>Grupa:</b> Zadanie Tekst48</p><p><b>Wartość oceny:</b> 6</p><p><b>Wpisał(a):</b> Osoba31 Osoba30</p>
+<p>
+<b>Wpisano na lekcji:</b> 
+                                                                                10:45 - 11:30, 4 Osoba18, informatyka w Tekst346 piątek, 6 listopada 2026
+                                                                            </p>
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="page-dz-home-hist-type" width="55">
+<div class="brd"></div>
+<i class="far color1 custom-icons-marks fs11"></i>
+</td>
+<td class="page-dz-home-hist-cnt">
+                                                                informatyka
+                                                            </td>
+<td class="page-dz-home-hist-cnt text-center" width="60">
+                                                        5<sup>1</sup>
+</td>
+</tr>
+<tr class="rowRolling">
+<td colspan="3">
+<div>
+<div><p><b>Ocena:</b> 5</p><p><b>Przedmiot:</b> informatyka</p><p><b>Grupa:</b> Praca Tekst28 lekcji-Tekst47</p><p><b>Wartość oceny:</b> 5</p><p><b>Wpisał(a):</b> Osoba31 Osoba30</p>
+<p>
+<b>Wpisano na lekcji:</b> 
+                                                                                10:45 - 11:30, 4 Osoba18, informatyka w Tekst346 piątek, 6 listopada 2026
+                                                                            </p>
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="page-dz-home-hist-type" width="55">
+<div class="brd"></div>
+<i class="far color1 custom-icons-marks fs11"></i>
+</td>
+<td class="page-dz-home-hist-cnt">
+                                                                geografia
+                                                            </td>
+<td class="page-dz-home-hist-cnt text-center" width="60">
+                                                        3-<sup>4</sup>
+</td>
+</tr>
+<tr class="rowRolling">
+<td colspan="3">
+<div>
+<div><p><b>Ocena:</b> 3-</p><p><b>Przedmiot:</b> geografia</p><p><b>Grupa:</b> Tekst388</p><p><b>Wartość oceny:</b> 2.75</p><p><b>Wpisał(a):</b> Osoba27 Osoba26</p>
+<p>
+<b>Wpisano na lekcji:</b> 
+                                                                                12:45 - 13:30, 4 Osoba18, geografia w Tekst346 piątek, 6 listopada 2026
+                                                                            </p>
+</div>
+</div>
+</td>
+</tr>
+</tbody></table></div></div><br/>
+<div class="acc-elm act acc-elm-rolled-up">
+<div class="acc-elm-head">
+<div class="acc-elm-head-left">
+<span>Tekst385: środa, 4 listopada</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody>
+<tr>
+<td class="page-dz-home-hist-type" width="55">
+<div class="brd"></div>
+<img alt="" class="oobch_uspraw" src="https://school.example/grafika/oobch_uspraw.png" style="width:21px; height:auto;"/>
+</td>
+<td class="page-dz-home-hist-cnt" colspan="2">
+                                                            Usprawiedliwienie
+                                                        </td>
+</tr>
+<tr class="rowRolling">
+<td colspan="3">
+<div>
+<div>
+<b>Nieobecność Tekst386:</b>
+<ul style="margin:0;">
+<li>
+                                                                                07:10 - 07:55 - pracownia podstaw programowania (2026-11-02), </li>
+<li>
+                                                                                08:00 - 08:45 - pracownia podstaw programowania (2026-11-02), </li>
+<li>
+                                                                                08:55 - 09:40 - język angielski zawodowy (2026-11-02), </li>
+<li>
+                                                                                09:50 - 10:35 - biologia (2026-11-02), </li>
+<li>
+                                                                                10:45 - 11:30 - fizyka (2026-11-02), </li>
+<li>
+                                                                                11:50 - 12:35 - fizyka (2026-11-02), </li>
+<li>
+                                                                                12:45 - 13:30 - pracownia programowania obiektowego (2026-11-02), </li>
+<li>
+                                                                                08:00 - 08:45 - j. niemiecki (2026-10-30), </li>
+<li>
+                                                                                08:55 - 09:40 - informatyka (2026-10-30), </li>
+<li>
+                                                                                09:50 - 10:35 - projektowanie aplikacji webowych i mobilnych (2026-10-30), </li>
+<li>
+                                                                                10:45 - 11:30 - j. angielski (2026-10-30), </li>
+<li>
+                                                                                11:50 - 12:35 - pracownia programowania aplikacji mobilnych (2026-10-30), </li>
+<li>
+                                                                                12:45 - 13:30 - geografia (2026-10-30), </li>
+<li>
+                                                                                08:00 - 08:45 - pracownia programowania aplikacji mobilnych (2026-10-29), </li>
+<li>
+                                                                                08:55 - 09:40 - matematyka (2026-10-29), </li>
+<li>
+                                                                                10:45 - 11:30 - historia (2026-10-29), </li>
+<li>
+                                                                                11:50 - 12:35 - j. polski (2026-10-29), </li>
+<li>
+                                                                                12:45 - 13:30 - j. polski (2026-10-29), </li>
+<li>
+                                                                                13:40 - 14:25 - j. angielski (2026-10-29), </li>
+<li>
+                                                                                08:00 - 08:45 - pracownia zaawansowanych aplikacji webowych (2026-10-28), </li>
+<li>
+                                                                                08:55 - 09:40 - pracownia testowania i dokumentowania aplikacji (2026-10-28), </li>
+<li>
+                                                                                09:50 - 10:35 - projektowanie aplikacji webowych i mobilnych (2026-10-28), </li>
+<li>
+                                                                                10:45 - 11:30 - projektowanie aplikacji webowych i mobilnych (2026-10-28), </li>
+<li>
+                                                                                11:50 - 12:35 - pracownia zaawansowanych aplikacji webowych (2026-10-28), </li>
+<li>
+                                                                                12:45 - 13:30 - zajęcia z wychowawcą (2026-10-28), </li>
+<li>
+                                                                                13:40 - 14:25 - wychowanie fizyczne (2026-10-28), </li>
+<li>
+                                                                                14:35 - 15:20 - wychowanie fizyczne (2026-10-28), </li>
+<li>
+                                                                                08:55 - 09:40 - j. polski (2026-10-27), </li>
+<li>
+                                                                                09:50 - 10:35 - wychowanie fizyczne (2026-10-27), </li>
+<li>
+                                                                                10:45 - 11:30 - matematyka (2026-10-27), </li>
+<li>
+                                                                                11:50 - 12:35 - matematyka (2026-10-27)</li>
+</ul>
+</div>
+</div>
+</td>
+</tr>
+</tbody></table></div></div><br/>
+<div class="acc-elm act acc-elm-rolled-up">
+<div class="acc-elm-head">
+<div class="acc-elm-head-left">
+<span>Tekst385: sobota, 31 października</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody>
+<tr>
+<td class="page-dz-home-hist-type" width="55">
+<div class="brd"></div>
+<i class="far color1 custom-icons-marks fs11"></i>
+</td>
+<td class="page-dz-home-hist-cnt">
+                                                                informatyka
+                                                            </td>
+<td class="page-dz-home-hist-cnt text-center" width="60">
+                                                        Osoba15<sup>3</sup>
+</td>
+</tr>
+<tr class="rowRolling">
+<td colspan="3">
+<div>
+<div><p><b>Ocena:</b> Osoba15</p><p><b>Przedmiot:</b> informatyka</p><p><b>Grupa:</b> Kartkówka-Tekst46</p><p><b>Wartość oceny:</b> 1</p><p><b>Wpisał(a):</b> Osoba31 Osoba30</p>
+<p>
+<b>Wpisano na lekcji:</b> 
+                                                                                08:55 - 09:40, 4 Osoba18, informatyka w Tekst346 piątek, 30 października 2026
+                                                                            </p>
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="page-dz-home-hist-type" width="55">
+<div class="brd"></div>
+<i class="far color1 custom-icons-marks fs11"></i>
+</td>
+<td class="page-dz-home-hist-cnt">
+                                                                fizyka
+                                                            </td>
+<td class="page-dz-home-hist-cnt text-center" width="60">
+                                                        3<sup>4</sup>
+</td>
+</tr>
+<tr class="rowRolling">
+<td colspan="3">
+<div>
+<div><p><b>Ocena:</b> 3</p><p><b>Przedmiot:</b> fizyka</p><p><b>Grupa:</b> Tekst35 - sprawdzian - 1</p><p><b>Wartość oceny:</b> 3</p><p><b>Wpisał(a):</b> Osoba24 Osoba23</p>
+<p>
+<b>Wpisano na lekcji:</b> 
+                                                                                11:50 - 12:35, 4 Osoba18, fizyka w Tekst346 poniedziałek, 26 października 2026
+                                                                            </p>
+</div>
+</div>
+</td>
+</tr>
+</tbody></table></div></div><br/>
+<div class="acc-elm act acc-elm-rolled-up">
+<div class="acc-elm-head">
+<div class="acc-elm-head-left">
+<span>Tekst385: czwartek, 29 października</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody>
+<tr>
+<td class="page-dz-home-hist-type" width="55">
+<div class="brd"></div>
+<i class="far color1 custom-icons-marks fs11"></i>
+</td>
+<td class="page-dz-home-hist-cnt">
+                                                                język angielski zawodowy
+                                                            </td>
+<td class="page-dz-home-hist-cnt text-center" width="60">
+                                                        5<sup>3</sup>
+</td>
+</tr>
+<tr class="rowRolling">
+<td colspan="3">
+<div>
+<div><p><b>Ocena:</b> 5</p><p><b>Przedmiot:</b> język angielski zawodowy</p><p><b>Grupa:</b> Osoba43 test 2 - Tekst64 test : Tekst65</p><p><b>Wartość oceny:</b> 5</p><p><b>Wpisał(a):</b> Osoba41 Osoba40</p>
+<p>
+<b>Wpisano na lekcji:</b> 
+                                                                                08:55 - 09:40, 4 Osoba18, język angielski zawodowy w Tekst346 poniedziałek, 26 października 2026
+                                                                            </p>
+</div>
+</div>
+</td>
+</tr>
+</tbody></table></div></div><br/>
+<div class="acc-elm act acc-elm-rolled-up">
+<div class="acc-elm-head">
+<div class="acc-elm-head-left">
+<span>Tekst385: środa, 28 października</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody>
+<tr>
+<td class="page-dz-home-hist-type" width="55">
+<div class="brd"></div>
+<i class="far color1 custom-icons-marks fs11"></i>
+</td>
+<td class="page-dz-home-hist-cnt">
+                                                                wychowanie fizyczne
+                                                            </td>
+<td class="page-dz-home-hist-cnt text-center" width="60">
+                                                        2<sup>1</sup>
+</td>
+</tr>
+<tr class="rowRolling">
+<td colspan="3">
+<div>
+<div><p><b>Ocena:</b> 2</p><p><b>Przedmiot:</b> wychowanie fizyczne</p><p><b>Grupa:</b> Osoba57 - Ocena</p><p><b>Wartość oceny:</b> 2</p><p><b>Wpisał(a):</b> Osoba53 Osoba52</p>
+<p>
+<b>Wpisano na lekcji:</b> 
+                                                                                14:35 - 15:20, 4 Osoba18, wychowanie fizyczne w Tekst346 środa, 28 października 2026
+                                                                            </p>
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="page-dz-home-hist-type" width="55">
+<div class="brd"></div>
+<i class="far color1 custom-icons-marks fs11"></i>
+</td>
+<td class="page-dz-home-hist-cnt">
+                                                                wychowanie fizyczne
+                                                            </td>
+<td class="page-dz-home-hist-cnt text-center" width="60">
+                                                        3<sup>1</sup>
+</td>
+</tr>
+<tr class="rowRolling">
+<td colspan="3">
+<div>
+<div><p><b>Ocena:</b> 3</p><p><b>Przedmiot:</b> wychowanie fizyczne</p><p><b>Grupa:</b> Osoba56 - Ocena</p><p><b>Wartość oceny:</b> 3</p><p><b>Wpisał(a):</b> Osoba53 Osoba52</p>
+<p>
+<b>Wpisano na lekcji:</b> 
+                                                                                14:35 - 15:20, 4 Osoba18, wychowanie fizyczne w Tekst346 środa, 28 października 2026
+                                                                            </p>
+</div>
+</div>
+</td>
+</tr>
+<tr>
+<td class="page-dz-home-hist-type" width="55">
+<div class="brd"></div>
+<i class="far color1 custom-icons-marks fs11"></i>
+</td>
+<td class="page-dz-home-hist-cnt">
+                                                                wychowanie fizyczne
+                                                            </td>
+<td class="page-dz-home-hist-cnt text-center" width="60">
+                                                        3<sup>1</sup>
+</td>
+</tr>
+<tr class="rowRolling">
+<td colspan="3">
+<div>
+<div><p><b>Ocena:</b> 3</p><p><b>Przedmiot:</b> wychowanie fizyczne</p><p><b>Grupa:</b> Osoba54 - Ocena</p><p><b>Wartość oceny:</b> 3</p><p><b>Wpisał(a):</b> Osoba53 Osoba52</p>
+<p>
+<b>Wpisano na lekcji:</b> 
+                                                                                14:35 - 15:20, 4 Osoba18, wychowanie fizyczne w Tekst346 środa, 28 października 2026
+                                                                            </p>
+</div>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div></div>
+<br/>
+</div>
+</div>
+</div>
+</div>
+ </div>
+</div>
+
+</body></html>

@@ -1,0 +1,2474 @@
+<!DOCTYPE html>
+<html><head>
+<title>
+        Oceny
+     - mobiDziennik</title>
+<meta charset="UTF-8"/>
+<meta content="pl" http-equiv="Osoba1"/>
+<meta content="text/html; charset=utf-8" http-equiv="Osoba2"/>
+<meta content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<meta content="mobiDziennik, dziennik Tekst1 dziennik Tekst2" name="keywords"/>
+<meta content="Tekst3" name="description"/>
+<meta content="Tekst4 26/28, 43-300 Osoba4" name="Osoba3"/>
+<meta content="ALL" name="ROBOTS"/>
+<meta content="1 Tekst5" name="revisit-after"/>
+<link href="https://school.example/grafika/mobidziennik-app.png" rel="Osoba5 Osoba6" type="Tekst6/Tekst7"/>
+<link href="https://school.example/szablony/szablon1/mobile/css/fonts.css?ver=19.2" rel="stylesheet" type="Tekst8/Tekst9"/>
+<link href="https://school.example/szablony/szablon1/mobile/css/plik1.css?ver=19.2" rel="stylesheet" type="Tekst8/Tekst9"/>
+<link href="https://school.example/szablony/szablon1/mobile/css/plik2.css?ver=19.2" rel="stylesheet" type="Tekst8/Tekst9"/>
+<link href="https://school.example/szablony/szablon1/mobile/css/plik3.css?ver=19.2" rel="stylesheet" type="Tekst8/Tekst9"/>
+<link href="https://school.example/szablony/szablon1/mobile/css/toastr.css?ver=19.2" rel="stylesheet" type="Tekst8/Tekst9"/>
+<link href="https://school.example/szablony/szablon1/mobile/css/basic.css?ver=19.2" rel="stylesheet" type="Tekst8/Tekst9"/>
+<link href="https://school.example/szablony/szablon1/api2/css/api2.css?ver=19.2&amp;id=10001" rel="stylesheet" type="Tekst8/Tekst9"/>
+
+
+
+
+
+
+
+
+
+
+<link href="https://school.example/biblioteki/valums-file-uploader/mobile-fileuploader.css?id=10002" rel="stylesheet" type="Tekst8/Tekst9"/>
+
+</head>
+<body data-baseurl="https://school.example/mobile/" data-systemurl="https://school.example">
+<div data-user="1"></div>
+<div id="tmp"></div>
+<div id="dim"></div>
+<div id="sync">
+<div id="sync-cnt">
+<div>
+<img src="https://school.example/grafika/mobidziennik.png" title="Logo"/><br/>
+<i class="fas fa-sync-alt fa-4x" id="sync-spin"></i><br/>
+<span id="sync-text">Osoba7 danych..</span><br/>
+</div>
+</div>
+</div>
+<div class="act" id="head">
+<a data-page="glowna" id="head-logo" title="Strona główna">
+<img src="https://school.example/grafika/mobidziennik.png" title="Logo"/>
+</a>
+<div id="head-buttons">
+<a href="javascript:void(0)" title="Tekst10">
+<i class="fas fa-sync-alt"></i>
+</a>
+<a data-page="wiadomosci" title="Wiadomości">
+<i class="far fa-envelope fa-lg"></i>
+<span class="head-buttons-badge" data-bnd="wiadomosci-nieprzeczytane" style="display: none;">0</span>
+</a>
+<a href="javascript:void(0)" title="Menu">
+<i class="fas fa-bars fa-lg"></i>
+</a>
+</div>
+</div>
+<div id="nav">
+<div id="nav-cnt">
+<div id="nav-head">
+<div id="nav-head-user">
+<div id="nav-head-user-circle" title="Tekst11">Osoba8</div>
+<div id="nav-head-user-right">
+<div id="nav-head-user-right-name" title="Tekst12">Osoba9 Osoba10</div>
+<div id="nav-head-user-right-type" title="Rodzaj Tekst13">Uczeń</div>
+</div>
+</div>
+<div id="nav-head-btm">
+<div id="nav-head-btm-school" title="Nazwa Tekst14">
+            Osoba11 Osoba12 Osoba13        </div>
+<div class="nav-head-btm-btns-2" id="nav-head-btm-btns">
+<a data-type="my-account" href="javascript:void(0)" id="nav-head-btm-btns-my-account" title="Tekst15">
+<i class="fas fa-user fa-lg"></i>
+<span>Tekst15</span>
+</a>
+<a href="javascript:void(0)" id="nav-head-btm-btns-logout" title="Wyloguj">
+<i class="fas fa-power-off fa-lg"></i>
+<span>Wyloguj</span>
+</a>
+</div>
+</div>
+<div id="nav-head-my-account">
+<div class="nav-head-my-account-elm" data-page="powiadomienia">
+<i class="fas fa-bell"></i>
+            Powiadomienia
+        </div>
+<div class="nav-head-my-account-elm" data-page="edycjaprofilu">
+<i class="fas fa-user-edit"></i>
+            Tekst18
+        </div>
+<div class="nav-head-my-account-elm" data-page="polaczonekonta">
+<i class="fas fa-link"></i>
+                Tekst19            </div>
+<div class="nav-head-my-account-elm" data-page="zmianahasla">
+<i class="fas fa-key"></i>
+                Tekst20
+            </div>
+<div class="nav-head-my-account-elm" data-page="mojeurzadzenia">
+<i class="fas fa-mobile-alt"></i>
+                Tekst21
+            </div>
+</div>
+</div>
+<div id="nav-body">
+<a class="nav-body-elm" data-page="glowna">
+<span class="nav-body-elm-icon"><i class="fas fa-home"></i></span>
+<span class="nav-body-elm-text">Strona główna</span>
+</a>
+<a class="nav-body-elm" data-page="wiadomosci">
+<span class="nav-body-elm-icon"><i class="far fa-envelope"></i></span>
+<span class="nav-body-elm-text">
+            Wiadomości
+                <span class="nav-body-elm-text-badge" data-bnd="wiadomosci-nieprzeczytane" style="display:none;">0</span>
+</span>
+</a>
+<a class="nav-body-elm" data-page="Tekst16?typ=podstawowy">
+<span class="nav-body-elm-icon"><i class="fas fa-calendar-week"></i></span>
+<span class="nav-body-elm-text">Plan lekcji</span>
+</a>
+<a class="nav-body-elm" data-page="zastepstwa">
+<span class="nav-body-elm-icon"><i class="fas fa-exchange-alt"></i></span>
+<span class="nav-body-elm-text">
+                Zastępstwa
+                            </span>
+</a>
+<a class="nav-body-elm act" data-page="oceny">
+<span class="nav-body-elm-icon"><i class="far custom-icons-marks"></i></span>
+<span class="nav-body-elm-text">Oceny</span>
+</a>
+<a class="nav-body-elm" data-page="zachowanie">
+<span class="nav-body-elm-icon"><i class="fas fa-exclamation-circle"></i></span>
+<span class="nav-body-elm-text">Zachowanie</span>
+</a>
+<a class="nav-body-elm" data-page="frekwencja">
+<span class="nav-body-elm-icon"><i class="fas fa-user"></i></span>
+<span class="nav-body-elm-text">Frekwencja</span>
+</a>
+<a class="nav-body-elm" data-page="zadaniadomowe">
+<span class="nav-body-elm-icon"><i class="fas fa-clipboard-check"></i></span>
+<span class="nav-body-elm-text">
+            Zadania
+                    </span>
+</a>
+<a class="nav-body-elm" data-page="sprawdziany">
+<span class="nav-body-elm-icon"><i class="fas fa-tasks"></i></span>
+<span class="nav-body-elm-text">
+            Sprawdziany
+                    </span>
+</a>
+<a class="nav-body-elm" data-page="kalendarz">
+<span class="nav-body-elm-icon"><i class="far fa-calendar-alt"></i></span>
+<span class="nav-body-elm-text">Kalendarz</span>
+</a>
+<a class="nav-body-elm" data-page="komunikaty">
+<span class="nav-body-elm-icon"><i class="fas fa-bullhorn"></i></span>
+<span class="nav-body-elm-text">Komunikaty</span>
+</a>
+<a class="nav-body-elm" href="https://school.example/dziennik/historia" id="nav-body-pc">
+<span class="nav-body-elm-icon"><i class="fas fa-desktop"></i></span>
+<span class="nav-body-elm-text">Tekst22</span>
+</a>
+</div>
+</div>
+</div>
+<div id="pages-cnt">
+<div class="pages act">
+<div class="page-head">
+<div class="page-head-title">
+        Oceny
+    </div>
+<div class="page-head-right page-head-right-switch">
+<div>
+<span class="page-head-right-switch-arw opacity-20"><i class="fas fa-lg fa-chevron-left"></i></span>
+<span>
+                I okres            </span>
+<span class="page-head-right-switch-arw" data-page="oceny?semestr=2"><i class="fas fa-lg fa-chevron-right"></i></span>
+</div>
+</div>
+</div>
+<div class="tabs tabs-2">
+<a class="tabs-tab act" data-page="oceny">
+<span>Cząstkowe</span>
+<div></div>
+</a>
+<a class="tabs-tab" data-page="oceny?semestr=1&amp;Tekst17">
+<span>Osoba14</span>
+<div></div>
+</a>
+</div>
+<div class="acc">
+<div class="acc-elm act">
+<div class="acc-elm-head acc-elm-head-student" style="display: none;">
+<div class="acc-elm-head-left">
+<i class="fas fa-user fa-lg"></i>
+<span>Osoba10 Osoba9</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr class="subject">
+<td class="word-break" style="min-width:105px;">biologia</td>
+<td>
+<div class="page-marks-prt-cnt">
+<div class="page-marks-prt-mrk" data-id="10003" style="background-color:#98bb3b;">
+
+                                    5<sup>2</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10004" style="background-color:#FF6F75;">
+
+                                    np<sup>1</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10005" style="background-color:#FF9F2F;text-decoration:line-through !important;opacity:0.5;">
+
+                                    Osoba15<sup>3</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10006" style="background-color:#FF9F2F;">
+
+                                    3+<sup>3</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10007" style="background-color:#ff10008;">
+
+                                    3-<sup>4</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10009" style="background-color:#98bb3b;">
+
+                                    Osoba15<sup>2</sup>
+</div>
+</div>
+<template class="template" style="display:none;">
+<div class="panel">
+<div class="panel-head">
+<a class="panel-head-back"><i class="fas fa-arrow-left"></i></a>
+<div class="panel-head-title word-break">
+                                        Oceny cząstkowe - I okres - biologia                                    </div>
+</div>
+<div class="panel-body">
+<div class="acc page-marks-prt-subj-acc">
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #ff10008">
+<div class="acc-elm-head-left">
+<span class="">Sprawdzian</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>Tekst23 (19.10)</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10007" style="background:#ff10008">3-
+                                                                <sup>4
+                                                                </sup>
+</div> </td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 3-</b></p>
+<p><b>Wartość oceny:</b> 2.75</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba16 Osoba17</p>
+<p>
+<b>Wpisano na lekcji:</b> 5 października 2026, 09:50 - 10:35, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> sobota, 24 października 2026, godzina 22:06:38</p><p><b>Waga:</b> Tekst24 <small>(4)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #FF9F2F">
+<div class="acc-elm-head-left">
+<span class="">Kartkówka</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>Osoba19,Osoba20 (14.09)</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk  text-line-through color-gray" data-id="10005" style="opacity:0.5;background:#FF9F2F">Osoba15
+                                                                <sup>3
+                                                                </sup>
+</div>
+<div class="page-marks-prt-subj-mrk " data-id="10006" style="background:#FF9F2F">3+
+                                                                <sup>3
+                                                                </sup>
+</div> </td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena anulowana: Osoba15</b></p>
+<p><b>Wartość oceny:</b> 1</p>
+<p><b>Liczona do średniej:</b> nie</p><p><b>Wpisał(a):</b> Osoba16 Osoba17</p>
+<p>
+<b>Wpisano na lekcji:</b> 14 września 2026, 09:50 - 10:35, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> niedziela, 11 października 2026, godzina 22:40:47</p><p><b>Waga:</b> Osoba21 <small>(3)</small></p><br/><br/><p><b>Ocena: 3+</b></p>
+<p><b>Wartość oceny:</b> 3.5</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba16 Osoba17</p>
+<p>
+<b>Wpisano na lekcji:</b> 21 września 2026, 09:50 - 10:35, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> niedziela, 11 października 2026, godzina 22:40:47</p><p><b>Waga:</b> Osoba21 <small>(3)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #98bb3b">
+<div class="acc-elm-head-left">
+<span class="">Tekst25</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>Tekst26 T.1.2 (21.09)</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10003" style="background:#98bb3b">5
+                                                                <sup>2
+                                                                </sup>
+</div></td></tr><tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 5</b></p>
+<p><b>Wartość oceny:</b> 5</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba16 Osoba17</p>
+<p>
+<b>Wpisano na lekcji:</b> 21 września 2026, 09:50 - 10:35, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> sobota, 26 września 2026, godzina 14:21:18</p><p><b>Waga:</b> Średnia <small>(2)</small></p></div></div></td></tr>
+<tr>
+<td><div class="brd"></div>I Tekst27 T.2.1 (2.11)</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10009" style="background:#98bb3b">Osoba15
+                                                                <sup>2
+                                                                </sup>
+</div> </td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: Osoba15</b></p>
+<p><b>Wartość oceny:</b> 1</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba16 Osoba17</p>
+<p>
+<b>Wpisano na lekcji:</b> 2 listopada 2026, 09:50 - 10:35, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> niedziela, 8 listopada 2026, godzina 21:54:56</p><p><b>Waga:</b> Średnia <small>(2)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #FF6F75">
+<div class="acc-elm-head-left">
+<span class="">NP</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>1</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10004" style="background:#FF6F75">np
+                                                                <sup>1
+                                                                </sup>
+</div>
+</td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: np</b></p>
+<p><b>Wartość oceny:</b> 0</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba16 Osoba17</p>
+<p>
+<b>Wpisano na lekcji:</b> 5 października 2026, 09:50 - 10:35, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> poniedziałek, 5 października 2026, godzina 09:53:03</p><p><b>Waga:</b> Osoba22 <small>(1)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div></div>
+</div>
+</div>
+</template>
+</td>
+</tr>
+<tr class="subject">
+<td class="word-break" style="min-width:105px;">fizyka</td>
+<td>
+<div class="page-marks-prt-cnt">
+<div class="page-marks-prt-mrk" data-id="10010" style="background-color:#FF9F2F;">
+
+                                    5<sup>1</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10011" style="background-color:#FF9F2F;">
+
+                                    5<sup>1</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10012" style="background-color:#3babbb;">
+
+                                    5<sup>4</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10013" style="background-color:#D5EFD1;">
+
+                                    5<sup>1</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10014" style="background-color:#99DFC3;">
+
+                                    3<sup>4</sup>
+</div>
+</div>
+<template class="template" style="display:none;">
+<div class="panel">
+<div class="panel-head">
+<a class="panel-head-back"><i class="fas fa-arrow-left"></i></a>
+<div class="panel-head-title word-break">
+                                        Oceny cząstkowe - I okres - fizyka                                    </div>
+</div>
+<div class="panel-body">
+<div class="acc page-marks-prt-subj-acc">
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #FF9F2F">
+<div class="acc-elm-head-left">
+<span class="">Praca Tekst28 lekcji - Tekst29</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>1 - Praca. Tekst30</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10010" style="background:#FF9F2F">5
+                                                                <sup>1
+                                                                </sup>
+</div></td></tr><tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 5</b></p>
+<p><b>Wartość oceny:</b> 5</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba23 Osoba24</p>
+<p>
+<b>Wpisano na lekcji:</b> 7 września 2026, 10:45 - 11:30, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> poniedziałek, 7 września 2026, godzina 13:21:12</p><p><b>Waga:</b> Osoba22 <small>(1)</small></p></div></div></td></tr>
+<tr>
+<td><div class="brd"></div>4 - Tekst31 (Tekst32 zadań)</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10011" style="background:#FF9F2F">5
+                                                                <sup>1
+                                                                </sup>
+</div> </td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 5</b></p>
+<p><b>Wartość oceny:</b> 5</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba23 Osoba24</p>
+<p>
+<b>Wpisano na lekcji:</b> 21 września 2026, 11:50 - 12:35, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> poniedziałek, 21 września 2026, godzina 12:11:12</p><p><b>Waga:</b> Osoba22 <small>(1)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #3babbb">
+<div class="acc-elm-head-left">
+<span class="">Osoba25 - sprawdzian</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>1</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10012" style="background:#3babbb">5
+                                                                <sup>4
+                                                                </sup>
+</div> </td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 5</b></p>
+<p><b>Wartość oceny:</b> 5</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba23 Osoba24</p>
+<p>
+<b>Wpisano na lekcji:</b> 28 września 2026, 11:50 - 12:35, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> poniedziałek, 28 września 2026, godzina 14:44:58</p><p><b>Waga:</b> Tekst24 <small>(4)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #D5EFD1">
+<div class="acc-elm-head-left">
+<span class="">Praca Tekst28 lekcji - Tekst33</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>3 - praca Tekst28 lekcji - Tekst34</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10013" style="background:#D5EFD1">5
+                                                                <sup>1
+                                                                </sup>
+</div> </td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 5</b></p>
+<p><b>Wartość oceny:</b> 5</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba23 Osoba24</p>
+<p>
+<b>Wpisano na lekcji:</b> 19 października 2026, 11:50 - 12:35, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> poniedziałek, 19 października 2026, godzina 12:25:21</p><p><b>Waga:</b> Osoba22 <small>(1)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #99DFC3">
+<div class="acc-elm-head-left">
+<span class="">Tekst35 - sprawdzian</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>1</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10014" style="background:#99DFC3">3
+                                                                <sup>4
+                                                                </sup>
+</div>
+</td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 3</b></p>
+<p><b>Wartość oceny:</b> 3</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba23 Osoba24</p>
+<p>
+<b>Wpisano na lekcji:</b> 26 października 2026, 11:50 - 12:35, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> sobota, 31 października 2026, godzina 15:21:22</p><p><b>Waga:</b> Tekst24 <small>(4)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div></div>
+</div>
+</div>
+</template>
+</td>
+</tr>
+<tr class="subject">
+<td class="word-break" style="min-width:105px;">geografia</td>
+<td>
+<div class="page-marks-prt-cnt">
+<div class="page-marks-prt-mrk" data-id="10015" style="background-color:#C4B0B0;">
+
+                                    4+<sup>2</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10016" style="background-color:#E6E6CC;">
+
+                                    nb<sup>1</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10017" style="background-color:#ff10008;">
+
+                                    3-<sup>4</sup>
+</div>
+</div>
+<template class="template" style="display:none;">
+<div class="panel">
+<div class="panel-head">
+<a class="panel-head-back"><i class="fas fa-arrow-left"></i></a>
+<div class="panel-head-title word-break">
+                                        Oceny cząstkowe - I okres - geografia                                    </div>
+</div>
+<div class="panel-body">
+<div class="acc page-marks-prt-subj-acc">
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #C4B0B0">
+<div class="acc-elm-head-left">
+<span class="">Kartkówka z Tekst36</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>Kartkówka z Tekst36</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10015" style="background:#C4B0B0">4+
+                                                                <sup>2
+                                                                </sup>
+</div> </td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 4+</b></p>
+<p><b>Wartość oceny:</b> 4.5</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba26 Osoba27</p>
+<p>
+<b>Wpisano na lekcji:</b> 25 września 2026, 12:45 - 13:30, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> piątek, 25 września 2026, godzina 12:05:30</p><p><b>Waga:</b> Średnia <small>(2)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #E6E6CC">
+<div class="acc-elm-head-left">
+<span class="">Tekst37 cz.1</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>Tekst37 cz.1</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10016" style="background:#E6E6CC">nb
+                                                                <sup>1
+                                                                </sup>
+</div> </td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: nb</b></p>
+<p><b>Wartość oceny:</b> 0</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba26 Osoba27</p>
+<p>
+<b>Wpisano na lekcji:</b> 16 października 2026, 12:45 - 13:30, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> wtorek, 20 października 2026, godzina 20:01:38</p><p><b>Waga:</b> Osoba22 <small>(1)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #ff10008">
+<div class="acc-elm-head-left">
+<span class="">Sprawdzian wiadomości Tekst38 cz.1</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>Sprawdzian wiadomości Tekst38 cz.1</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10017" style="background:#ff10008">3-
+                                                                <sup>4
+                                                                </sup>
+</div>
+</td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 3-</b></p>
+<p><b>Wartość oceny:</b> 2.75</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba26 Osoba27</p>
+<p>
+<b>Wpisano na lekcji:</b> 6 listopada 2026, 12:45 - 13:30, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> piątek, 6 listopada 2026, godzina 13:47:56</p><p><b>Waga:</b> Tekst24 <small>(4)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div></div>
+</div>
+</div>
+</template>
+</td>
+</tr>
+<tr class="subject">
+<td class="word-break" style="min-width:105px;">historia</td>
+<td>
+<div class="page-marks-prt-cnt">
+<div class="page-marks-prt-mrk" data-id="10018" style="background-color:#5e3bbb;">
+
+                                    6<sup>2</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10019" style="background-color:#ff10008;">
+
+                                    6<sup>2</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10020" style="background-color:#5e3bbb;">
+
+                                    np<sup>1</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10021" style="background-color:#68DF61;">
+
+                                    6<sup>3</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10022" style="background-color:#E6E6CC;">
+
+                                    6<sup>3</sup>
+</div>
+</div>
+<template class="template" style="display:none;">
+<div class="panel">
+<div class="panel-head">
+<a class="panel-head-back"><i class="fas fa-arrow-left"></i></a>
+<div class="panel-head-title word-break">
+                                        Oceny cząstkowe - I okres - historia                                    </div>
+</div>
+<div class="panel-body">
+<div class="acc page-marks-prt-subj-acc">
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #ff10008">
+<div class="acc-elm-head-left">
+<span class="">historia</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>Tekst39 I Tekst40</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10019" style="background:#ff10008">6
+                                                                <sup>2
+                                                                </sup>
+</div> </td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 6</b></p>
+<p><b>Wartość oceny:</b> 6</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba28 Osoba29</p>
+<p>
+<b>Wpisano na lekcji:</b> 17 września 2026, 10:45 - 11:30, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> niedziela, 27 września 2026, godzina 09:49:38</p><p><b>Waga:</b> Średnia <small>(2)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #5e3bbb">
+<div class="acc-elm-head-left">
+<span class="">historia</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>Tekst41</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10018" style="background:#5e3bbb">6
+                                                                <sup>2
+                                                                </sup>
+</div> </td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 6</b></p>
+<p><b>Wartość oceny:</b> 6</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba28 Osoba29</p>
+<p>
+<b>Wpisano na lekcji:</b> 24 września 2026, 10:45 - 11:30, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> czwartek, 24 września 2026, godzina 11:31:30</p><p><b>Waga:</b> Średnia <small>(2)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #5e3bbb">
+<div class="acc-elm-head-left">
+<span class="">historia</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>np.</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10020" style="background:#5e3bbb">np
+                                                                <sup>1
+                                                                </sup>
+</div> </td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: np</b></p>
+<p><b>Wartość oceny:</b> 0</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba28 Osoba29</p>
+<p>
+<b>Wpisano na lekcji:</b> 1 października 2026, 10:45 - 11:30, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> czwartek, 1 października 2026, godzina 10:59:16</p><p><b>Waga:</b> Osoba22 <small>(1)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #68DF61">
+<div class="acc-elm-head-left">
+<span class="">historia</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>Tekst42</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10021" style="background:#68DF61">6
+                                                                <sup>3
+                                                                </sup>
+</div> </td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 6</b></p>
+<p><b>Wartość oceny:</b> 6</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba28 Osoba29</p>
+<p>
+<b>Wpisano na lekcji:</b> 15 października 2026, 10:45 - 11:30, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> sobota, 24 października 2026, godzina 09:36:48</p><p><b>Waga:</b> Osoba21 <small>(3)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #E6E6CC">
+<div class="acc-elm-head-left">
+<span class="">historia</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>Tekst43</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10022" style="background:#E6E6CC">6
+                                                                <sup>3
+                                                                </sup>
+</div>
+</td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 6</b></p>
+<p><b>Wartość oceny:</b> 6</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba28 Osoba29</p>
+<p>
+<b>Wpisano na lekcji:</b> 15 października 2026, 10:45 - 11:30, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> sobota, 24 października 2026, godzina 09:53:31</p><p><b>Waga:</b> Osoba21 <small>(3)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div></div>
+</div>
+</div>
+</template>
+</td>
+</tr>
+<tr class="subject">
+<td class="word-break" style="min-width:105px;">informatyka</td>
+<td>
+<div class="page-marks-prt-cnt">
+<div class="page-marks-prt-mrk" data-id="10023" style="background-color:#EF8B3B;">
+
+                                    nb<sup>1</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10024" style="background-color:#68DF61;">
+
+                                    5<sup>1</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10025" style="background-color:#C2C7EF;">
+
+                                    6<sup>2</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10026" style="background-color:#C4B0B0;">
+
+                                    5<sup>1</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10027" style="background-color:#ff10008;">
+
+                                    Osoba15<sup>3</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10028" style="background-color:#68DF61;">
+
+                                    5<sup>1</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10029" style="background-color:#C2C7EF;">
+
+                                    6<sup>1</sup>
+</div>
+</div>
+<template class="template" style="display:none;">
+<div class="panel">
+<div class="panel-head">
+<a class="panel-head-back"><i class="fas fa-arrow-left"></i></a>
+<div class="panel-head-title word-break">
+                                        Oceny cząstkowe - I okres - informatyka                                    </div>
+</div>
+<div class="panel-body">
+<div class="acc page-marks-prt-subj-acc">
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #EF8B3B">
+<div class="acc-elm-head-left">
+<span class="">Praca Tekst28 lekcji-zadania</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div> </td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10023" style="background:#EF8B3B">nb
+                                                                <sup>1
+                                                                </sup>
+</div> </td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: nb</b></p>
+<p><b>Wartość oceny:</b> 0</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba30 Osoba31</p>
+<p>
+<b>Wpisano na lekcji:</b> 25 września 2026, 08:55 - 09:40, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> piątek, 25 września 2026, godzina 09:04:13</p><p><b>Waga:</b> Osoba22 <small>(1)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #68DF61">
+<div class="acc-elm-head-left">
+<span class="">Zadanie domowe-Tekst44</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div> </td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10024" style="background:#68DF61">5
+                                                                <sup>1
+                                                                </sup>
+</div> </td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 5</b></p>
+<p><b>Wartość oceny:</b> 5</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba30 Osoba31</p>
+<p>
+<b>Wpisano na lekcji:</b> 25 września 2026, 08:55 - 09:40, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> piątek, 25 września 2026, godzina 09:12:56</p><p><b>Waga:</b> Osoba22 <small>(1)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #C4B0B0">
+<div class="acc-elm-head-left">
+<span class="">Praca Tekst28 lekcji-zadania</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div> </td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10026" style="background:#C4B0B0">5
+                                                                <sup>1
+                                                                </sup>
+</div> </td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 5</b></p>
+<p><b>Wartość oceny:</b> 5</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba30 Osoba31</p>
+<p>
+<b>Wpisano na lekcji:</b> 23 października 2026, 08:55 - 09:40, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> piątek, 23 października 2026, godzina 10:07:43</p><p><b>Waga:</b> Osoba22 <small>(1)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #C2C7EF">
+<div class="acc-elm-head-left">
+<span class="">Tekst45 lekcji z zadania</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div> </td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10025" style="background:#C2C7EF">6
+                                                                <sup>2
+                                                                </sup>
+</div> </td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 6</b></p>
+<p><b>Wartość oceny:</b> 6</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba30 Osoba31</p>
+<p>
+<b>Wpisano na lekcji:</b> 23 października 2026, 08:55 - 09:40, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> piątek, 23 października 2026, godzina 08:40:02</p><p><b>Waga:</b> Średnia <small>(2)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #ff10008">
+<div class="acc-elm-head-left">
+<span class="">Kartkówka-Tekst46</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div> </td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10027" style="background:#ff10008">Osoba15
+                                                                <sup>3
+                                                                </sup>
+</div> </td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: Osoba15</b></p>
+<p><b>Wartość oceny:</b> 1</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba30 Osoba31</p>
+<p>
+<b>Wpisano na lekcji:</b> 30 października 2026, 08:55 - 09:40, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> sobota, 31 października 2026, godzina 11:14:16</p><p><b>Waga:</b> Osoba21 <small>(3)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #68DF61">
+<div class="acc-elm-head-left">
+<span class="">Praca Tekst28 lekcji-Tekst47</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div> </td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10028" style="background:#68DF61">5
+                                                                <sup>1
+                                                                </sup>
+</div> </td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 5</b></p>
+<p><b>Wartość oceny:</b> 5</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba30 Osoba31</p>
+<p>
+<b>Wpisano na lekcji:</b> 6 listopada 2026, 10:45 - 11:30, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> piątek, 6 listopada 2026, godzina 11:22:32</p><p><b>Waga:</b> Osoba22 <small>(1)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #C2C7EF">
+<div class="acc-elm-head-left">
+<span class="">Zadanie Tekst48</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div> </td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10029" style="background:#C2C7EF">6
+                                                                <sup>1
+                                                                </sup>
+</div>
+</td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 6</b></p>
+<p><b>Wartość oceny:</b> 6</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba30 Osoba31</p>
+<p>
+<b>Wpisano na lekcji:</b> 6 listopada 2026, 10:45 - 11:30, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> piątek, 6 listopada 2026, godzina 14:13:42</p><p><b>Waga:</b> Osoba22 <small>(1)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div></div>
+</div>
+</div>
+</template>
+</td>
+</tr>
+<tr class="subject">
+<td class="word-break" style="min-width:105px;">j. angielski</td>
+<td>
+<div class="page-marks-prt-cnt">
+<div class="page-marks-prt-mrk" data-id="10030" style="background-color:#10031;text-decoration:line-through !important;opacity:0.5;">
+
+                                    nb<sup>3</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10032" style="background-color:#008cff;text-decoration:line-through !important;opacity:0.5;">
+
+                                    2<sup>3</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10033" style="background-color:#008cff;">
+
+                                    5<sup>3</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10034" style="background-color:#00ffe5;text-decoration:line-through !important;opacity:0.5;">
+
+                                    nb<sup>3</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10035" style="background-color:#10031;text-decoration:line-through !important;opacity:0.5;">
+
+                                    2<sup>3</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10036" style="background-color:#10031;">
+
+                                    4<sup>3</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10037" style="background-color:#00ffe5;text-decoration:line-through !important;opacity:0.5;">
+
+                                    1<sup>3</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10038" style="background-color:#00ffe5;">
+
+                                    nb<sup>3</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10039" style="background-color:#008cff;">
+
+                                    6<sup>3</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10040" style="background-color:#10031;">
+
+                                    nb<sup>4</sup>
+</div>
+</div>
+<template class="template" style="display:none;">
+<div class="panel">
+<div class="panel-head">
+<a class="panel-head-back"><i class="fas fa-arrow-left"></i></a>
+<div class="panel-head-title word-break">
+                                        Oceny cząstkowe - I okres - j. angielski                                    </div>
+</div>
+<div class="panel-body">
+<div class="acc page-marks-prt-subj-acc">
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #10031">
+<div class="acc-elm-head-left">
+<span class="">Tekst49- kartkówka</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div> </td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk  text-line-through color-gray" data-id="10030" style="opacity:0.5;background:#10031">nb
+                                                                <sup>3
+                                                                </sup>
+</div>
+<div class="page-marks-prt-subj-mrk  text-line-through color-gray" data-id="10035" style="opacity:0.5;background:#10031">2
+                                                                <sup>3
+                                                                </sup>
+</div>
+<div class="page-marks-prt-subj-mrk " data-id="10036" style="background:#10031">4
+                                                                <sup>3
+                                                                </sup>
+</div> </td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena anulowana: nb</b></p>
+<p><b>Wartość oceny:</b> 0</p>
+<p><b>Liczona do średniej:</b> nie</p><p><b>Wpisał(a):</b> Osoba32 Osoba33</p>
+<p>
+<b>Wpisano na lekcji:</b> 15 września 2026, 12:45 - 13:30, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> czwartek, 24 września 2026, godzina 13:27:32</p><p><b>Waga:</b> Osoba21 <small>(3)</small></p><br/><br/><p><b>Ocena anulowana: 2</b></p>
+<p><b>Wartość oceny:</b> 2</p>
+<p><b>Liczona do średniej:</b> nie</p><p><b>Wpisał(a):</b> Osoba32 Osoba33</p>
+<p>
+<b>Wpisano na lekcji:</b> 24 września 2026, 13:40 - 14:25, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> piątek, 9 października 2026, godzina 10:21:51</p><p><b>Waga:</b> Osoba21 <small>(3)</small></p><br/><br/><p><b>Ocena: 4</b></p>
+<p><b>Wartość oceny:</b> 4</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba32 Osoba33</p>
+<p>
+<b>Wpisano na lekcji:</b> 9 października 2026, 10:45 - 11:30, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> piątek, 9 października 2026, godzina 10:21:51</p><p><b>Waga:</b> Osoba21 <small>(3)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #008cff">
+<div class="acc-elm-head-left">
+<span class="">Tekst50- kartkówka</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div> </td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk  text-line-through color-gray" data-id="10032" style="opacity:0.5;background:#008cff">2
+                                                                <sup>3
+                                                                </sup>
+</div>
+<div class="page-marks-prt-subj-mrk " data-id="10033" style="background:#008cff">5
+                                                                <sup>3
+                                                                </sup>
+</div> </td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena anulowana: 2</b></p>
+<p><b>Wartość oceny:</b> 2</p>
+<p><b>Liczona do średniej:</b> nie</p><p><b>Wpisał(a):</b> Osoba32 Osoba33</p>
+<p>
+<b>Wpisano na lekcji:</b> 24 września 2026, 13:40 - 14:25, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> piątek, 9 października 2026, godzina 10:21:23</p><p><b>Waga:</b> Osoba21 <small>(3)</small></p><br/><br/><p><b>Ocena: 5</b></p>
+<p><b>Wartość oceny:</b> 5</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba32 Osoba33</p>
+<p>
+<b>Wpisano na lekcji:</b> 9 października 2026, 10:45 - 11:30, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> piątek, 9 października 2026, godzina 10:21:23</p><p><b>Waga:</b> Osoba21 <small>(3)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #00ffe5">
+<div class="acc-elm-head-left">
+<span class="">kartkówka- Tekst51</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div> </td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk  text-line-through color-gray" data-id="10034" style="opacity:0.5;background:#00ffe5">nb
+                                                                <sup>3
+                                                                </sup>
+</div>
+<div class="page-marks-prt-subj-mrk  text-line-through color-gray" data-id="10037" style="opacity:0.5;background:#00ffe5">1
+                                                                <sup>3
+                                                                </sup>
+</div>
+<div class="page-marks-prt-subj-mrk " data-id="10038" style="background:#00ffe5">nb
+                                                                <sup>3
+                                                                </sup>
+</div> </td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena anulowana: nb</b></p>
+<p><b>Wartość oceny:</b> 0</p>
+<p><b>Liczona do średniej:</b> nie</p><p><b>Wpisał(a):</b> Osoba32 Osoba33</p>
+<p>
+<b>Wpisano na lekcji:</b> 1 października 2026, 13:40 - 14:25, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> piątek, 9 października 2026, godzina 10:21:40</p><p><b>Waga:</b> Osoba21 <small>(3)</small></p><br/><br/><p><b>Ocena anulowana: 1</b></p>
+<p><b>Wartość oceny:</b> 1</p>
+<p><b>Liczona do średniej:</b> nie</p><p><b>Wpisał(a):</b> Osoba32 Osoba33</p>
+<p>
+<b>Wpisano na lekcji:</b> 9 października 2026, 10:45 - 11:30, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> piątek, 9 października 2026, godzina 10:38:55</p><p><b>Waga:</b> Osoba21 <small>(3)</small></p><br/><br/><p><b>Ocena: nb</b></p>
+<p><b>Wartość oceny:</b> 0</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba32 Osoba33</p>
+<p>
+<b>Wpisano na lekcji:</b> 9 października 2026, 10:45 - 11:30, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> piątek, 9 października 2026, godzina 10:38:55</p><p><b>Waga:</b> Osoba21 <small>(3)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #008cff">
+<div class="acc-elm-head-left">
+<span class="">Aktywność</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div> </td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10039" style="background:#008cff">6
+                                                                <sup>3
+                                                                </sup>
+</div> </td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 6</b></p>
+<p><b>Wartość oceny:</b> 6</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba32 Osoba33</p>
+<p>
+<b>Wpisano na lekcji:</b> 13 października 2026, 12:45 - 13:30, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> wtorek, 13 października 2026, godzina 13:06:08</p><p><b>Waga:</b> Osoba21 <small>(3)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #10031">
+<div class="acc-elm-head-left">
+<span class="">Sprawdzian Tekst52 4</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div> </td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10040" style="background:#10031">nb
+                                                                <sup>4
+                                                                </sup>
+</div>
+</td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: nb</b></p>
+<p><b>Wartość oceny:</b> 0</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba32 Osoba33</p>
+<p>
+<b>Wpisano na lekcji:</b> 22 października 2026, 13:40 - 14:25, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> czwartek, 22 października 2026, godzina 14:13:33</p><p><b>Waga:</b> Tekst24 <small>(4)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div></div>
+</div>
+</div>
+</template>
+</td>
+</tr>
+<tr class="subject">
+<td class="word-break" style="min-width:105px;">j. niemiecki</td>
+<td>
+<div class="page-marks-prt-cnt">
+<div class="page-marks-prt-mrk" data-id="10041" style="background-color:#EF95CB;">
+
+                                    5<sup>2</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10042" style="background-color:#008cff;">
+
+                                    2<sup>2</sup>
+</div>
+</div>
+<template class="template" style="display:none;">
+<div class="panel">
+<div class="panel-head">
+<a class="panel-head-back"><i class="fas fa-arrow-left"></i></a>
+<div class="panel-head-title word-break">
+                                        Oceny cząstkowe - I okres - j. niemiecki                                    </div>
+</div>
+<div class="panel-body">
+<div class="acc page-marks-prt-subj-acc">
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #EF95CB">
+<div class="acc-elm-head-left">
+<span class="">Odpowiedź ustna</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>Osoba34/Tekst53</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10041" style="background:#EF95CB">5
+                                                                <sup>2
+                                                                </sup>
+</div> </td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 5</b></p>
+<p><b>Wartość oceny:</b> 5</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba35 Osoba36</p>
+<p>
+<b>Wpisano na lekcji:</b> 2 października 2026, 08:00 - 08:45, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> piątek, 2 października 2026, godzina 08:32:53</p><p><b>Waga:</b> Średnia <small>(2)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #008cff">
+<div class="acc-elm-head-left">
+<span class="">Kartkówka</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>Tekst54</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10042" style="background:#008cff">2
+                                                                <sup>2
+                                                                </sup>
+</div>
+</td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 2</b></p>
+<p><b>Wartość oceny:</b> 2</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba35 Osoba36</p>
+<p>
+<b>Wpisano na lekcji:</b> 16 października 2026, 08:00 - 08:45, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> piątek, 16 października 2026, godzina 08:46:28</p><p><b>Waga:</b> Średnia <small>(2)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div></div>
+</div>
+</div>
+</template>
+</td>
+</tr>
+<tr class="subject">
+<td class="word-break" style="min-width:105px;">j. polski</td>
+<td>
+<div class="page-marks-prt-cnt">
+<div class="page-marks-prt-mrk" data-id="10043" style="background-color:#99DFC3;">
+
+                                    np<sup>1</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10044" style="background-color:#3babbb;">
+
+                                    +<sup>2</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10045" style="background-color:#ff10008;">
+
+                                    3<sup>4</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10046" style="background-color:#ff10008;">
+
+                                    2+<sup>4</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10047" style="background-color:#ff10008;">
+
+                                    5-<sup>4</sup>
+</div>
+</div>
+<template class="template" style="display:none;">
+<div class="panel">
+<div class="panel-head">
+<a class="panel-head-back"><i class="fas fa-arrow-left"></i></a>
+<div class="panel-head-title word-break">
+                                        Oceny cząstkowe - I okres - j. polski                                    </div>
+</div>
+<div class="panel-body">
+<div class="acc page-marks-prt-subj-acc">
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #ff10008">
+<div class="acc-elm-head-left">
+<span class="">sprawdzian</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>Tekst55 do Tekst56.</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10045" style="background:#ff10008">3
+                                                                <sup>4
+                                                                </sup>
+</div> </td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 3</b></p>
+<p><b>Wartość oceny:</b> 3</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba37 Osoba38</p>
+<p>
+<b>Wpisano na lekcji:</b> 29 września 2026, 08:55 - 09:40, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> wtorek, 29 września 2026, godzina 08:52:17</p><p><b>Waga:</b> Tekst24 <small>(4)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #3babbb">
+<div class="acc-elm-head-left">
+<span class="">praca Tekst28 lekcji</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>praca Tekst28 lekcji</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10044" style="background:#3babbb">+
+                                                                <sup>2
+                                                                </sup>
+</div> </td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: +</b></p>
+<p><b>Wartość oceny:</b> 0</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba37 Osoba38</p>
+<p>
+<b>Wpisano na lekcji:</b> 21 września 2026, 08:55 - 09:40, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> poniedziałek, 21 września 2026, godzina 09:39:52</p><p><b>Waga:</b> Średnia <small>(2)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #99DFC3">
+<div class="acc-elm-head-left">
+<span class="">Tekst57 do lekcji</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>np.</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10043" style="background:#99DFC3">np
+                                                                <sup>1
+                                                                </sup>
+</div> </td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: np</b></p>
+<p><b>Wartość oceny:</b> 0</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba37 Osoba38</p>
+<p>
+<b>Wpisano na lekcji:</b> 21 września 2026, 08:55 - 09:40, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> poniedziałek, 21 września 2026, godzina 08:49:04</p><p><b>Waga:</b> Osoba22 <small>(1)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #ff10008">
+<div class="acc-elm-head-left">
+<span class="">sprawdzian</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>Tekst58</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10046" style="background:#ff10008">2+
+                                                                <sup>4
+                                                                </sup>
+</div> </td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 2+</b></p>
+<p><b>Wartość oceny:</b> 2.5</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba37 Osoba38</p>
+<p>
+<b>Wpisano na lekcji:</b> 15 października 2026, 11:50 - 12:35, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> poniedziałek, 19 października 2026, godzina 10:35:18</p><p><b>Waga:</b> Tekst24 <small>(4)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #ff10008">
+<div class="acc-elm-head-left">
+<span class="">sprawdzian</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>" Osoba39 "</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10047" style="background:#ff10008">5-
+                                                                <sup>4
+                                                                </sup>
+</div>
+</td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 5-</b></p>
+<p><b>Wartość oceny:</b> 4.75</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba37 Osoba38</p>
+<p>
+<b>Wpisano na lekcji:</b> 10 listopada 2026, 08:55 - 09:40, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> wtorek, 10 listopada 2026, godzina 08:34:07</p><p><b>Waga:</b> Tekst24 <small>(4)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div></div>
+</div>
+</div>
+</template>
+</td>
+</tr>
+<tr class="subject">
+<td class="word-break" style="min-width:105px;">język angielski zawodowy</td>
+<td>
+<div class="page-marks-prt-cnt">
+<div class="page-marks-prt-mrk" data-id="10048" style="background-color:#D5EFD1;">
+
+                                    np<sup>1</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10049" style="background-color:#ff10008;">
+
+                                    4<sup>4</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10050" style="background-color:#10031;">
+
+                                    4<sup>4</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10051" style="background-color:#98bb3b;">
+
+                                    5<sup>3</sup>
+</div>
+</div>
+<template class="template" style="display:none;">
+<div class="panel">
+<div class="panel-head">
+<a class="panel-head-back"><i class="fas fa-arrow-left"></i></a>
+<div class="panel-head-title word-break">
+                                        Oceny cząstkowe - I okres - język angielski zawodowy                                    </div>
+</div>
+<div class="panel-body">
+<div class="acc page-marks-prt-subj-acc">
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #D5EFD1">
+<div class="acc-elm-head-left">
+<span class="">Tekst59 do Tekst60</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>np</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10048" style="background:#D5EFD1">np
+                                                                <sup>1
+                                                                </sup>
+</div> </td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: np</b></p>
+<p><b>Wartość oceny:</b> 0</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba40 Osoba41</p>
+<p>
+<b>Wpisano na lekcji:</b> 28 września 2026, 08:55 - 09:40, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> poniedziałek, 28 września 2026, godzina 14:42:13</p><p><b>Waga:</b> Osoba22 <small>(1)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #ff10008">
+<div class="acc-elm-head-left">
+<span class="">Sprawdzian 1</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>Sprawdzian - Tekst61</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10049" style="background:#ff10008">4
+                                                                <sup>4
+                                                                </sup>
+</div> </td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 4</b></p>
+<p><b>Wartość oceny:</b> 4</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba40 Osoba41</p>
+<p>
+<b>Wpisano na lekcji:</b> 5 października 2026, 08:55 - 09:40, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> sobota, 10 października 2026, godzina 16:04:46</p><p><b>Waga:</b> Tekst24 <small>(4)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #10031">
+<div class="acc-elm-head-left">
+<span class="">Sprawdzian - Tekst62</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>Osoba42 : Tekst63</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10050" style="background:#10031">4
+                                                                <sup>4
+                                                                </sup>
+</div> </td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 4</b></p>
+<p><b>Wartość oceny:</b> 4</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba40 Osoba41</p>
+<p>
+<b>Wpisano na lekcji:</b> 5 października 2026, 08:55 - 09:40, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> sobota, 10 października 2026, godzina 16:16:56</p><p><b>Waga:</b> Tekst24 <small>(4)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #98bb3b">
+<div class="acc-elm-head-left">
+<span class="">Osoba43 test 2</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>Tekst64 test : Tekst65</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10051" style="background:#98bb3b">5
+                                                                <sup>3
+                                                                </sup>
+</div>
+</td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 5</b></p>
+<p><b>Wartość oceny:</b> 5</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba40 Osoba41</p>
+<p>
+<b>Wpisano na lekcji:</b> 26 października 2026, 08:55 - 09:40, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> czwartek, 29 października 2026, godzina 17:59:27</p><p><b>Waga:</b> Osoba21 <small>(3)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div></div>
+</div>
+</div>
+</template>
+</td>
+</tr>
+<tr class="subject">
+<td class="word-break" style="min-width:105px;">matematyka</td>
+<td>
+<div class="page-marks-prt-cnt">
+<div class="page-marks-prt-mrk" data-id="10052" style="background-color:#3bbb43;">
+
+                                    np<sup>1</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10053" style="background-color:#3b68bb;text-decoration:line-through !important;opacity:0.5;">
+
+                                    Osoba15<sup>2</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10054" style="background-color:#3b68bb;">
+
+                                    4-<sup>1</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10055" style="background-color:#3b68bb;">
+
+                                    4<sup>2</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10056" style="background-color:#ff10008;">
+
+                                    5+<sup>4</sup>
+</div>
+</div>
+<template class="template" style="display:none;">
+<div class="panel">
+<div class="panel-head">
+<a class="panel-head-back"><i class="fas fa-arrow-left"></i></a>
+<div class="panel-head-title word-break">
+                                        Oceny cząstkowe - I okres - matematyka                                    </div>
+</div>
+<div class="panel-body">
+<div class="acc page-marks-prt-subj-acc">
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #3b68bb">
+<div class="acc-elm-head-left">
+<span class="">kartkówki</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>k1 - Tekst66</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk  text-line-through color-gray" data-id="10053" style="opacity:0.5;background:#3b68bb">Osoba15
+                                                                <sup>2
+                                                                </sup>
+</div>
+<div class="page-marks-prt-subj-mrk " data-id="10055" style="background:#3b68bb">4
+                                                                <sup>2
+                                                                </sup>
+</div> </td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena anulowana: Osoba15</b></p>
+<p><b>Wartość oceny:</b> 1</p>
+<p><b>Liczona do średniej:</b> nie</p><p><b>Wpisał(a):</b> Osoba44 Osoba45</p>
+<p>
+<b>Wpisano na lekcji:</b> 10 września 2026, 08:55 - 09:40, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> środa, 23 września 2026, godzina 10:13:50</p><p><b>Waga:</b> Średnia <small>(2)</small></p><br/><br/><p><b>Ocena: 4</b></p>
+<p><b>Wartość oceny:</b> 4</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba44 Osoba45</p>
+<p>
+<b>Wpisano na lekcji:</b> 24 września 2026, 08:55 - 09:40, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> czwartek, 24 września 2026, godzina 09:45:57</p><p><b>Waga:</b> Średnia <small>(2)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #3bbb43">
+<div class="acc-elm-head-left">
+<span class="">Tekst59</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>np1</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10052" style="background:#3bbb43">np
+                                                                <sup>1
+                                                                </sup>
+</div> </td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: np</b></p>
+<p><b>Wartość oceny:</b> 0</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba44 Osoba45</p>
+<p>
+<b>Wpisano na lekcji:</b> 17 września 2026, 08:55 - 09:40, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> czwartek, 17 września 2026, godzina 09:01:27</p><p><b>Waga:</b> Osoba22 <small>(1)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #3b68bb">
+<div class="acc-elm-head-left">
+<span class="">zadanie domowe</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>z1</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10054" style="background:#3b68bb">4-
+                                                                <sup>1
+                                                                </sup>
+</div> </td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 4-</b></p>
+<p><b>Wartość oceny:</b> 3.75</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba44 Osoba45</p>
+<p>
+<b>Wpisano na lekcji:</b> 24 września 2026, 08:55 - 09:40, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> czwartek, 24 września 2026, godzina 09:45:24</p><p><b>Waga:</b> Osoba22 <small>(1)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #ff10008">
+<div class="acc-elm-head-left">
+<span class="">sprawdziany</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>s1 - Tekst67</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10056" style="background:#ff10008">5+
+                                                                <sup>4
+                                                                </sup>
+</div>
+</td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 5+</b></p>
+<p><b>Wartość oceny:</b> 5.5</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba44 Osoba45</p>
+<p>
+<b>Wpisano na lekcji:</b> 22 października 2026, 08:55 - 09:40, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> poniedziałek, 26 października 2026, godzina 10:55:30</p><p><b>Waga:</b> Tekst24 <small>(4)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div></div>
+</div>
+</div>
+</template>
+</td>
+</tr>
+<tr class="subject">
+<td class="word-break" style="min-width:105px;">pracownia podstaw programowania</td>
+<td>
+<div class="page-marks-prt-cnt">
+<div class="page-marks-prt-mrk" data-id="10057" style="background-color:#FF9F2F;">
+
+                                    3<sup>1</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10058" style="background-color:#10031;">
+
+                                    5<sup>1</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10059" style="background-color:#3b68bb;">
+
+                                    5<sup>1</sup>
+</div>
+</div>
+<template class="template" style="display:none;">
+<div class="panel">
+<div class="panel-head">
+<a class="panel-head-back"><i class="fas fa-arrow-left"></i></a>
+<div class="panel-head-title word-break">
+                                        Oceny cząstkowe - I okres - pracownia podstaw programowania                                    </div>
+</div>
+<div class="panel-body">
+<div class="acc page-marks-prt-subj-acc">
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #FF9F2F">
+<div class="acc-elm-head-left">
+<span class="">Kartkówka</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div> </td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10057" style="background:#FF9F2F">3
+                                                                <sup>1
+                                                                </sup>
+</div> </td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 3</b></p>
+<p><b>Wartość oceny:</b> 3</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba26 Osoba46</p>
+<p>
+<b>Wpisano na lekcji:</b> 19 października 2026, 07:10 - 07:55, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> poniedziałek, 19 października 2026, godzina 08:58:59</p><p><b>Waga:</b> Osoba22 <small>(1)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #10031">
+<div class="acc-elm-head-left">
+<span class="">Odpowiedź ustna</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div> </td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10058" style="background:#10031">5
+                                                                <sup>1
+                                                                </sup>
+</div> </td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 5</b></p>
+<p><b>Wartość oceny:</b> 5</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba26 Osoba46</p>
+<p>
+<b>Wpisano na lekcji:</b> 26 października 2026, 07:10 - 07:55, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> poniedziałek, 26 października 2026, godzina 07:41:20</p><p><b>Waga:</b> Osoba22 <small>(1)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #3b68bb">
+<div class="acc-elm-head-left">
+<span class="">Zadanie</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>Osoba47</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10059" style="background:#3b68bb">5
+                                                                <sup>1
+                                                                </sup>
+</div>
+</td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 5</b></p>
+<p><b>Wartość oceny:</b> 5</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba26 Osoba46</p>
+<p>
+<b>Wpisano na lekcji:</b> 9 listopada 2026, 08:00 - 08:45, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> poniedziałek, 9 listopada 2026, godzina 08:21:46</p><p><b>Waga:</b> Osoba22 <small>(1)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div></div>
+</div>
+</div>
+</template>
+</td>
+</tr>
+<tr class="subject">
+<td class="word-break" style="min-width:105px;">pracownia programowania aplikacji mobilnych</td>
+<td>
+<div class="page-marks-prt-cnt">
+<div class="page-marks-prt-mrk" data-id="10060" style="background-color:#ff10008;">
+
+                                    5<sup>3</sup>
+</div>
+</div>
+<template class="template" style="display:none;">
+<div class="panel">
+<div class="panel-head">
+<a class="panel-head-back"><i class="fas fa-arrow-left"></i></a>
+<div class="panel-head-title word-break">
+                                        Oceny cząstkowe - I okres - pracownia programowania aplikacji mobilnych                                    </div>
+</div>
+<div class="panel-body">
+<div class="acc page-marks-prt-subj-acc">
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #ff10008">
+<div class="acc-elm-head-left">
+<span class="">Osoba48 wiadomości</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>1</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10060" style="background:#ff10008">5
+                                                                <sup>3
+                                                                </sup>
+</div>
+</td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 5</b></p>
+<p><b>Wartość oceny:</b> 5</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba26 Osoba49</p>
+<p>
+<b>Wpisano na lekcji:</b> 8 października 2026, 08:00 - 08:45, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> czwartek, 8 października 2026, godzina 08:29:36</p><p><b>Waga:</b> Osoba21 <small>(3)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div></div>
+</div>
+</div>
+</template>
+</td>
+</tr>
+<tr class="subject">
+<td class="word-break" style="min-width:105px;">pracownia programowania obiektowego</td>
+<td>
+<div class="page-marks-prt-cnt">
+<div class="page-marks-prt-mrk" data-id="10061" style="background-color:#ff10008;">
+
+                                    5<sup>3</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10062" style="background-color:#ff10008;">
+
+                                    4<sup>3</sup>
+</div>
+</div>
+<template class="template" style="display:none;">
+<div class="panel">
+<div class="panel-head">
+<a class="panel-head-back"><i class="fas fa-arrow-left"></i></a>
+<div class="panel-head-title word-break">
+                                        Oceny cząstkowe - I okres - pracownia programowania obiektowego                                    </div>
+</div>
+<div class="panel-body">
+<div class="acc page-marks-prt-subj-acc">
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #ff10008">
+<div class="acc-elm-head-left">
+<span class="">Osoba48 wiadomości</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>1</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10061" style="background:#ff10008">5
+                                                                <sup>3
+                                                                </sup>
+</div></td></tr><tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 5</b></p>
+<p><b>Wartość oceny:</b> 5</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba26 Osoba49</p>
+<p>
+<b>Wpisano na lekcji:</b> 19 października 2026, 12:45 - 13:30, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> poniedziałek, 19 października 2026, godzina 13:31:17</p><p><b>Waga:</b> Osoba21 <small>(3)</small></p></div></div></td></tr>
+<tr>
+<td><div class="brd"></div>2</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10062" style="background:#ff10008">4
+                                                                <sup>3
+                                                                </sup>
+</div>
+</td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 4</b></p>
+<p><b>Wartość oceny:</b> 4</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba26 Osoba49</p>
+<p>
+<b>Wpisano na lekcji:</b> 9 listopada 2026, 13:40 - 14:25, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> poniedziałek, 9 listopada 2026, godzina 13:42:47</p><p><b>Waga:</b> Osoba21 <small>(3)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div></div>
+</div>
+</div>
+</template>
+</td>
+</tr>
+<tr class="subject">
+<td class="word-break" style="min-width:105px;">pracownia testowania i dokumentowania aplikacji</td>
+<td>
+<div class="page-marks-prt-cnt">
+<div class="page-marks-prt-mrk" data-id="10063" style="background-color:#FF9F2F;">
+
+                                    3<sup>1</sup>
+</div>
+</div>
+<template class="template" style="display:none;">
+<div class="panel">
+<div class="panel-head">
+<a class="panel-head-back"><i class="fas fa-arrow-left"></i></a>
+<div class="panel-head-title word-break">
+                                        Oceny cząstkowe - I okres - pracownia testowania i dokumentowania aplikacji                                    </div>
+</div>
+<div class="panel-body">
+<div class="acc page-marks-prt-subj-acc">
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #FF9F2F">
+<div class="acc-elm-head-left">
+<span class="">Kartkówka</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div> </td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10063" style="background:#FF9F2F">3
+                                                                <sup>1
+                                                                </sup>
+</div>
+</td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 3</b></p>
+<p><b>Wartość oceny:</b> 3</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba26 Osoba46</p>
+<p>
+<b>Wpisano na lekcji:</b> 21 października 2026, 08:55 - 09:40, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> środa, 21 października 2026, godzina 09:55:09</p><p><b>Waga:</b> Osoba22 <small>(1)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div></div>
+</div>
+</div>
+</template>
+</td>
+</tr>
+<tr class="subject">
+<td class="word-break" style="min-width:105px;">pracownia zaawansowanych aplikacji webowych</td>
+<td>
+<div class="page-marks-prt-cnt">
+<div class="page-marks-prt-mrk" data-id="10064" style="background-color:#FF9F2F;">
+
+                                    3<sup>2</sup>
+</div>
+</div>
+<template class="template" style="display:none;">
+<div class="panel">
+<div class="panel-head">
+<a class="panel-head-back"><i class="fas fa-arrow-left"></i></a>
+<div class="panel-head-title word-break">
+                                        Oceny cząstkowe - I okres - pracownia zaawansowanych aplikacji webowych                                    </div>
+</div>
+<div class="panel-body">
+<div class="acc page-marks-prt-subj-acc">
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #FF9F2F">
+<div class="acc-elm-head-left">
+<span class="">Osoba50</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div> </td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10064" style="background:#FF9F2F">3
+                                                                <sup>2
+                                                                </sup>
+</div>
+</td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 3</b></p>
+<p><b>Wartość oceny:</b> 3</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba26 Osoba46</p>
+<p>
+<b>Wpisano na lekcji:</b> 7 października 2026, 08:00 - 08:45, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> środa, 7 października 2026, godzina 09:03:47</p><p><b>Waga:</b> Średnia <small>(2)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div></div>
+</div>
+</div>
+</template>
+</td>
+</tr>
+<tr class="subject">
+<td class="word-break" style="min-width:105px;">projektowanie aplikacji webowych i mobilnych</td>
+<td>
+<div class="page-marks-prt-cnt">
+<div class="page-marks-prt-mrk" data-id="10065" style="background-color:#ff10008;">
+
+                                    5<sup>3</sup>
+</div>
+</div>
+<template class="template" style="display:none;">
+<div class="panel">
+<div class="panel-head">
+<a class="panel-head-back"><i class="fas fa-arrow-left"></i></a>
+<div class="panel-head-title word-break">
+                                        Oceny cząstkowe - I okres - projektowanie aplikacji webowych i mobilnych                                    </div>
+</div>
+<div class="panel-body">
+<div class="acc page-marks-prt-subj-acc">
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #ff10008">
+<div class="acc-elm-head-left">
+<span class="">Osoba48 wiadomości</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>1</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10065" style="background:#ff10008">5
+                                                                <sup>3
+                                                                </sup>
+</div>
+</td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 5</b></p>
+<p><b>Wartość oceny:</b> 5</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba26 Osoba49</p>
+<p>
+<b>Wpisano na lekcji:</b> 7 października 2026, 09:50 - 10:35, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> środa, 7 października 2026, godzina 10:19:38</p><p><b>Waga:</b> Osoba21 <small>(3)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div></div>
+</div>
+</div>
+</template>
+</td>
+</tr>
+<tr class="subject">
+<td class="word-break" style="min-width:105px;">wychowanie fizyczne</td>
+<td>
+<div class="page-marks-prt-cnt">
+<div class="page-marks-prt-mrk" data-id="10066" style="background-color:#E6E6CC;">
+
+                                    4<sup>1</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10067" style="background-color:#68DF61;">
+
+                                    5<sup>1</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10068" style="background-color:#D5EFD1;">
+
+                                    
+                                        ++,--
+                                     
+
+                                </div>
+<div class="page-marks-prt-mrk" data-id="10069" style="background-color:#CFDDFF;">
+
+                                    
+                                        ++,--
+                                     
+
+                                </div>
+<div class="page-marks-prt-mrk" data-id="10070" style="background-color:#CFCFCF;">
+
+                                    
+                                        ++++
+                                     
+
+                                </div>
+<div class="page-marks-prt-mrk" data-id="10071" style="background-color:#CFCFCF;">
+
+                                    5<sup>1</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10072" style="background-color:#99DFC3;">
+
+                                    
+                                        +,---
+                                     
+
+                                </div>
+<div class="page-marks-prt-mrk" data-id="10073" style="background-color:#D5EFD1;">
+
+                                    3<sup>1</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10074" style="background-color:#CFDDFF;">
+
+                                    3<sup>1</sup>
+</div>
+<div class="page-marks-prt-mrk" data-id="10075" style="background-color:#99DFC3;">
+
+                                    2<sup>1</sup>
+</div>
+</div>
+<template class="template" style="display:none;">
+<div class="panel">
+<div class="panel-head">
+<a class="panel-head-back"><i class="fas fa-arrow-left"></i></a>
+<div class="panel-head-title word-break">
+                                        Oceny cząstkowe - I okres - wychowanie fizyczne                                    </div>
+</div>
+<div class="panel-body">
+<div class="acc page-marks-prt-subj-acc">
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #E6E6CC">
+<div class="acc-elm-head-left">
+<span class="">Osoba51</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>Tekst68</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10066" style="background:#E6E6CC">4
+                                                                <sup>1
+                                                                </sup>
+</div> </td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 4</b></p>
+<p><b>Wartość oceny:</b> 4</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba52 Osoba53</p>
+<p>
+<b>Wpisano na lekcji:</b> 23 września 2026, 13:40 - 14:25, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> środa, 23 września 2026, godzina 14:45:30</p><p><b>Waga:</b> Osoba22 <small>(1)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #D5EFD1">
+<div class="acc-elm-head-left">
+<span class="">Tekst69 4x10Tekst70 - 5 Tekst71 - 5 / 4 Tekst71 - 4 / 3 Tekst71 - 3 /</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>+,-</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10068" style="background:#D5EFD1">++,--
+                                                    </div> </td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Opis oceny:</b> ++,--</p>
+<p><b>Wartość oceny:</b> 0</p>
+<p><b>Liczona do średniej:</b> nie</p><p><b>Wpisał(a):</b> Osoba52 Osoba53</p>
+<p>
+<b>Wpisano na lekcji:</b> 22 września 2026, 09:50 - 10:35, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> środa, 7 października 2026, godzina 14:08:55</p><p><b>Waga:</b> <small>(0)</small></p><p><b>Komentarz:</b> Historia wpisów:<br/>- Osoba53 Osoba52, 22 września 2026, Tekst72: 0, Tekst73: 4<br/>- Osoba53 Osoba52, 7 października 2026, Tekst72: 2, Tekst73: 2</p></div></div></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #D5EFD1">
+<div class="acc-elm-head-left">
+<span class="">Osoba54</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>Ocena</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10073" style="background:#D5EFD1">3
+                                                                <sup>1
+                                                                </sup>
+</div> </td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 3</b></p>
+<p><b>Wartość oceny:</b> 3</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba52 Osoba53</p>
+<p>
+<b>Wpisano na lekcji:</b> 28 października 2026, 14:35 - 15:20, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> środa, 28 października 2026, godzina 14:43:02</p><p><b>Waga:</b> Osoba22 <small>(1)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #CFCFCF">
+<div class="acc-elm-head-left">
+<span class="">Tekst74 4 x 10Tekst70 / 5 Tekst71</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>+,-</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10070" style="background:#CFCFCF">++++
+                                                    </div> </td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Opis oceny:</b> ++++</p>
+<p><b>Wartość oceny:</b> 0</p>
+<p><b>Liczona do średniej:</b> nie</p><p><b>Wpisał(a):</b> Osoba52 Osoba53</p>
+<p>
+<b>Wpisano na lekcji:</b> 22 września 2026, 09:50 - 10:35, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> środa, 7 października 2026, godzina 14:24:26</p><p><b>Waga:</b> <small>(0)</small></p><p><b>Komentarz:</b> Historia wpisów:<br/>- Osoba53 Osoba52, 22 września 2026, Tekst72: 1, Tekst73: 3<br/>- Osoba53 Osoba52, 23 września 2026, Tekst72: 2, Tekst73: 2<br/>- Osoba53 Osoba52, 7 października 2026, Tekst72: 3, Tekst73: 1<br/>- Osoba53 Osoba52, 7 października 2026, Tekst72: 4, Tekst73: 0</p></div></div></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #CFCFCF">
+<div class="acc-elm-head-left">
+<span class="">Osoba55</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>Ocena</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10071" style="background:#CFCFCF">5
+                                                                <sup>1
+                                                                </sup>
+</div> </td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 5</b></p>
+<p><b>Wartość oceny:</b> 5</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba52 Osoba53</p>
+<p>
+<b>Wpisano na lekcji:</b> 7 października 2026, 13:40 - 14:25, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> środa, 7 października 2026, godzina 14:24:34</p><p><b>Waga:</b> Osoba22 <small>(1)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #CFDDFF">
+<div class="acc-elm-head-left">
+<span class="">Tekst75 4 x 5 Tekst70</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>+,-</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10069" style="background:#CFDDFF">++,--
+                                                    </div> </td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Opis oceny:</b> ++,--</p>
+<p><b>Wartość oceny:</b> 0</p>
+<p><b>Liczona do średniej:</b> nie</p><p><b>Wpisał(a):</b> Osoba52 Osoba53</p>
+<p>
+<b>Wpisano na lekcji:</b> 22 września 2026, 09:50 - 10:35, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> środa, 7 października 2026, godzina 14:09:23</p><p><b>Waga:</b> <small>(0)</small></p><p><b>Komentarz:</b> Historia wpisów:<br/>- Osoba53 Osoba52, 22 września 2026, Tekst72: 0, Tekst73: 4<br/>- Osoba53 Osoba52, 7 października 2026, Tekst72: 2, Tekst73: 2</p></div></div></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #CFDDFF">
+<div class="acc-elm-head-left">
+<span class="">Osoba56</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>Ocena</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10074" style="background:#CFDDFF">3
+                                                                <sup>1
+                                                                </sup>
+</div> </td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 3</b></p>
+<p><b>Wartość oceny:</b> 3</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba52 Osoba53</p>
+<p>
+<b>Wpisano na lekcji:</b> 28 października 2026, 14:35 - 15:20, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> środa, 28 października 2026, godzina 14:43:12</p><p><b>Waga:</b> Osoba22 <small>(1)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #99DFC3">
+<div class="acc-elm-head-left">
+<span class="">Osoba57 4 x 5 Tekst70 / 150</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>+,-</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10072" style="background:#99DFC3">+,---
+                                                    </div> </td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Opis oceny:</b> +,---</p>
+<p><b>Wartość oceny:</b> 0</p>
+<p><b>Liczona do średniej:</b> nie</p><p><b>Wpisał(a):</b> Osoba52 Osoba53</p>
+<p>
+<b>Wpisano na lekcji:</b> 22 września 2026, 09:50 - 10:35, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> wtorek, 13 października 2026, godzina 10:02:38</p><p><b>Waga:</b> <small>(0)</small></p><p><b>Komentarz:</b> Historia wpisów:<br/>- Osoba53 Osoba52, 22 września 2026, Tekst72: 1, Tekst73: 3<br/>- Osoba53 Osoba52, 7 października 2026, Tekst72: 0, Tekst73: 4<br/>- Osoba53 Osoba52, 13 października 2026, Tekst72: 1, Tekst73: 3</p></div></div></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #99DFC3">
+<div class="acc-elm-head-left">
+<span class="">Osoba57</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>Ocena</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10075" style="background:#99DFC3">2
+                                                                <sup>1
+                                                                </sup>
+</div> </td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 2</b></p>
+<p><b>Wartość oceny:</b> 2</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba52 Osoba53</p>
+<p>
+<b>Wpisano na lekcji:</b> 28 października 2026, 14:35 - 15:20, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> środa, 28 października 2026, godzina 14:43:18</p><p><b>Waga:</b> Osoba22 <small>(1)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #68DF61">
+<div class="acc-elm-head-left">
+<span class="">Aktywność Tekst28 lekcji</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>Tekst76</td>
+<td class="text-right">
+<div class="page-marks-prt-subj-mrk " data-id="10067" style="background:#68DF61">5
+                                                                <sup>1
+                                                                </sup>
+</div>
+</td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 5</b></p>
+<p><b>Wartość oceny:</b> 5</p>
+<p><b>Liczona do średniej:</b> tak</p><p><b>Wpisał(a):</b> Osoba52 Osoba53</p>
+<p>
+<b>Wpisano na lekcji:</b> 30 września 2026, 13:40 - 14:25, 4 Osoba18
+                                                    </p><p><b>Wpisano:</b> czwartek, 1 października 2026, godzina 20:19:50</p><p><b>Waga:</b> Osoba22 <small>(1)</small></p></div></div></td></tr>
+</tbody></table>
+</div>
+</div></div>
+</div>
+</div>
+</template>
+</td>
+</tr>
+<tr class="subject">
+<td class="word-break" style="min-width:105px;">zajęcia z wychowawcą</td>
+<td>
+<div class="page-marks-prt-cnt">
+</div>
+</td>
+</tr>
+</tbody></table>
+</div>
+</div>
+</div>
+ </div>
+</div>
+
+</body></html>

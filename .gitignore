@@ -31,3 +31,4 @@ __pycache__/
 
 # Local SQLite store, OAuth tokens and downloaded attachments.
 /data/
+.DS_Store

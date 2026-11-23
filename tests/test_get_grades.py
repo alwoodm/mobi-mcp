@@ -1,10 +1,13 @@
 import unittest
+from pathlib import Path
 
 import httpx
 
 from mobidziennik.client import login, request
 from mobidziennik.errors import MobiError
 from mobidziennik.parser import parse_grades
+
+FIXTURES = Path(__file__).parent / "fixtures"
 
 HTML = """<table><tr class="subject"><td>Matematyka</td><td>
 <div class="page-marks-prt-mrk" data-id="42">4+</div>
@@ -35,6 +38,21 @@ class GradesTests(unittest.TestCase):
         from mobidziennik.formatting import format_grades
 
         self.assertIn("Opis: Równania liniowe", format_grades([grade]))
+
+    def test_sanitized_mobile_grades_fixture(self):
+        html = (FIXTURES / "grades" / "mobile-oceny.html").read_text()
+        from mobidziennik.formatting import format_grades
+
+        grades = parse_grades(html)
+        self.assertEqual(len(grades), 71)
+        self.assertEqual(len({g.subject for g in grades}), 17)
+        self.assertEqual(len({g.source_id for g in grades}), len(grades))
+        for grade in grades:
+            self.assertTrue(grade.subject and grade.display_value and grade.details)
+            self.assertIsNotNone(grade.teacher)
+            self.assertIsNotNone(grade.weight_label)
+            self.assertIsNotNone(grade.entered_at)
+        self.assertIn("Waga: ", format_grades(grades))
 
     def test_login_page_is_not_empty_grades(self):
         with self.assertRaises(MobiError):

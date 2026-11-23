@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html><head>
+<title>
+        Zachowanie
+     - mobiDziennik</title>
+<meta charset="UTF-8"/>
+<meta content="pl" http-equiv="Osoba1"/>
+<meta content="text/html; charset=utf-8" http-equiv="Osoba2"/>
+<meta content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<meta content="mobiDziennik, dziennik Tekst1 dziennik Tekst2" name="keywords"/>
+<meta content="Tekst3" name="description"/>
+<meta content="Tekst4 26/28, 43-300 Osoba4" name="Osoba3"/>
+<meta content="ALL" name="ROBOTS"/>
+<meta content="1 Tekst5" name="revisit-after"/>
+<link href="https://school.example/grafika/mobidziennik-app.png" rel="Osoba5 Osoba6" type="Tekst6/Tekst7"/>
+<link href="https://school.example/szablony/szablon1/mobile/css/fonts.css?ver=19.2" rel="stylesheet" type="Tekst8/Tekst9"/>
+<link href="https://school.example/szablony/szablon1/mobile/css/plik1.css?ver=19.2" rel="stylesheet" type="Tekst8/Tekst9"/>
+<link href="https://school.example/szablony/szablon1/mobile/css/plik2.css?ver=19.2" rel="stylesheet" type="Tekst8/Tekst9"/>
+<link href="https://school.example/szablony/szablon1/mobile/css/plik3.css?ver=19.2" rel="stylesheet" type="Tekst8/Tekst9"/>
+<link href="https://school.example/szablony/szablon1/mobile/css/toastr.css?ver=19.2" rel="stylesheet" type="Tekst8/Tekst9"/>
+<link href="https://school.example/szablony/szablon1/mobile/css/basic.css?ver=19.2" rel="stylesheet" type="Tekst8/Tekst9"/>
+<link href="https://school.example/szablony/szablon1/api2/css/api2.css?ver=19.2&amp;id=10001" rel="stylesheet" type="Tekst8/Tekst9"/>
+
+
+
+
+
+
+
+
+
+
+<link href="https://school.example/biblioteki/valums-file-uploader/mobile-fileuploader.css?id=10002" rel="stylesheet" type="Tekst8/Tekst9"/>
+
+</head>
+<body data-baseurl="https://school.example/mobile/" data-systemurl="https://school.example">
+<div data-user="1"></div>
+<div id="tmp"></div>
+<div id="dim"></div>
+<div id="sync">
+<div id="sync-cnt">
+<div>
+<img src="https://school.example/grafika/mobidziennik.png" title="Logo"/><br/>
+<i class="fas fa-sync-alt fa-4x" id="sync-spin"></i><br/>
+<span id="sync-text">Osoba7 danych..</span><br/>
+</div>
+</div>
+</div>
+<div class="act" id="head">
+<a data-page="glowna" id="head-logo" title="Strona główna">
+<img src="https://school.example/grafika/mobidziennik.png" title="Logo"/>
+</a>
+<div id="head-buttons">
+<a href="javascript:void(0)" title="Tekst10">
+<i class="fas fa-sync-alt"></i>
+</a>
+<a data-page="wiadomosci" title="Wiadomości">
+<i class="far fa-envelope fa-lg"></i>
+<span class="head-buttons-badge" data-bnd="wiadomosci-nieprzeczytane" style="display: none;">0</span>
+</a>
+<a href="javascript:void(0)" title="Menu">
+<i class="fas fa-bars fa-lg"></i>
+</a>
+</div>
+</div>
+<div id="nav">
+<div id="nav-cnt">
+<div id="nav-head">
+<div id="nav-head-user">
+<div id="nav-head-user-circle" title="Tekst11">Osoba8</div>
+<div id="nav-head-user-right">
+<div id="nav-head-user-right-name" title="Tekst12">Osoba9 Osoba10</div>
+<div id="nav-head-user-right-type" title="Rodzaj Tekst13">Uczeń</div>
+</div>
+</div>
+<div id="nav-head-btm">
+<div id="nav-head-btm-school" title="Nazwa Tekst14">
+            Osoba11 Osoba12 Osoba13        </div>
+<div class="nav-head-btm-btns-2" id="nav-head-btm-btns">
+<a data-type="my-account" href="javascript:void(0)" id="nav-head-btm-btns-my-account" title="Tekst15">
+<i class="fas fa-user fa-lg"></i>
+<span>Tekst15</span>
+</a>
+<a href="javascript:void(0)" id="nav-head-btm-btns-logout" title="Wyloguj">
+<i class="fas fa-power-off fa-lg"></i>
+<span>Wyloguj</span>
+</a>
+</div>
+</div>
+<div id="nav-head-my-account">
+<div class="nav-head-my-account-elm" data-page="powiadomienia">
+<i class="fas fa-bell"></i>
+            Powiadomienia
+        </div>
+<div class="nav-head-my-account-elm" data-page="edycjaprofilu">
+<i class="fas fa-user-edit"></i>
+            Tekst18
+        </div>
+<div class="nav-head-my-account-elm" data-page="polaczonekonta">
+<i class="fas fa-link"></i>
+                Tekst19            </div>
+<div class="nav-head-my-account-elm" data-page="zmianahasla">
+<i class="fas fa-key"></i>
+                Tekst20
+            </div>
+<div class="nav-head-my-account-elm" data-page="mojeurzadzenia">
+<i class="fas fa-mobile-alt"></i>
+                Tekst21
+            </div>
+</div>
+</div>
+<div id="nav-body">
+<a class="nav-body-elm" data-page="glowna">
+<span class="nav-body-elm-icon"><i class="fas fa-home"></i></span>
+<span class="nav-body-elm-text">Strona główna</span>
+</a>
+<a class="nav-body-elm" data-page="wiadomosci">
+<span class="nav-body-elm-icon"><i class="far fa-envelope"></i></span>
+<span class="nav-body-elm-text">
+            Wiadomości
+                <span class="nav-body-elm-text-badge" data-bnd="wiadomosci-nieprzeczytane" style="display:none;">0</span>
+</span>
+</a>
+<a class="nav-body-elm" data-page="Tekst16?typ=podstawowy">
+<span class="nav-body-elm-icon"><i class="fas fa-calendar-week"></i></span>
+<span class="nav-body-elm-text">Plan lekcji</span>
+</a>
+<a class="nav-body-elm" data-page="zastepstwa">
+<span class="nav-body-elm-icon"><i class="fas fa-exchange-alt"></i></span>
+<span class="nav-body-elm-text">
+                Zastępstwa
+                            </span>
+</a>
+<a class="nav-body-elm" data-page="oceny">
+<span class="nav-body-elm-icon"><i class="far custom-icons-marks"></i></span>
+<span class="nav-body-elm-text">Oceny</span>
+</a>
+<a class="nav-body-elm act" data-page="zachowanie">
+<span class="nav-body-elm-icon"><i class="fas fa-exclamation-circle"></i></span>
+<span class="nav-body-elm-text">Zachowanie</span>
+</a>
+<a class="nav-body-elm" data-page="frekwencja">
+<span class="nav-body-elm-icon"><i class="fas fa-user"></i></span>
+<span class="nav-body-elm-text">Frekwencja</span>
+</a>
+<a class="nav-body-elm" data-page="zadaniadomowe">
+<span class="nav-body-elm-icon"><i class="fas fa-clipboard-check"></i></span>
+<span class="nav-body-elm-text">
+            Zadania
+                    </span>
+</a>
+<a class="nav-body-elm" data-page="sprawdziany">
+<span class="nav-body-elm-icon"><i class="fas fa-tasks"></i></span>
+<span class="nav-body-elm-text">
+            Sprawdziany
+                    </span>
+</a>
+<a class="nav-body-elm" data-page="kalendarz">
+<span class="nav-body-elm-icon"><i class="far fa-calendar-alt"></i></span>
+<span class="nav-body-elm-text">Kalendarz</span>
+</a>
+<a class="nav-body-elm" data-page="komunikaty">
+<span class="nav-body-elm-icon"><i class="fas fa-bullhorn"></i></span>
+<span class="nav-body-elm-text">Komunikaty</span>
+</a>
+<a class="nav-body-elm" href="https://school.example/dziennik/historia" id="nav-body-pc">
+<span class="nav-body-elm-icon"><i class="fas fa-desktop"></i></span>
+<span class="nav-body-elm-text">Tekst22</span>
+</a>
+</div>
+</div>
+</div>
+<div id="pages-cnt">
+<div class="pages act">
+<div class="page-head">
+<div class="page-head-title">
+        Zachowanie
+    </div>
+</div>
+<div class="tabs tabs-3">
+<a class="tabs-tab act" data-id="oceny" data-page="zachowanie">
+<span>Oceny</span>
+<div></div>
+</a>
+<a class="tabs-tab" data-id="statystyka-uwag" data-page="zachowanie?typ=statystyka-uwag&amp;Tekst363">
+<span>Statystyka uwag</span>
+<div></div>
+</a>
+<a class="tabs-tab" data-id="przeglad-uwag" data-page="zachowanie?typ=Tekst364&amp;Tekst363">
+<span>Osoba78 uwag</span>
+<div></div>
+</a>
+</div>
+<div class="tabs-cnt">
+<div class="tabs-cnt-elm act" data-id="oceny">
+<div class="acc">
+<div class="acc-elm act">
+<div class="acc-elm-head acc-elm-head-student" style="display: none;">
+<div class="acc-elm-head-left">
+<i class="fas fa-user fa-lg"></i>
+<span>Osoba10 Osoba9</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<th>
+                            Oceny cząstkowe Tekst185 I okres                        </th>
+</tr>
+<tr class="page-bhv-mrks">
+<td>
+<div class="page-bhv-mrk" data-id="10233" style="background:#FF6F75">
+                                        20/0                                    </div>
+<div class="page-bhv-mrk" data-id="10234" style="background:#D5EFD1">
+                                        150/150                                    </div>
+<template>
+<div class="panel">
+<div class="panel-head">
+<a class="panel-head-back"><i class="fas fa-arrow-left"></i></a>
+<div class="panel-head-title">
+                                                Zachowanie - 
+                                                Oceny - 
+                                                Osoba10 Osoba9<br/><br/>
+                                                Oceny cząstkowe Tekst185 I okres                                            </div>
+</div>
+<div class="panel-body">
+<div class="acc page-bhv-subj-acc">
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #FF6F75">
+<div class="acc-elm-head-left">
+<span class="">Punkty z uwag</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>Osoba206</td>
+<td class="text-right">
+<div class="page-bhv-subj-mrk " data-id="10233" style="background:#FF6F75">20<sup>0</sup>
+</div> </td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 20</b></p>
+<p><b>Wartość oceny:</b> 20</p>
+</div></div></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #D5EFD1">
+<div class="acc-elm-head-left">
+<span class="">Punkty Tekst351</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>Punkty Tekst351</td>
+<td class="text-right">
+<div class="page-bhv-subj-mrk " data-id="10234" style="background:#D5EFD1">150<sup>150</sup>
+</div>
+</td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 150</b></p>
+<p><b>Wartość oceny:</b> 150</p>
+<p><b>Wpisał(a):</b> Osoba79 Osoba40</p></div></div></td></tr>
+</tbody></table>
+</div>
+</div></div>
+</div>
+</div>
+</template>
+</td>
+</tr>
+<tr>
+<td>
+<b>Suma Tekst349:</b>
+<span class="color-red">170</span>,
+                                <b>ocena:</b> <span class="color-red">Tekst350</span>
+</td>
+</tr>
+<tr>
+<th>
+                        Ocena przewidywana śródroczna                    </th>
+</tr>
+<tr>
+<td>
+                        
+                            - 
+
+                                            </td>
+</tr>
+<tr>
+<th>
+                        Ocena śródroczna                    </th>
+</tr>
+<tr>
+<td>
+                        
+                            - 
+
+                                            </td>
+</tr>
+<tr>
+<th>
+                            Oceny cząstkowe Tekst185 II okres                        </th>
+</tr>
+<tr class="page-bhv-mrks">
+<td>
+<div class="page-bhv-mrk" data-id="10235" style="background:#D5EFD1">
+                                        150/150                                    </div>
+<template>
+<div class="panel">
+<div class="panel-head">
+<a class="panel-head-back"><i class="fas fa-arrow-left"></i></a>
+<div class="panel-head-title">
+                                                Zachowanie - 
+                                                Oceny - 
+                                                Osoba10 Osoba9<br/><br/>
+                                                Oceny cząstkowe Tekst185 II okres                                            </div>
+</div>
+<div class="panel-body">
+<div class="acc page-bhv-subj-acc">
+<div class="acc-elm act">
+<div class="acc-elm-head" style="border-left:25px solid #D5EFD1">
+<div class="acc-elm-head-left">
+<span class="">Punkty Tekst351</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<td><div class="brd"></div>Punkty Tekst351</td>
+<td class="text-right">
+<div class="page-bhv-subj-mrk " data-id="10235" style="background:#D5EFD1">150<sup>150</sup>
+</div>
+</td>
+</tr>
+<tr class="rowRolling"><td colspan="2"><div><div><p><b>Ocena: 150</b></p>
+<p><b>Wartość oceny:</b> 150</p>
+<p><b>Wpisał(a):</b> Osoba79 Osoba40</p></div></div></td></tr>
+</tbody></table>
+</div>
+</div></div>
+</div>
+</div>
+</template>
+</td>
+</tr>
+<tr>
+<td>
+<b>Suma Tekst349:</b>
+<span class="color-red">150</span>,
+                                <b>ocena:</b> <span class="color-red">Tekst350</span>
+</td>
+</tr>
+<tr>
+<th>
+                        Ocena przewidywana roczna                    </th>
+</tr>
+<tr>
+<td>
+                        
+                            - 
+
+                                            </td>
+</tr>
+<tr>
+<th>
+                        Ocena roczna                    </th>
+</tr>
+<tr>
+<td>
+                        
+                            - 
+
+                                            </td>
+</tr>
+</tbody></table>
+</div>
+</div>
+</div>
+</div>
+<div class="tabs-cnt-elm" data-id="statystyka-uwag">
+<div class="acc">
+<div class="acc-elm act">
+<div class="acc-elm-head acc-elm-head-student" style="display: none;">
+<div class="acc-elm-head-left">
+<i class="fas fa-user fa-lg"></i>
+<span>Osoba10 Osoba9</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr>
+<th colspan="3">
+                    I okres                </th>
+</tr>
+<tr>
+<td width="35">
+<span class="pages-behavior-stats-icon"><i class="color-green fs13 fas fa-exclamation-circle"></i></span>
+</td>
+<td>
+                            Tekst352 (Tekst353) - Tekst354 (+15)                        </td>
+<td class="text-center" style="color:#10236;">
+                            1                        </td>
+</tr>
+<tr>
+<th colspan="3">
+                    II okres                </th>
+</tr>
+<tr>
+<td colspan="3">
+                        Brak uwag Tekst365
+                    </td>
+</tr>
+<tr>
+<th colspan="3">
+                Podsumowanie
+            </th>
+</tr>
+<tr>
+<td class="no-padding" colspan="3">
+<table>
+<tbody><tr>
+<td></td>
+<td class="text-center" width="50"><i class="color-green fs13 fas fa-exclamation-circle"></i></td>
+<td class="text-center" width="50"><i class="color-gray fs13 fas fa-exclamation-circle"></i></td>
+<td class="text-center" width="62"><i class="color-red fs13 fas fa-exclamation-circle"></i></td>
+</tr>
+<tr>
+<td>
+                                I okres                            </td>
+<td class="text-center" style="color:#10236;">
+                                1                            </td>
+<td class="text-center" style="color:#4e4e4e;">
+                                0                            </td>
+<td class="text-center" style="color:#d10237;">
+                                0                            </td>
+</tr>
+<tr>
+<td>
+                                II okres                            </td>
+<td class="text-center" style="color:#10236;">
+                                0                            </td>
+<td class="text-center" style="color:#4e4e4e;">
+                                0                            </td>
+<td class="text-center" style="color:#d10237;">
+                                0                            </td>
+</tr>
+<tr>
+<td>
+                            Cały rok
+                        </td>
+<td class="text-center" style="color:#10236;">
+                            1                        </td>
+<td class="text-center" style="color:#4e4e4e;">
+                            0                        </td>
+<td class="text-center" style="color:#d10237;">
+                            0                        </td>
+</tr>
+</tbody></table>
+</td>
+</tr>
+</tbody></table>
+</div>
+</div>
+</div>
+</div>
+<div class="tabs-cnt-elm" data-id="przeglad-uwag">
+<div class="acc">
+<div class="acc-elm act">
+<div class="acc-elm-head acc-elm-head-student" style="display: none;">
+<div class="acc-elm-head-left">
+<i class="fas fa-user fa-lg"></i>
+<span>Osoba10 Osoba9</span>
+</div>
+</div>
+<div class="acc-elm-body no-padding">
+<table>
+<tbody><tr data-id="10238">
+<td class="text-center padding-r-10" width="50">
+<div class="brd"></div>
+<i class="color-green fs13 fas fa-exclamation-circle"></i><br/>
+<span style="color:#10236">20</span> </td>
+<td>
+                    Tekst360.                </td>
+</tr>
+<tr class="rowRolling">
+<td colspan="2">
+<div>
+<div>
+<p><b>Uwaga:</b> pozytywna <i class="color-green fs13 fas fa-exclamation-circle"></i></p>
+<p><b>Liczba Tekst349:</b> <span style="color:#10236">20</span></p> <p><b>Treść:</b> Tekst360.</p>
+<p><b>Kategoria:</b> Tekst352 (Tekst353) - Tekst354 (+15)</p> <p><b>Wpisano:</b> czwartek, 1 października 2026, godzina 08:33:14</p>
+<p><b>Wpisał(a):</b> Osoba121 Osoba120</p>
+</div>
+</div>
+</td>
+</tr>
+</tbody></table>
+</div>
+</div>
+</div>
+</div>
+</div>
+ </div>
+</div>
+
+</body></html>
