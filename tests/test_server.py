@@ -85,6 +85,9 @@ PAGES[("/dziennik/komunikaty", "")] = (
 PAGES[("/dziennik/zachowanie", "")] = (
     Path(__file__).parent / "fixtures" / "behavior" / "zachowanie.html"
 ).read_text()
+PAGES[("/dziennik/bazaplikow", "")] = (
+    Path(__file__).parent / "fixtures" / "files" / "bazaplikow.html"
+).read_text()
 ROW = re.compile(r"^\d+ \| ")
 ROW_DATE = re.compile(r"^\d{4}-\d\d-\d\d\|")
 
@@ -140,6 +143,7 @@ def test_tools_are_read_only() -> None:
         "get_calendar_event",
         "list_announcements",
         "list_behavior",
+        "list_files",
     }
     for tool in tools.values():
         assert tool.annotations.read_only_hint is True
@@ -640,3 +644,44 @@ def test_preview_joins_lines() -> None:
     from mobidziennik.render import announcement_line
 
     assert announcement_line(Announcement(title="T", body_text="a\nb")).endswith("| a b")
+
+
+def test_library_and_known_attachments_are_listed_together(session: FakeSession) -> None:
+    from mobidziennik.models import Attachment
+
+    server.service().register_attachments("message", "inbox-7", [Attachment(filename="Note.pdf")])
+    error, text = call({}, "list_files")
+    assert not error and len(text) < 2500
+    assert "att:message:inbox-7:0 | Note.pdf | - | message" in text
+    assert "att:library:10239:0 | " in text and text.count(" | library") == 5
+
+
+def test_query_matches_name_case_insensitively() -> None:
+    error, text = call({"query": "TEKST372"}, "list_files")
+    assert not error and text.count("att:") == 1 and "att:library:10240:0" in text
+
+
+def test_no_download_request_is_made_by_listing(session: FakeSession) -> None:
+    call({}, "list_files")
+    assert session.calls == [("/dziennik/bazaplikow", "")]
+
+
+def test_removed_library_file_disappears_on_refresh(session: FakeSession) -> None:
+    key = ("/dziennik/bazaplikow", "")
+    page = PAGES[key]
+    row = re.search(r'<tr[^>]*rel="10240".*?</tr>', page, re.S)
+    assert row
+    PAGES[key] = page.replace(row.group(0), "")
+    try:
+        _, text = call({"refresh": True}, "list_files")
+    finally:
+        PAGES[key] = page
+    assert "att:library:10240:0" not in text and "att:library:10239:0" in text
+
+
+def test_message_attachments_come_before_library(session: FakeSession) -> None:
+    from mobidziennik.models import Attachment
+
+    server.service().register_attachments("message", "z", [Attachment(filename="Note.pdf")])
+    _, text = call({}, "list_files")
+    assert text.index("att:message:z:0") < text.index("att:library:")

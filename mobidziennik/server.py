@@ -442,6 +442,25 @@ def get_calendar_event(
     return "\n".join([*render.calendar_event(event), render.freshness(fetched_at, stale)])
 
 
+@mcp.tool(annotations=READ_ONLY, structured_output=False)
+@_school_errors
+def list_files(
+    query: Annotated[
+        str | None, Field(description="Text the file name contains, any letter case.")
+    ] = None,
+    limit: Limit = render.DEFAULT_LIMIT,
+    refresh: Refresh = False,
+) -> str:
+    """List files (baza plików): the school library plus attachments of messages and homework
+    you have already opened, with an ID, name, size and where each is attached."""
+    limit = render.clamp_limit(limit)
+    (library, fetched_at, stale), opened = service().files(refresh)
+    needle = (query or "").casefold()
+    matching = [(i, f) for i, f in [*opened.items(), *library] if needle in f.filename.casefold()]
+    lines = [render.file_line(i, f) for i, f in matching[:limit]]
+    return render.rows(lines, len(matching), limit, fetched_at, stale)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="mobiDziennik MCP server (read-only).")
     parser.add_argument("--transport", choices=["stdio", "http"], default="stdio")

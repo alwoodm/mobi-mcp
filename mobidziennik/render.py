@@ -10,6 +10,7 @@ from .models import (
     Announcement,
     Assessment,
     Assignment,
+    Attachment,
     AttendanceRecord,
     AttendanceStatus,
     AttendanceSummary,
@@ -358,3 +359,10 @@ def behavior_line(entry: BehaviorEntry) -> str:
         _preview(entry.body_text),
     )
     return " | ".join(str(f) for f in fields)
+
+
+def file_line(id: str, file: Attachment) -> str:
+    """ID, name, size and where the file is attached (library, message, homework)."""
+    where = id.split(":")[1] if id.count(":") >= 3 else "-"
+    size = f"{file.size_bytes} B" if file.size_bytes is not None else "-"
+    return " | ".join((id, file.filename, size, where))

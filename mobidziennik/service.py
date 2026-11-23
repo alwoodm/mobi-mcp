@@ -42,6 +42,7 @@ from .parsers.attendance import (
 from .parsers.behavior import parse_behavior
 from .parsers.calendar import parse_calendar, parse_calendar_array, parse_calendar_event
 from .parsers.exams import parse_exams
+from .parsers.files import parse_file_library
 from .parsers.grades import parse_final_grades, parse_grade_subjects, parse_grades
 from .parsers.homework import parse_homework_detail, parse_homework_list
 from .parsers.messages import parse_message, parse_message_list
@@ -667,6 +668,35 @@ class Service:
             refresh=refresh,
         )
         return tasks, answers, min(fetched, fetched2), stale or stale2
+
+    def files(
+        self, refresh: bool = False
+    ) -> tuple[Cached[tuple[str, Attachment]], dict[str, Attachment]]:
+        """The current library (baza plików) as `att:` ID and file, in page order, plus the
+        message and homework attachments opened so far."""
+
+        def library_id(file: Attachment) -> str:
+            tail = file.source_ref.source_key.rsplit("=", 1)[-1] if file.source_ref else ""
+            if not tail.isdigit():
+                raise MobiError("The file library has a row without a numeric file ID.")
+            return f"att:library:{tail}:0"
+
+        def fetch() -> list[Attachment]:
+            files = parse_file_library(self._session.get("/dziennik/bazaplikow", {}))
+            for file in files:
+                # The row's own ID is the stable key, so each file gets its own owner.
+                self.register_attachments("library", library_id(file).split(":")[2], [file])
+            return files
+
+        files, fetched_at, stale = self._cached(
+            "files", "", TTL["files"], fetch, Attachment, library_id, refresh=refresh
+        )
+        others = {
+            id: Attachment.model_validate_json(payload)
+            for id, payload in self._store.records("attachments").items()
+            if not id.startswith("att:library:")
+        }
+        return ([(library_id(f), f) for f in files], fetched_at, stale), others
 
     def register_attachments(self, section: str, owner: str, files: list[Attachment]) -> None:
         """Store each file's metadata and link under `att:<section>:<owner>:<index>`."""

@@ -101,6 +101,16 @@ class Store:
             self._conn.commit()
         return None if row is None else row[0]
 
+    def records(self, section: str) -> dict[str, str]:
+        """Every record of the section: ID to payload."""
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT record_id, payload FROM records WHERE section = ? ORDER BY record_id",
+                (section,),
+            ).fetchall()
+            self._conn.commit()
+        return dict(rows)
+
     def records_first_seen_since(self, section: str, since: datetime) -> list[str]:
         """Payloads first seen strictly after `since`, oldest first."""
         with self._lock:
