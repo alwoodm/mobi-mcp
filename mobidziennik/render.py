@@ -12,6 +12,8 @@ from .models import (
     AttendanceSummary,
     ClassificationGrade,
     Grade,
+    Substitution,
+    TimetableEntry,
 )
 
 # The statuses the model knows, for the get_attendance filter.
@@ -44,7 +46,7 @@ def rows(lines: list[str], total: int, limit: int, fetched_at: datetime, stale: 
     return "\n".join(body)
 
 
-def _iso_date(value: str, name: str) -> date:
+def iso_date(value: str, name: str) -> date:
     try:
         return date.fromisoformat(value)
     except ValueError:
@@ -55,8 +57,8 @@ def _iso_date(value: str, name: str) -> date:
 
 def date_range(from_: str | None, to: str | None) -> tuple[date | None, date | None]:
     """Parse inclusive ISO bounds; either may be missing."""
-    start = _iso_date(from_, "from_") if from_ else None
-    end = _iso_date(to, "to") if to else None
+    start = iso_date(from_, "from_") if from_ else None
+    end = iso_date(to, "to") if to else None
     if start and end and start > end:
         raise ToolInputError(f"from_ ({start}) is after to ({end}). Swap or widen the dates.")
     return start, end
@@ -125,3 +127,29 @@ def attendance_summary_line(summary: AttendanceSummary) -> str:
     counts = ", ".join(f"{c.status.kind} {c.count}" for c in summary.counts or []) or "-"
     denominator = summary.reported_denominator if summary.reported_denominator is not None else "-"
     return f"Summary{name} (whole year): {percentage} | {counts} | of {denominator}"
+
+
+def timetable_mark(entry: TimetableEntry, substitutions: Iterable[Substitution] = ()) -> str:
+    """cancelled, substitution (with the replacement when known) or - for a normal lesson."""
+    key = entry.source_ref.source_key if entry.source_ref else None
+    for sub in substitutions:
+        if key and sub.lesson and sub.lesson.source_key == key:
+            who = sub.replacement_teacher.name if sub.replacement_teacher else None
+            return f"substitution: {who}" if who else "substitution"
+    if entry.status == "cancelled":
+        return "cancelled"
+    return "substitution" if entry.status_raw == "zastępstwo" else "-"
+
+
+def timetable_line(entry: TimetableEntry, substitutions: Iterable[Substitution] = ()) -> str:
+    start, end = entry.period.start, entry.period.end
+    clock = f"{start:%H:%M}-{end:%H:%M}" if isinstance(start, datetime) and end else "-"
+    teacher = entry.teacher.name if entry.teacher else "-"
+    slot = f"{timetable_day(entry)}|{entry.lesson_number or '-'}"
+    fields = (slot, clock, entry.subject.name, teacher, entry.room or "-")
+    return " | ".join((*fields, timetable_mark(entry, substitutions)))
+
+
+def timetable_day(entry: TimetableEntry) -> date:
+    start = entry.period.start
+    return start.date() if isinstance(start, datetime) else start

@@ -1,5 +1,6 @@
 import asyncio
 import re
+import sys
 from collections.abc import Iterator, Mapping
 from datetime import UTC, datetime
 from pathlib import Path
@@ -28,6 +29,21 @@ PAGES = {  # (path, sorted query) -> saved page
     ).read_text(),
     ("/mobile/oceny", ""): (FIXTURES / "mobile-oceny.html").read_text(),
     ("/mobile/oceny", "koncowe=true"): (FIXTURES / "mobile-oceny-koncowe.html").read_text(),
+}
+TIMETABLE = Path(__file__).parent / "fixtures" / "timetable"
+PAGES |= {
+    ("/dziennik/planlekcji", "typ=podstawowy"): (
+        TIMETABLE / "podstawowy-2026-11-09.html"
+    ).read_text(),
+    ("/dziennik/planlekcji", "tydzien=2026-09-14&typ=podstawowy"): (
+        TIMETABLE / "podstawowy-2026-09-14.html"
+    ).read_text(),
+    ("/dziennik/planlekcji", "tydzien=2026-11-09&typ=podstawowy"): (
+        TIMETABLE / "podstawowy-2026-11-09.html"
+    ).read_text(),
+    ("/dziennik/zastepstwa", ""): (
+        Path(__file__).parent / "fixtures" / "substitutions" / "zastepstwa.html"
+    ).read_text(),
 }
 ROW = re.compile(r"^\d+ \| ")
 ROW_DATE = re.compile(r"^\d{4}-\d\d-\d\d\|")
@@ -71,12 +87,13 @@ def test_tools_are_read_only() -> None:
             return (await client.list_tools()).tools
 
     tools = {tool.name: tool for tool in asyncio.run(run())}
-    assert set(tools) == {"list_grades", "get_attendance"}
+    assert set(tools) == {"list_grades", "get_attendance", "get_timetable"}
     for tool in tools.values():
         assert tool.annotations.read_only_hint is True
         assert tool.output_schema is None
     assert "(oceny)" in tools["list_grades"].description
     assert "(frekwencja)" in tools["get_attendance"].description
+    assert "(plan lekcji)" in tools["get_timetable"].description
 
 
 def test_default_call_returns_at_most_20_rows() -> None:
@@ -239,3 +256,79 @@ def test_attendance_default_call_is_this_weeks_rows_under_budget(
     dates = {r[:10] for r in rows}
     assert all("2026-09-14" <= d <= "2026-09-20" for d in dates)
     assert any(d < "2026-09-17" for d in dates)
+
+
+def timetable(arguments: dict[str, Any]) -> tuple[bool, str]:
+    return call(arguments, "get_timetable")
+
+
+def test_timetable_week_has_one_row_per_lesson_under_budget(session: FakeSession) -> None:
+    error, text = timetable({"week": "2026-09-16"})
+    lines = text.splitlines()
+    assert not error and len(lines) == 35 and lines[-1].startswith("as of ")
+    assert lines[0].startswith("2026-09-14|0 | 07:10-07:55 | pracownia podstaw programowania | ")
+    assert len(text) < 3500
+    assert any(line.endswith(" | substitution") for line in lines)
+    assert ("/dziennik/zastepstwa", "") in session.calls
+
+
+def test_timetable_one_day_and_cancelled_lessons() -> None:
+    error, text = timetable({"date": "2026-11-12", "include_substitutions": False})
+    rows = text.splitlines()[:-1]
+    assert not error and rows and all(r.startswith("2026-11-12|") for r in rows)
+    assert all(r.endswith(" | cancelled") for r in rows)
+
+
+def test_timetable_free_day_has_no_rows() -> None:
+    error, text = timetable({"date": "2026-11-11"})
+    assert not error and text.startswith("Nothing matches the filters.")
+
+
+def test_timetable_without_substitutions_skips_their_page(session: FakeSession) -> None:
+    timetable({"date": "2026-11-12", "include_substitutions": False})
+    assert ("/dziennik/zastepstwa", "") not in session.calls
+
+
+def test_timetable_bad_inputs_say_what_to_change() -> None:
+    for arguments, hint in (
+        ({"date": "2026-11-12", "week": "2026-11-12"}, "not both"),
+        ({"date": "12.11.2026"}, "ISO"),
+        ({"week": "2020-01-01"}, "from 2026-08-31"),
+    ):
+        error, text = timetable(arguments)
+        assert error and hint in text, arguments
+
+
+def shifted_week(html: str) -> str:
+    """The September fixture moved one week on, as the school would serve the next Monday."""
+    html = html.replace('selected="selected" value="2026-09-14"', 'value="2026-09-14"')
+    html = html.replace('value="2026-09-21"', 'selected="selected" value="2026-09-21"')
+    return re.sub(
+        r'title="(\d+) września 2026"', lambda m: f'title="{int(m[1]) + 7} września 2026"', html
+    )
+
+
+@pytest.mark.parametrize(
+    ("now", "first_day"),
+    [
+        (datetime(2026, 9, 19, 9, 0, tzinfo=UTC), "2026-09-21"),
+        (datetime(2026, 9, 14, 9, 0, tzinfo=UTC), "2026-09-14"),
+    ],
+)
+def test_no_arguments_picks_next_school_day_on_weekend(
+    monkeypatch: pytest.MonkeyPatch, now: datetime, first_day: str
+) -> None:
+    pages = dict(PAGES)
+    pages[("/dziennik/planlekcji", "typ=podstawowy")] = pages[
+        ("/dziennik/planlekcji", "tydzien=2026-09-14&typ=podstawowy")
+    ]
+    pages[("/dziennik/planlekcji", "tydzien=2026-09-21&typ=podstawowy")] = shifted_week(
+        pages[("/dziennik/planlekcji", "tydzien=2026-09-14&typ=podstawowy")]
+    )
+    monkeypatch.setattr(sys.modules[__name__], "PAGES", pages)
+    store = Store(":memory:")
+    monkeypatch.setattr(server, "service", lambda: Service(FakeSession(), store, lambda: now))
+    error, text = timetable({})
+    store.close()
+    rows = text.splitlines()[:-1]
+    assert not error and rows and all(r.startswith(f"{first_day}|") for r in rows)

@@ -284,3 +284,66 @@ def test_page_of_another_week_is_an_error(store: Store, clock: Clock) -> None:
     service = Service(FakeSession(pages), store, clock)
     with pytest.raises(MobiError, match="2026-11-09 instead of 2026-11-02"):
         service.attendance_week(date(2026, 11, 2))
+
+
+def test_timetable_fetches_options_then_the_week_and_caches_both(
+    store: Store, clock: Clock
+) -> None:
+    page = (FIXTURES / "timetable" / "podstawowy-2026-11-09.html").read_text()
+    other = (FIXTURES / "timetable" / "podstawowy-2026-09-14.html").read_text()
+    session = FakeSession(
+        {
+            ("/dziennik/planlekcji", "typ=podstawowy"): page,
+            ("/dziennik/planlekcji", "tydzien=2026-09-14&typ=podstawowy"): other,
+        }
+    )
+    service = Service(session, store, clock)
+    entries, _, stale = service.timetable_week(date(2026, 9, 16))
+    assert len(entries) == 34 and not stale
+    assert [c[1] for c in session.calls] == ["typ=podstawowy", "tydzien=2026-09-14&typ=podstawowy"]
+    service.timetable_week(date(2026, 9, 17))
+    assert len(session.calls) == 2
+    clock.now += TTL["timetable"] + timedelta(minutes=1)
+    service.timetable_week(date(2026, 9, 17))
+    assert len(session.calls) == 4
+
+
+def test_timetable_day_outside_the_offered_weeks_is_an_error(store: Store, clock: Clock) -> None:
+    page = (FIXTURES / "timetable" / "podstawowy-2026-11-09.html").read_text()
+    service = Service(FakeSession({("/dziennik/planlekcji", "typ=podstawowy"): page}), store, clock)
+    with pytest.raises(MobiError, match=r"from 2026-08-31 to 2027-06-27"):
+        service.timetable_week(date(2026, 7, 1))
+
+
+def test_timetable_week_the_school_did_not_return_is_an_error(store: Store, clock: Clock) -> None:
+    page = (FIXTURES / "timetable" / "podstawowy-2026-11-09.html").read_text()
+    session = FakeSession(
+        {
+            ("/dziennik/planlekcji", "typ=podstawowy"): page,
+            ("/dziennik/planlekcji", "tydzien=2026-11-16&typ=podstawowy"): page,
+        }
+    )
+    with pytest.raises(MobiError, match="instead of 2026-11-16"):
+        Service(session, store, clock).timetable_week(date(2026, 11, 16))
+
+
+def test_substitutions_use_the_five_minute_ttl(store: Store, clock: Clock) -> None:
+    page = (FIXTURES / "substitutions" / "zastepstwa.html").read_text()
+    session = FakeSession({("/dziennik/zastepstwa", ""): page})
+    service = Service(session, store, clock)
+    assert service.substitutions()[0] == []
+    clock.now += timedelta(minutes=4)
+    service.substitutions()
+    assert len(session.calls) == 1
+    clock.now += timedelta(minutes=2)
+    service.substitutions()
+    assert len(session.calls) == 2
+
+
+def test_timetable_default_page_of_the_requested_week_is_not_fetched_twice(
+    store: Store, clock: Clock
+) -> None:
+    page = (FIXTURES / "timetable" / "podstawowy-2026-11-09.html").read_text()
+    session = FakeSession({("/dziennik/planlekcji", "typ=podstawowy"): page})
+    entries, _, _ = Service(session, store, clock).timetable_week(date(2026, 11, 10))
+    assert len(entries) == 27 and len(session.calls) == 1

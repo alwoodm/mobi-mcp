@@ -14,7 +14,7 @@ from pydantic import Field
 from . import render
 from .config import Settings
 from .errors import MobiError
-from .service import Service, open_service
+from .service import NoSuchWeek, Service, open_service
 
 mcp = MCPServer("mobi-mcp")
 READ_ONLY = ToolAnnotations(read_only_hint=True)
@@ -135,6 +135,55 @@ def get_attendance(
         + "\n"
         + render.rows(lines, len(matching), limit, fetched_at, stale)
     )
+
+
+@mcp.tool(annotations=READ_ONLY, structured_output=False)
+@_school_errors
+def get_timetable(
+    date: Annotated[
+        str | None, Field(description="One day, ISO date. Default: today, or the next school day.")
+    ] = None,
+    week: Annotated[
+        str | None, Field(description="The whole week containing this ISO date.")
+    ] = None,
+    include_substitutions: Annotated[
+        bool, Field(description="Also read the substitutions page (zastępstwa) and mark lessons.")
+    ] = True,
+    refresh: Refresh = False,
+) -> str:
+    """Show the timetable (plan lekcji): one row per lesson with number, time, subject, teacher,
+    room and a mark for a cancelled or substituted lesson (zastępstwo). Without arguments:
+    today, or the next school day when today has no lessons."""
+    if date and week:
+        raise render.ToolInputError("Give date or week, not both. Remove one of them.")
+    given = date or week
+    first = render.iso_date(given, "date" if date else "week") if given else None
+    today = service().today()
+    entries, fetched_at, stale = service().timetable_week(first or today, refresh)
+    if week:
+        shown = entries
+    else:
+        day = first or today
+        shown = [e for e in entries if render.timetable_day(e) == day]
+        # The next school day: look ahead at most two more weeks, one fetch per week.
+        for weeks in range(1, 3) if not shown and not date else ():
+            try:
+                entries, fetched_at, stale = service().timetable_week(
+                    today + timedelta(weeks=weeks), False
+                )
+            except NoSuchWeek:
+                break
+            later = sorted(e for e in map(render.timetable_day, entries) if e > today)
+            if later:
+                shown = [e for e in entries if render.timetable_day(e) == later[0]]
+                break
+    subs = []
+    if include_substitutions:
+        subs, sub_fetched, sub_stale = service().substitutions(refresh)
+        fetched_at, stale = min(fetched_at, sub_fetched), stale or sub_stale
+    shown.sort(key=lambda e: e.period.start.isoformat())
+    lines = [render.timetable_line(e, subs) for e in shown]
+    return render.rows(lines, len(lines), len(lines), fetched_at, stale)
 
 
 def main() -> None:
