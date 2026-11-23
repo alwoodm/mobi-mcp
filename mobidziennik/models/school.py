@@ -3,7 +3,7 @@ from .common import DateRange, Entity, NamedRef, SourceRef, Text
 
 class School(Entity):
     name: Text
-    timezone: str = 'Europe/Warsaw'
+    timezone: str = "Europe/Warsaw"
     address: str | None = None
 
 

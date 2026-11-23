@@ -1,7 +1,10 @@
 """Draft contracts for additional documented modules; no collectors yet."""
+
 from datetime import date
+
 from pydantic import AwareDatetime, Field
-from .common import Model, Entity, NamedRef, Number, Period, SourceRef, Text
+
+from .common import Entity, Model, NamedRef, Number, Period, SourceRef, Text
 
 
 class Announcement(Entity):
@@ -67,7 +70,7 @@ class SurveyResponse(Entity):
 
 class Money(Model):
     amount: Number
-    currency: str = Field(pattern=r'^[A-Z]{3}$')
+    currency: str = Field(pattern=r"^[A-Z]{3}$")
 
 
 class PaymentRequest(Entity):

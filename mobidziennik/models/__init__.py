@@ -1,16 +1,99 @@
 """Public model imports. Non-grade domain contracts are provisional."""
+
+from .attendance import AttendanceCount, AttendanceRecord, AttendanceStatus, AttendanceSummary
 from .common import (
-    Model, SourceRef, Entity, NamedRef, DateRange, AllDayPeriod, TimedPeriod,
-    Period, CollectionScope, CollectionMetadata, Collection,
+    AllDayPeriod,
+    Collection,
+    CollectionMetadata,
+    CollectionScope,
+    DateRange,
+    Entity,
+    Model,
+    NamedRef,
+    Period,
+    SourceRef,
+    TimedPeriod,
 )
-from .grades import Grade, GradesResponse, ClassificationGrade
-from .school import School, Person, Account, SchoolYear, Term, Subject, SchoolClass, Course
-from .schedule import Lesson, TimetableEntry, Substitution
-from .attendance import AttendanceStatus, AttendanceRecord, AttendanceCount, AttendanceSummary
-from .messages import Attachment, MessageRecipient, Message, MessageFolder, MailboxItem
-from .work import Assignment, Submission, AssignmentStudent, Assessment, CalendarEvent
+from .grades import ClassificationGrade, Grade, GradesResponse
+from .messages import Attachment, MailboxItem, Message, MessageFolder, MessageRecipient
 from .other import (
-    Announcement, BehaviorEntry, Notification, Declaration, DeclarationResponse,
-    SurveyOption, SurveyQuestion, Survey, SurveyAnswer, SurveyResponse,
-    Money, PaymentRequest, Payment, Device, LoginEvent, LibraryRecord, InstructionDocument,
+    Announcement,
+    BehaviorEntry,
+    Declaration,
+    DeclarationResponse,
+    Device,
+    InstructionDocument,
+    LibraryRecord,
+    LoginEvent,
+    Money,
+    Notification,
+    Payment,
+    PaymentRequest,
+    Survey,
+    SurveyAnswer,
+    SurveyOption,
+    SurveyQuestion,
+    SurveyResponse,
 )
+from .schedule import Lesson, Substitution, TimetableEntry
+from .school import Account, Course, Person, School, SchoolClass, SchoolYear, Subject, Term
+from .work import Assessment, Assignment, AssignmentStudent, CalendarEvent, Submission
+
+__all__ = [
+    "Account",
+    "AllDayPeriod",
+    "Announcement",
+    "Assessment",
+    "Assignment",
+    "AssignmentStudent",
+    "Attachment",
+    "AttendanceCount",
+    "AttendanceRecord",
+    "AttendanceStatus",
+    "AttendanceSummary",
+    "BehaviorEntry",
+    "CalendarEvent",
+    "ClassificationGrade",
+    "Collection",
+    "CollectionMetadata",
+    "CollectionScope",
+    "Course",
+    "DateRange",
+    "Declaration",
+    "DeclarationResponse",
+    "Device",
+    "Entity",
+    "Grade",
+    "GradesResponse",
+    "InstructionDocument",
+    "Lesson",
+    "LibraryRecord",
+    "LoginEvent",
+    "MailboxItem",
+    "Message",
+    "MessageFolder",
+    "MessageRecipient",
+    "Model",
+    "Money",
+    "NamedRef",
+    "Notification",
+    "Payment",
+    "PaymentRequest",
+    "Period",
+    "Person",
+    "School",
+    "SchoolClass",
+    "SchoolYear",
+    "SourceRef",
+    "Subject",
+    "Submission",
+    "Substitution",
+    "Survey",
+    "SurveyAnswer",
+    "SurveyOption",
+    "SurveyQuestion",
+    "SurveyResponse",
+    "Term",
+    "TimedPeriod",
+    "TimetableEntry",
+]

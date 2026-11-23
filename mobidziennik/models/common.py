@@ -1,7 +1,8 @@
 """Shared contracts. Unknown facts remain None; identities are scoped."""
+
 from datetime import date
 from decimal import Decimal
-from typing import Annotated, Generic, Literal, TypeVar
+from typing import Annotated, Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
@@ -11,7 +12,7 @@ Count = Annotated[int, Field(ge=0, strict=True)]
 
 
 class Model(BaseModel):
-    model_config = ConfigDict(extra='forbid', hide_input_in_errors=True)
+    model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
 
 
 class SourceRef(Model):
@@ -19,7 +20,7 @@ class SourceRef(Model):
     namespace: Text
     scope_key: Text
     source_key: Text
-    identity_kind: Literal['native', 'composite', 'inferred'] = 'native'
+    identity_kind: Literal["native", "composite", "inferred"] = "native"
 
 
 class Entity(Model):
@@ -36,30 +37,30 @@ class DateRange(Model):
     start: date
     end: date
 
-    @model_validator(mode='after')
+    @model_validator(mode="after")
     def ordered(self):
         if self.end < self.start:
-            raise ValueError('Range end precedes start')
+            raise ValueError("Range end precedes start")
         return self
 
 
 class AllDayPeriod(DateRange):
-    kind: Literal['all_day'] = 'all_day'
+    kind: Literal["all_day"] = "all_day"
 
 
 class TimedPeriod(Model):
-    kind: Literal['timed'] = 'timed'
+    kind: Literal["timed"] = "timed"
     start: AwareDatetime
     end: AwareDatetime | None = None
 
-    @model_validator(mode='after')
+    @model_validator(mode="after")
     def ordered(self):
         if self.end is not None and self.end < self.start:
-            raise ValueError('Period end precedes start')
+            raise ValueError("Period end precedes start")
         return self
 
 
-Period = Annotated[AllDayPeriod | TimedPeriod, Field(discriminator='kind')]
+Period = Annotated[AllDayPeriod | TimedPeriod, Field(discriminator="kind")]
 
 
 class CollectionScope(Model):
@@ -76,16 +77,13 @@ class CollectionMetadata(Model):
     scope: CollectionScope
     observed_at: AwareDatetime
     last_successful_sync_at: AwareDatetime | None = None
-    source: Literal['live', 'cache']
-    completeness: Literal['unknown', 'partial', 'complete'] = 'unknown'
+    source: Literal["live", "cache"]
+    completeness: Literal["unknown", "partial", "complete"] = "unknown"
     is_stale: bool | None = None
     parser_version: str | None = None
     warnings: list[str] = Field(default_factory=list)
 
 
-T = TypeVar('T', bound=Model)
-
-
-class Collection(Model, Generic[T]):
+class Collection[T: Model](Model):
     metadata: CollectionMetadata
     items: list[T]

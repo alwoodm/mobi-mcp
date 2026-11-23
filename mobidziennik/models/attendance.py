@@ -2,6 +2,7 @@ from decimal import Decimal
 from typing import Literal
 
 from pydantic import Field
+
 from .common import CollectionScope, Count, Entity, Model, NamedRef, SourceRef, Text
 from .schedule import Lesson
 
@@ -9,7 +10,7 @@ from .schedule import Lesson
 class AttendanceStatus(Model):
     label: Text
     code: str | None = None
-    kind: Literal['present', 'absent', 'excused', 'late', 'exempt', 'unknown'] = 'unknown'
+    kind: Literal["present", "absent", "excused", "late", "exempt", "unknown"] = "unknown"
 
 
 class AttendanceRecord(Entity):

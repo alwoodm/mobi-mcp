@@ -2,34 +2,39 @@ import unittest
 
 import httpx
 
-from mobidziennik.errors import MobiError
 from mobidziennik.client import login, request
+from mobidziennik.errors import MobiError
 from mobidziennik.parser import parse_grades
 
-HTML = '''<table><tr class="subject"><td>Matematyka</td><td>
+HTML = """<table><tr class="subject"><td>Matematyka</td><td>
 <div class="page-marks-prt-mrk" data-id="42">4+</div>
 <template><div class="panel-head-title">Oceny - I okres</div><table>
 <tr><td><div class="page-marks-prt-subj-mrk" data-id="42">4+<sup>2</sup></div></td></tr>
 <tr class="rowRolling"><td><p><b>Ocena: 4+</b></p><p><b>Waga:</b> 2</p></td></tr>
-</table></template></td></tr></table>'''
+</table></template></td></tr></table>"""
 
 
 class GradesTests(unittest.TestCase):
     def test_template_and_summary_deduplication(self):
         grades = parse_grades(HTML)
         self.assertEqual(len(grades), 1)
-        self.assertEqual(grades[0].display_value, '4+')
-        self.assertEqual(grades[0].subject, 'Matematyka')
-        self.assertEqual(grades[0].details, ['Ocena: 4+', 'Waga: 2'])
+        self.assertEqual(grades[0].display_value, "4+")
+        self.assertEqual(grades[0].subject, "Matematyka")
+        self.assertEqual(grades[0].details, ["Ocena: 4+", "Waga: 2"])
 
     def test_description_from_adjacent_cell_and_category(self):
-        html = HTML.replace('<table>\n<tr>', '<div class="acc-elm"><div class="acc-elm-head-left">Sprawdzian</div><table>\n<tr><td>Równania liniowe</td>')
-        html = html.replace('</table></template>', '</table></div></template>')
+        html = HTML.replace(
+            "<table>\n<tr>",
+            '<div class="acc-elm"><div class="acc-elm-head-left">Sprawdzian</div>'
+            "<table>\n<tr><td>Równania liniowe</td>",
+        )
+        html = html.replace("</table></template>", "</table></div></template>")
         grade = parse_grades(html)[0]
-        self.assertEqual(grade.description, 'Równania liniowe')
-        self.assertEqual(grade.category, 'Sprawdzian')
+        self.assertEqual(grade.description, "Równania liniowe")
+        self.assertEqual(grade.category, "Sprawdzian")
         from mobidziennik.formatting import format_grades
-        self.assertIn('Opis: Równania liniowe', format_grades([grade]))
+
+        self.assertIn("Opis: Równania liniowe", format_grades([grade]))
 
     def test_login_page_is_not_empty_grades(self):
         with self.assertRaises(MobiError):
@@ -37,31 +42,41 @@ class GradesTests(unittest.TestCase):
 
     def test_missing_details_rejected(self):
         with self.assertRaises(MobiError):
-            parse_grades(HTML.replace('rowRolling', 'changed'))
+            parse_grades(HTML.replace("rowRolling", "changed"))
 
     def test_unknown_page_rejected(self):
         with self.assertRaises(MobiError):
-            parse_grades('<h1>Awaria</h1>')
+            parse_grades("<h1>Awaria</h1>")
 
     def test_login_preserves_hidden_fields_and_cookies(self):
         def handler(req):
-            if req.method == 'GET':
-                return httpx.Response(200, headers={'set-cookie': 'session=test; Path=/'}, text='''
+            if req.method == "GET":
+                return httpx.Response(
+                    200,
+                    headers={"set-cookie": "session=test; Path=/"},
+                    text="""
                 <form method="post"><input name="login"><input name="haslo" type="password">
-                <input type="hidden" name="csrf" value="synthetic"></form>''')
-            self.assertIn('session=test', req.headers['cookie'])
-            self.assertIn(b'csrf=synthetic', req.content)
-            self.assertIn(b'haslo=test-password', req.content)
+                <input type="hidden" name="csrf" value="synthetic"></form>""",
+                )
+            self.assertIn("session=test", req.headers["cookie"])
+            self.assertIn(b"csrf=synthetic", req.content)
+            self.assertIn(b"haslo=test-password", req.content)
             return httpx.Response(200)
+
         with httpx.Client(transport=httpx.MockTransport(handler)) as client:
-            login(client, 'https://school.example', 'test-user', 'test-password')
+            login(client, "https://school.example", "test-user", "test-password")
 
     def test_external_redirect_blocked(self):
-        with httpx.Client(transport=httpx.MockTransport(lambda req: httpx.Response(
-            302, headers={'location': 'https://other.example'}))) as client:
-            with self.assertRaises(MobiError):
-                request(client, 'https://school.example', 'GET', 'https://school.example/')
+        with (
+            httpx.Client(
+                transport=httpx.MockTransport(
+                    lambda req: httpx.Response(302, headers={"location": "https://other.example"})
+                )
+            ) as client,
+            self.assertRaises(MobiError),
+        ):
+            request(client, "https://school.example", "GET", "https://school.example/")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     unittest.main()

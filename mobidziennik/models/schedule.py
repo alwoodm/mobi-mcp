@@ -11,7 +11,7 @@ class Lesson(Entity):
     teacher: NamedRef | None = None
     room: str | None = None
     topic: str | None = None
-    status: Literal['planned', 'held', 'cancelled', 'unknown'] = 'unknown'
+    status: Literal["planned", "held", "cancelled", "unknown"] = "unknown"
 
 
 class TimetableEntry(Lesson):

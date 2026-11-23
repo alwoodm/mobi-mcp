@@ -1,9 +1,41 @@
 [project]
-name = "mobi-poc"
+name = "mobi-mcp"
 version = "0.1.0"
-requires-python = ">=3.11"
+description = "Read-only MCP server for mobiDziennik (unofficial, educational)."
+requires-python = ">=3.14"
 dependencies = [
     "httpx==0.28.1",
     "beautifulsoup4>=4.13,<5",
     "pydantic>=2.14.1,<3",
+    "mcp==2.3.0",
 ]
+
+[project.scripts]
+mobi-mcp = "mobidziennik.server:main"
+
+[dependency-groups]
+dev = ["ruff", "pyright", "pytest"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["mobidziennik"]
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["docs", "private-export", "analysis"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pyright]
+# Tests are not type-checked: they pass wrong types on purpose to test validation.
+include = ["mobidziennik"]
+# shortcut: untyped Beautiful Soup code; T04 rewrites client.py, T06 moves parser.py. Remove then.
+ignore = ["mobidziennik/client.py", "mobidziennik/parser.py"]
+typeCheckingMode = "strict"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,10 +1,9 @@
 from datetime import date
 from decimal import Decimal
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, Field
 
-
-from .common import Model, Entity, NamedRef, SourceRef, Text, Number
+from .common import Entity, Model, NamedRef, Number, SourceRef, Text
 
 
 class Grade(Entity):
@@ -29,7 +28,7 @@ class Grade(Entity):
 class GradesResponse(Model):
     source: str
     observed_at: AwareDatetime
-    scope: str = 'Oceny cząstkowe obecne w widoku /mobile/oceny'
+    scope: str = "Oceny cząstkowe obecne w widoku /mobile/oceny"
     grades: list[Grade]
 
 

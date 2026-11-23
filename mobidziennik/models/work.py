@@ -1,4 +1,5 @@
 from pydantic import AwareDatetime
+
 from .common import Entity, NamedRef, Period, SourceRef, Text
 from .messages import Attachment
 

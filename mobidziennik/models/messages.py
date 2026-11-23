@@ -1,6 +1,7 @@
 from typing import Literal
 
 from pydantic import AwareDatetime, Field
+
 from .common import Count, Entity, NamedRef, SourceRef, Text
 
 
@@ -8,8 +9,8 @@ class Attachment(Entity):
     filename: Text
     media_type: str | None = None
     size_bytes: Count | None = None
-    sha256: str | None = Field(default=None, pattern=r'^[0-9a-f]{64}$')
-    download_status: Literal['not_requested', 'downloaded', 'failed', 'unknown'] = 'unknown'
+    sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    download_status: Literal["not_requested", "downloaded", "failed", "unknown"] = "unknown"
 
 
 class MessageRecipient(Entity):
@@ -36,7 +37,7 @@ class MessageFolder(Entity):
 class MailboxItem(Entity):
     account: SourceRef
     message: Message
-    direction: Literal['incoming', 'outgoing']
+    direction: Literal["incoming", "outgoing"]
     folder: NamedRef | None = None
     received_at: AwareDatetime | None = None
     is_read: bool | None = None
