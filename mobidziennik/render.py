@@ -12,6 +12,7 @@ from .models import (
     AttendanceSummary,
     ClassificationGrade,
     Grade,
+    Message,
     MessageSummary,
     Substitution,
     TimetableEntry,
@@ -51,9 +52,32 @@ def rows(
         body.append(f"… {total - len(shown)} more. {hint}")
     if note:
         body.append(note)
-    as_of = f"as of {fetched_at.astimezone():%Y-%m-%d %H:%M}"
-    body.append(f"STALE {as_of}: the school server could not be reached." if stale else as_of)
+    body.append(freshness(fetched_at, stale))
     return "\n".join(body)
+
+
+def freshness(fetched_at: datetime, stale: bool) -> str:
+    as_of = f"as of {fetched_at.astimezone():%Y-%m-%d %H:%M}"
+    return f"STALE {as_of}: the school server could not be reached." if stale else as_of
+
+
+def message(id: str, msg: Message, max_chars: int) -> list[str]:
+    """Header, plain body cut at `max_chars`, and one line per attachment ID."""
+    body = msg.body_text or ""
+    if len(body) > max_chars:
+        body = (
+            f"{body[:max_chars]}\n… truncated, {len(body) - max_chars} more characters. "
+            "Raise max_chars."
+        )
+    lines = [f"{id} | {msg.subject}", f"From: {msg.sender.name if msg.sender else '-'}"]
+    if msg.recipients is not None:
+        lines.append("To: " + ", ".join(r.person.name for r in msg.recipients))
+    lines += ["", body]
+    for file in msg.attachments or []:
+        size = f"{file.size_bytes} bytes" if file.size_bytes is not None else "size unknown"
+        key = file.source_ref.source_key if file.source_ref else "-"
+        lines.append(f"Attachment {key} | {file.filename} | {size}")
+    return lines
 
 
 def iso_date(value: str, name: str) -> date:

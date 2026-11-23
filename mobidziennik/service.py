@@ -13,13 +13,16 @@ from .client import Session
 from .config import Settings
 from .errors import MobiError
 from .models import (
+    Attachment,
     AttendanceRecord,
     AttendanceSummary,
     ClassificationGrade,
     Grade,
     GradesResponse,
+    Message,
     MessageSummary,
     NamedRef,
+    SourceRef,
     Substitution,
     TimetableEntry,
 )
@@ -30,7 +33,7 @@ from .parsers.attendance import (
     parse_attendance_week_start,
 )
 from .parsers.grades import parse_final_grades, parse_grade_subjects, parse_grades
-from .parsers.messages import parse_message_list
+from .parsers.messages import parse_message, parse_message_list
 from .parsers.timetable import (
     parse_substitutions,
     parse_timetable_week,
@@ -46,11 +49,14 @@ TTL = {
         ("grades", "attendance", "homework", "exams", "calendar"), timedelta(minutes=30)
     ),
     **dict.fromkeys(("timetable", "context", "files"), timedelta(hours=24)),
+    "message": timedelta.max,  # a fetched body is immutable
 }
 
 MAX_ATTENDANCE_WEEKS = 8
 # The list pages of each mailbox folder; the pagination links stay inside them.
 MESSAGE_PATHS = {"inbox": "/dziennik/wiadomosci/", "sent": "/dziennik/wiadomosciwyslane/"}
+# Body pages; only the id is sent. Opening an inbox message marks it as read.
+MESSAGE_BODY_PATHS = {"inbox": "/dziennik/wiadodebrana", "sent": "/dziennik/wiadwyslana/"}
 # The only query keys a next-page link may carry: sorting and the folder's page number.
 # Anything else (kosz=, skasuj, ...) is a write variant of the view and is never sent.
 MESSAGE_PAGE_KEYS = {"inbox": "odebrane", "sent": "wyslane"}
@@ -358,6 +364,66 @@ class Service:
             refresh=refresh,
         )
         return result, bool(left_out)
+
+    def message(self, id: str, folder: str, refresh: bool = False) -> Cached[Message]:
+        """One message with its body (treść); registers its attachments as `att:` IDs."""
+        not_found = MobiError(
+            f"No {folder} message {id!r}. Use list_messages to find a valid ID and folder."
+        )
+        if not id.isascii() or not id.isdigit():
+            raise not_found
+
+        def fetch() -> list[Message]:
+            try:
+                message = parse_message(self._session.get(MESSAGE_BODY_PATHS[folder], {"id": id}))
+            except httpx.HTTPStatusError as error:
+                if error.response.is_client_error:
+                    raise not_found from None
+                raise
+            files = message.attachments or []
+            owner = f"{folder}-{id}"
+            self.register_attachments("message", owner, files)
+            # The cached message keeps the ID, never the link: the attachments section owns links.
+            message.attachments = [
+                f.model_copy(
+                    update={
+                        "source_ref": SourceRef(
+                            origin="mobidziennik",
+                            namespace="attachment_id",
+                            scope_key="message",
+                            source_key=f"att:message:{owner}:{n}",
+                        )
+                    }
+                )
+                for n, f in enumerate(files)
+            ]
+            return [message]
+
+        result = self._cached(
+            "message",
+            f"folder={folder};id={id}",
+            TTL["message"],
+            fetch,
+            Message,
+            lambda _: f"{folder}|{id}",
+            refresh=refresh,
+        )
+        return result
+
+    def register_attachments(self, section: str, owner: str, files: list[Attachment]) -> None:
+        """Store each file's metadata and link under `att:<section>:<owner>:<index>`."""
+        self._store.upsert_records(
+            "attachments",
+            {f"att:{section}:{owner}:{n}": a.model_dump_json() for n, a in enumerate(files)},
+            self._clock(),
+        )
+
+    def attachment(self, id: str) -> Attachment:
+        """The registered attachment `id`; its source_ref holds the relative link."""
+        payload = self._store.record("attachments", id)
+        if payload is None:
+            raise MobiError(f"No such attachment {id!r}. Open its message or task first.")
+        return Attachment.model_validate_json(payload)
 
     @staticmethod
     def _next_message_page(

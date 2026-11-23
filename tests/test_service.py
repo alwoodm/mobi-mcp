@@ -461,3 +461,51 @@ def test_a_next_link_to_another_page_is_refused(store: Store, clock: Clock) -> N
     session = FakeSession({(INBOX, ""): html})
     with pytest.raises(MobiError, match="unexpected"):
         Service(session, store, clock).messages("inbox", 2)
+
+
+MSG = "/dziennik/wiadodebrana"
+
+
+def message_session() -> FakeSession:
+    return FakeSession({(MSG, "id=10148"): (MESSAGES / "odebrana-4-zalaczniki.html").read_text()})
+
+
+def test_second_call_does_not_refetch_body(store: Store, clock: Clock) -> None:
+    session = message_session()
+    service = Service(session, store, clock)
+    first = service.message("10148", "inbox")
+    clock.now += timedelta(days=400)  # a body never expires
+    second = service.message("10148", "inbox")
+    assert len(session.calls) == 1 and second[0] == first[0]
+    service.message("10148", "inbox", refresh=True)
+    assert len(session.calls) == 2
+
+
+def test_attachments_are_registered_with_stable_ids(store: Store, clock: Clock) -> None:
+    service = Service(message_session(), store, clock)
+    (message, *_), _, _ = service.message("10148", "inbox")
+    assert message.attachments is not None
+    ids = ["att:message:inbox-10148:0", "att:message:inbox-10148:3"]
+    assert [service.attachment(i).filename for i in ids] == [
+        message.attachments[0].filename,
+        message.attachments[3].filename,
+    ]
+    link = service.attachment(ids[0]).source_ref
+    assert link is not None and link.source_key.endswith("zalacznik=10181")
+    service.message("10148", "inbox", refresh=True)
+    assert service.attachment(ids[1]).filename == message.attachments[3].filename
+
+
+def test_unknown_id_error_suggests_list_messages(store: Store, clock: Clock) -> None:
+    class NotFound(FakeSession):
+        def get(self, path: str, params: Mapping[str, str] | None = None) -> str:
+            request = httpx.Request("GET", f"https://school.example{path}")
+            raise httpx.HTTPStatusError("", request=request, response=httpx.Response(404))
+
+    service = Service(NotFound({}), store, clock)
+    with pytest.raises(MobiError, match="list_messages"):
+        service.message("1", "inbox")
+    with pytest.raises(MobiError, match="list_messages"):
+        service.message("12; DROP", "inbox")
+    with pytest.raises(MobiError, match="No such attachment"):
+        service.attachment("att:message:inbox-1:0")

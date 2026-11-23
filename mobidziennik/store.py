@@ -92,6 +92,15 @@ class Store:
                 [(section, rid, seen, seen, payload) for rid, payload in records.items()],
             )
 
+    def record(self, section: str, record_id: str) -> str | None:
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT payload FROM records WHERE section = ? AND record_id = ?",
+                (section, record_id),
+            ).fetchone()
+            self._conn.commit()
+        return None if row is None else row[0]
+
     def records_first_seen_since(self, section: str, since: datetime) -> list[str]:
         """Payloads first seen strictly after `since`, oldest first."""
         with self._lock:

@@ -233,6 +233,23 @@ def list_messages(
     return render.rows(lines, len(matching), limit, fetched_at, stale, note)
 
 
+@mcp.tool(annotations=READ_ONLY, structured_output=False)
+@_school_errors
+def get_message(
+    id: Annotated[str, Field(description="Message ID from list_messages.")],
+    folder: Annotated[str, Field(description="inbox (odebrane) or sent (wysłane).")] = "inbox",
+    max_chars: Annotated[int, Field(ge=1, description="Longest body to return.")] = 6000,
+    refresh: Refresh = False,
+) -> str:
+    """Show one message (wiadomość): sender, recipients (sent only), body and attachment IDs.
+    Opening a message marks it as read on the school server."""
+    folder = render.pick(folder, ("inbox", "sent"), "folder")
+    (message, *_), fetched_at, stale = service().message(id, folder, refresh)
+    lines = render.message(id, message, max_chars)
+    lines.append(render.freshness(fetched_at, stale))
+    return "\n".join(lines)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="mobiDziennik MCP server (read-only).")
     parser.add_argument("--transport", choices=["stdio", "http"], default="stdio")

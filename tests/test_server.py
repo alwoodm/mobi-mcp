@@ -52,6 +52,7 @@ PAGES |= {
         MESSAGES / "odebrane-strona-2.html"
     ).read_text(),
     ("/dziennik/wiadomosciwyslane/", ""): (MESSAGES / "wyslane.html").read_text(),
+    ("/dziennik/wiadodebrana", "id=10148"): (MESSAGES / "odebrana-4-zalaczniki.html").read_text(),
 }
 ROW = re.compile(r"^\d+ \| ")
 ROW_DATE = re.compile(r"^\d{4}-\d\d-\d\d\|")
@@ -95,7 +96,13 @@ def test_tools_are_read_only() -> None:
             return (await client.list_tools()).tools
 
     tools = {tool.name: tool for tool in asyncio.run(run())}
-    assert set(tools) == {"list_grades", "get_attendance", "get_timetable", "list_messages"}
+    assert set(tools) == {
+        "list_grades",
+        "get_attendance",
+        "get_timetable",
+        "list_messages",
+        "get_message",
+    }
     for tool in tools.values():
         assert tool.annotations.read_only_hint is True
         assert tool.output_schema is None
@@ -425,3 +432,33 @@ def test_limit_decides_how_many_pages_are_fetched(session: FakeSession) -> None:
 def test_messages_bad_inputs_say_what_to_change() -> None:
     error, text = messages({"from_": "5.10.2026"})
     assert error and "ISO" in text
+
+
+def test_body_is_truncated_with_notice() -> None:
+    error, text = call({"id": "10148", "max_chars": 100}, "get_message")
+    assert not error and "… truncated, " in text and "more characters. Raise max_chars." in text
+    assert len(text) < 800
+    full = len(_full_body()) - 100
+    assert f"… truncated, {full} more characters." in text
+
+
+def test_get_message_lists_attachment_ids_and_no_links() -> None:
+    error, text = call({"id": "10148"}, "get_message")
+    assert not error and "att:message:inbox-10148:0" in text and "att:message:inbox-10148:3" in text
+    assert "zalacznik" not in text and "http://" not in text and "school.example" not in text
+    assert "truncated" not in text
+
+
+def test_get_message_unknown_id_suggests_list_messages() -> None:
+    error, text = call({"id": "999"}, "get_message")
+    assert error and "list_messages" in text
+    error, text = call({"id": "10148", "folder": "trash"}, "get_message")
+    assert error and "inbox, sent" in text
+
+
+def _full_body() -> str:
+    return (
+        call({"id": "10148", "max_chars": 100000}, "get_message")[1]
+        .split("\n\n", 1)[1]
+        .split("\nAttachment", 1)[0]
+    )
