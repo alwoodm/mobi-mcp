@@ -23,3 +23,11 @@
 __pycache__/
 *.pyc
 /.venv/
+
+# Local AI build instructions and task files (not part of the project).
+/AGENTS.md
+/CLAUDE.md
+/plan/
+
+# Local SQLite store, OAuth tokens and downloaded attachments.
+/data/

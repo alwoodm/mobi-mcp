@@ -1,6 +1,6 @@
 # Pobieranie poszczególnych danych osobno
 
-Każdy przepis zaczyna się od własnej zalogowanej sesji. Możesz użyć zwykłej przeglądarki, Playwright albo uwierzytelnionego HTTP. Przygotowanie opisuje [instrukcja standardowa](scraping-runbook.md), a metody i parametry — [opis HTTP](http-reference.md). Nie potrzeba REA ani identyfikatorów jego dowodów. Nie trzeba wykonywać wszystkich przepisów w jednym przebiegu.
+Każdy przepis zaczyna się od własnej zalogowanej sesji. Możesz użyć zwykłej przeglądarki, Playwright albo uwierzytelnionego HTTP. Przygotowanie opisuje [instrukcja standardowa](scraping-runbook.md), a metody i parametry — [opis HTTP](http-reference.md). Nie trzeba wykonywać wszystkich przepisów w jednym przebiegu.
 
 W adresach poniżej `ID_UCZNIA`, `ID_WIADOMOSCI`, `ID_ZADANIA` i identyfikatory plików oznaczają **wartości znalezione w aktualnym UI tego konta**. Nie są zakresami do odgadywania. Każdy zapis powinien mieć URL, zakres danych, datę obserwacji i informację o kompletności.
 

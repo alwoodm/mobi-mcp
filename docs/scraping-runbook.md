@@ -133,9 +133,9 @@ Przy wygaśnięciu sesji lub 401/403 sprawdź normalne logowanie i zgodność ż
 
 ## 9. Materiały historyczne
 
-Skrypty w `analysis/` częściowo zależą od nazw plików i identyfikatora karty pierwszego eksportu. Nie są wymagane do opisanego odczytu bez REA. Konwerter `normalize_rea_capture.py` służy wyłącznie do formatu REA.
+Skrypty w `analysis/` częściowo zależą od nazw plików i identyfikatora karty pierwszego eksportu. Nie są wymagane do opisanego odczytu bez REA.
 
-Poprzednie instrukcje zachowano osobno: [rea-runbook.md](rea-runbook.md) i [rea-extraction-notes.md](rea-extraction-notes.md). Projekt SQL nie zależy od narzędzia pobierania.
+Projekt SQL nie zależy od narzędzia pobierania.
 
 ## Źródła
 

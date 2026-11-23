@@ -1,6 +1,6 @@
 # Dokumentacja mobiDziennika: dane, HTTP i projekt SQL
 
-Dokumentacja opisuje odczyt danych przez zwykłą przeglądarkę, automatyzację lub uwierzytelnione HTTP. **Nie wymaga REA.** Ścieżki aplikacji pochodzą z obserwacji z 10 listopada 2026. Nie są oficjalną specyfikacją producenta. Nie utworzono bazy SQL ani migracji.
+Dokumentacja opisuje odczyt danych przez zwykłą przeglądarkę, automatyzację lub uwierzytelnione HTTP. Ścieżki aplikacji pochodzą z obserwacji z 10 listopada 2026. Nie są oficjalną specyfikacją producenta. Nie utworzono bazy SQL ani migracji.
 
 1. [Pobranie jednej informacji lub nowego przebiegu](scraping-runbook.md).
 2. [Sesja, endpointy, metody i przykłady HTTP](http-reference.md).
@@ -10,10 +10,9 @@ Dokumentacja opisuje odczyt danych przez zwykłą przeglądarkę, automatyzację
 
 Raporty i rzeczywiste eksporty konta znajdują się wyłącznie lokalnie w `analysis/` i `private-export/`. Są ignorowane przez Git i nie należą do publikowanej dokumentacji.
 
-## Materiały historyczne
+## Serwer MCP
 
-- [Poprzedni przepływ REA](rea-runbook.md).
-- [Zachowana poprzednia wersja przepisów](rea-extraction-notes.md).
-- Opcjonalne szablony narzędzia: [strona](examples/rea-page.json), [nawigacja](examples/rea-navigation.json), [załącznik](examples/rea-attachment.json).
-
-Te materiały zachowano dla odtwarzalności pierwszej analizy. Nie są wymagane do głównej instrukcji. Repozytorium nadal nie zawiera kompletnego programu do automatycznego pobierania wszystkich działów.
+- [Architektura](architecture.md)
+- [Kontrakt narzędzi](tools.md)
+- [Decyzje architektoniczne](adr/README.md)
+- [Plan rozwoju](roadmap.md)

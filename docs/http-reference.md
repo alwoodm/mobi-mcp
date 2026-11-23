@@ -6,7 +6,7 @@ Baza adresów: `https://school.example`.
 
 Poniższe ścieżki i parametry zaobserwowano 10 listopada 2026 w kontekście zalogowanego ucznia. **To opis nieoficjalnego interfejsu webowego, nie publiczne REST API.** Metody, uprawnienia i struktura stron mogą się zmienić.
 
-REA nie jest częścią tego interfejsu. Dowolny poprawnie uwierzytelniony klient może wykonać odpowiednie odczyty, jeśli wdrożenie akceptuje jego żądania. Dostęp do publicznego formularza logowania nie daje dostępu do prywatnych danych.
+Dowolny poprawnie uwierzytelniony klient może wykonać odpowiednie odczyty, jeśli wdrożenie akceptuje jego żądania. Dostęp do publicznego formularza logowania nie daje dostępu do prywatnych danych.
 
 ## Sesja i format
 

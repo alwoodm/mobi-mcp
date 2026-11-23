@@ -1,17 +1,27 @@
 # mobi-mcp
-WizjaNet - Mobidziennik - web scrapper + mcp server
+
+[English](README.en.md)
+
+Serwer MCP tylko do odczytu dla mobiDziennika (WizjaNet). Pozwala asystentowi
+takiemu jak Claude odpowiadać na pytania o oceny, frekwencję, plan lekcji,
+wiadomości i zadania z **własnego konta ucznia**.
+
+**Stan:** w budowie. Działa logowanie i odczyt ocen; serwer MCP i pozostałe
+działy powstają według [planu](docs/roadmap.md).
+
+> Projekt nieoficjalny i edukacyjny. Nie jest powiązany z WizjaNet ani przez
+> nią wspierany. Używaj wyłącznie z własnym kontem.
 
 ## Dokumentacja
 
-- [Dokumentacja pobierania danych i projektu SQL — bez wymogu REA](docs/readme.md)
+- [Architektura](docs/architecture.md), [kontrakt narzędzi](docs/tools.md), [decyzje (ADR)](docs/adr/README.md), [plan rozwoju](docs/roadmap.md) — po angielsku
+- [Dokumentacja pobierania danych i projektu SQL](docs/readme.md)
 - [Odczyt przez przeglądarkę lub Playwright](docs/scraping-runbook.md)
 - [Sesja, endpointy i zwykłe żądania HTTP](docs/http-reference.md)
 - [Osobne przepisy dla każdego działu](docs/extraction-recipes.md)
 - [Model danych SQL — projekt bez utworzonej bazy](docs/sql-design.md)
 
-Prywatne eksporty i raporty znajdują się lokalnie w `private-export/` i `analysis/`, poza Git. Projekt
-zawiera narzędzia badawcze i dokumentację; nie jest jeszcze kompletnym scraperem
-ani działającym serwerem MCP.
+Prywatne eksporty i raporty znajdują się lokalnie w `private-export/` i `analysis/`, poza Git.
 
 ## PoC: pobranie ocen
 

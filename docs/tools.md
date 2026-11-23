@@ -1,0 +1,52 @@
+# Tool contract
+
+All tools are read-only and carry the `read_only_hint` annotation. Names and
+descriptions are English with the Polish term beside it, for example
+"grades (oceny)". Values in results stay as the school wrote them.
+
+## Conventions for every tool
+
+- **Compact rows.** A list tool returns one short text line per record with
+  its ID first, not nested JSON.
+- **Bounded.** `limit` defaults to 20, maximum 100. When more records match,
+  the result ends with `… N more. Narrow the filter or raise limit.`
+- **Details on demand.** Long text, raw source fields and attachment lists are
+  returned only by the `get_*` tool for one ID.
+- **Freshness.** Results come from the local store when it is fresh enough.
+  Each result ends with `as of <time>`. `refresh=true` forces a new fetch.
+  If the school server cannot be reached, the last stored result is returned
+  and marked `STALE`.
+- **Errors tell the caller what to change**, for example
+  `Unknown subject "matma". Call get_context for the valid list.`
+- **Dates** are ISO (`2026-11-23`); `from` and `to` are inclusive.
+
+## Tools
+
+| Tool | Filters | Returns |
+|---|---|---|
+| `get_context` | none | Student, class, current term, subjects, teachers, available sections, disclaimer |
+| `get_overview` | `since` (default: last call or 7 days) | New grades, unread messages, upcoming exams and homework, today's substitutions |
+| `list_grades` (oceny) | `subject`, `term`, `from`, `to`, `final_only`, `limit` | Subject, grade, weight, category, date, teacher |
+| `get_attendance` (frekwencja) | `from`, `to`, `subject`, `status`, `limit` | Summary percentages, then matching records |
+| `get_timetable` (plan lekcji) | `date` or `week`, `include_substitutions` (default true) | Lessons per day with substitutions marked |
+| `list_messages` (wiadomości) | `folder` (inbox, sent), `unread_only`, `sender`, `query`, `from`, `to`, `limit` | ID, date, sender, subject, unread flag, attachment count |
+| `get_message` | `id` | Full body and attachment IDs. Marks the message as read on the server. |
+| `list_homework` (zadania domowe) | `subject`, `due_from`, `due_to`, `include_archived`, `limit` | ID, subject, title, due date, status |
+| `get_homework` | `id` | Full task text, existing answers, attachment IDs |
+| `list_exams` (sprawdziany) | `subject`, `from`, `to`, `include_archived`, `limit` | Date, subject, kind, topic |
+| `list_calendar` (kalendarz) | `from`, `to`, `kind`, `limit` | ID, date, kind, title |
+| `get_calendar_event` | `id` | Full event details |
+| `list_announcements` (komunikaty) | `from`, `to`, `limit` | Date, author, title, first line |
+| `list_behavior` (zachowanie) | `from`, `to`, `kind`, `limit` | Date, kind, points, teacher, note |
+| `list_files` (baza plików) | `query`, `limit` | ID, name, size, where it is attached |
+| `download_attachment` | `id` | Saves one file under the data folder; returns the path |
+| `read_attachment` | `id`, `max_chars` (default 8000) | Extracted text for PDF and DOCX, the image for images; other types return metadata only |
+
+A message or task can have several files; each has its own ID and is read or
+downloaded one at a time.
+
+## Deliberately not exposed
+
+Profile, registered devices, login history, payments, declarations, surveys
+with answers, and every operation that writes. See
+[ADR-0003](adr/0003-read-only.md).

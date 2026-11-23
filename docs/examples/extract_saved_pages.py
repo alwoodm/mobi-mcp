@@ -1,4 +1,4 @@
-"""Build offline text, table and navigation indexes from sanitized REA snapshots."""
+"""Build offline text, table and navigation indexes from saved page snapshots."""
 import argparse
 import json
 import re

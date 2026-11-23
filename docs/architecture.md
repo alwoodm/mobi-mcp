@@ -1,0 +1,94 @@
+# Architecture
+
+mobi-mcp is a read-only MCP server for one student account on mobiDziennik
+(WizjaNet). It logs in like a browser, parses the HTML pages, stores what it
+read in a local SQLite file, and answers questions through MCP tools.
+
+Decisions and their reasons are in [adr/](adr/). The tool contract is in
+[tools.md](tools.md). What is planned and what is not is in
+[roadmap.md](roadmap.md).
+
+## Flow of one tool call
+
+```
+MCP client (Claude Code, claude.ai)
+   │  stdio, or streamable HTTP with OAuth / API key
+   ▼
+server.py     tool functions: validate filters, call the service, render rows
+   ▼
+service.py    one function per section: fresh snapshot in the store? use it.
+   │          Otherwise fetch, parse, save, return. Fetch failed? serve the
+   │          last snapshot and say how old it is.
+   ├──► store.py     SQLite: snapshots, records with first-seen dates, OAuth state
+   └──► client.py    Session: login once, re-login on expiry, throttle, origin lock
+          ▼
+        parsers/     one module per section: HTML in, Pydantic models out
+```
+
+## Modules
+
+| Module | Responsibility | May import |
+|---|---|---|
+| `mobidziennik/models/` | Pydantic v2 models for every section (exists) | nothing internal |
+| `mobidziennik/parsers/` | Pure functions: HTML text to models. No network, no clock. | `models`, `normalization`, `errors` |
+| `mobidziennik/client.py` | `Session`: login, GET/POST, redirects locked to the school origin, re-login, request delay | `errors` |
+| `mobidziennik/store.py` | SQLite access through the standard library `sqlite3` | `models` |
+| `mobidziennik/service.py` | Cache-or-fetch per section; the only place that joins client, parsers and store | all of the above |
+| `mobidziennik/render.py` | Compact text rows, limits, the "N more" footer | `models` |
+| `mobidziennik/server.py` | `MCPServer`, tool definitions, transports | `service`, `render`, `auth`, `config` |
+| `mobidziennik/auth.py` | OAuth provider and API-key check for HTTP | `store`, `config` |
+| `mobidziennik/config.py` | Settings read from environment variables | nothing internal |
+
+Parsers stay pure so every one of them is tested against a saved page in
+`tests/fixtures/` without a network or an account.
+
+## Storage
+
+One SQLite file at `$MOBI_DATA_DIR/mobi.sqlite` (default `./data`, git-ignored),
+created with mode `0600`.
+
+| Table | Content | Used for |
+|---|---|---|
+| `snapshots` | section, scope key, fetch time, parsed result as JSON | cache with a time-to-live per section; stale fallback |
+| `records` | section, source ID, first seen, last seen, payload JSON | "what is new since…" in `get_overview`; history |
+| `oauth_clients`, `oauth_tokens` | registered MCP clients and issued tokens (hashed) | claude.ai stays connected across restarts |
+
+This is a generic store, not the relational model in
+[sql-design.md](sql-design.md). That model stays the design for a later stage;
+see [ADR-0002](adr/0002-sqlite-store.md).
+
+Downloaded attachments go to `$MOBI_DATA_DIR/files/`.
+
+## Configuration
+
+| Variable | Meaning |
+|---|---|
+| `MOBI_BASE_URL` | School address, HTTPS, no path |
+| `MOBI_LOGIN`, `MOBI_PASSWORD` | Student account; never logged, never returned by a tool |
+| `MOBI_DATA_DIR` | Folder for the SQLite file and downloads |
+| `MOBI_API_KEY` | HTTP only: the secret typed on the OAuth login page and accepted as a bearer token |
+| `MOBI_PUBLIC_URL` | HTTP only: the public address, used as the OAuth issuer |
+
+## Transports and authentication
+
+- **stdio**: started by a local client. No authentication; the operating
+  system user is the boundary.
+- **Streamable HTTP**: for a home server behind a tunnel. Every request needs
+  a bearer token. claude.ai obtains one through the OAuth flow served by the
+  MCP SDK's built-in endpoints; the login page asks for `MOBI_API_KEY`.
+  Command-line clients may send `MOBI_API_KEY` directly as the bearer token.
+
+## Rules that hold everywhere
+
+1. Read-only. No tool sends a form that changes anything, and the operations
+   listed as excluded in [http-reference.md](http-reference.md) are never called.
+   One accepted side effect: opening a message body can mark it as read.
+2. Requests never leave the configured school origin.
+3. One login per process, no automatic password retries, a delay between requests.
+4. An unknown page layout is an error, never an empty list.
+5. No real account data in git: fixtures are sanitized, the data folder is ignored.
+
+## Stack
+
+Python 3.14, the official `mcp` SDK v2, HTTPX, Beautiful Soup, Pydantic v2,
+`sqlite3`, `uv`, `ruff`, strict type checking, `pytest`, Docker.
