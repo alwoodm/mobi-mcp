@@ -1,7 +1,9 @@
 """Cache-or-fetch per section: the only module that joins client, parsers and store."""
 
+import re
 from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
+from urllib.parse import parse_qsl, urlsplit
 from zoneinfo import ZoneInfo
 
 import httpx
@@ -16,16 +18,19 @@ from .models import (
     ClassificationGrade,
     Grade,
     GradesResponse,
+    MessageSummary,
     NamedRef,
     Substitution,
     TimetableEntry,
 )
+from .normalization import MONTHS
 from .parsers.attendance import (
     parse_attendance_summary,
     parse_attendance_week,
     parse_attendance_week_start,
 )
 from .parsers.grades import parse_final_grades, parse_grade_subjects, parse_grades
+from .parsers.messages import parse_message_list
 from .parsers.timetable import (
     parse_substitutions,
     parse_timetable_week,
@@ -44,6 +49,14 @@ TTL = {
 }
 
 MAX_ATTENDANCE_WEEKS = 8
+# The list pages of each mailbox folder; the pagination links stay inside them.
+MESSAGE_PATHS = {"inbox": "/dziennik/wiadomosci/", "sent": "/dziennik/wiadomosciwyslane/"}
+# The only query keys a next-page link may carry: sorting and the folder's page number.
+# Anything else (kosz=, skasuj, ...) is a write variant of the view and is never sent.
+MESSAGE_PAGE_KEYS = {"inbox": "odebrane", "sent": "wyslane"}
+MESSAGE_SORT_KEYS = {"sortuj_wg", "sortuj_typ"}
+WEEKDAYS = ("pon.", "wt.", "śr.", "czw.", "pt.", "sob.", "niedz.")
+_MESSAGE_DAY = re.compile(r"(\w+\.), (\d{1,2}) (\w+),")
 
 type Cached[T] = tuple[list[T], datetime, bool]
 # Section models and the names of every subject on the same page.
@@ -58,19 +71,20 @@ def _term_params(term: int | None) -> dict[str, str]:
     return {} if term is None else {"semestr": str(term)}
 
 
-def _once(fetch: Callable[[], str]) -> Callable[[], str]:
+def _once[T](fetch: Callable[[], T]) -> Callable[[], T]:
     """Fetch at most once; a failure is raised again, not retried."""
-    outcome: list[str | Exception] = []
+    outcome: list[T | Exception] = []
 
-    def call() -> str:
+    def call() -> T:
         if not outcome:
             try:
                 outcome.append(fetch())
             except Exception as error:
                 outcome.append(error)
-        if isinstance(outcome[0], Exception):
-            raise outcome[0]
-        return outcome[0]
+        result = outcome[0]
+        if isinstance(result, Exception):
+            raise result
+        return result
 
     return call
 
@@ -80,6 +94,9 @@ class NoSuchWeek(MobiError):
 
 
 class Service:
+    MESSAGE_PAGE_ROWS = 20  # rows the school shows per list page
+    MAX_MESSAGE_PAGES = 10  # hard cap per call
+
     def __init__(
         self, session: Session, store: Store, clock: Callable[[], datetime] = _now
     ) -> None:
@@ -280,6 +297,90 @@ class Service:
             lambda s: s.source_ref.source_key if s.source_ref else "",
             refresh=refresh,
         )
+
+    def message_day(self, message: MessageSummary) -> date | None:
+        """The list shows no year: take the latest one whose weekday matches the abbreviation."""
+        match = _MESSAGE_DAY.search(message.date_raw or "")
+        if not match or match[1] not in WEEKDAYS or match[3] not in MONTHS:
+            return None
+        today = self.today()
+        for year in range(today.year, today.year - 8, -1):
+            try:
+                day = date(year, MONTHS[match[3]], int(match[2]))
+            except ValueError:
+                continue
+            if day <= today and WEEKDAYS[day.weekday()] == match[1]:
+                return day
+        return None
+
+    def messages(
+        self, folder: str, pages: int, refresh: bool = False
+    ) -> tuple[Cached[MessageSummary], bool]:
+        """The newest messages (wiadomości) of `folder`, `pages` list pages at most.
+
+        Also whether a next page was still offered after the last one fetched.
+        Follows the page's own next link; never opens a message.
+        """
+        pages = min(pages, self.MAX_MESSAGE_PAGES)
+        base = MESSAGE_PATHS[folder]
+        page_key = MESSAGE_PAGE_KEYS[folder]
+
+        def crawl() -> tuple[list[MessageSummary], bool]:
+            found: list[MessageSummary] = []
+            path, params, page = base, {}, 1
+            for _ in range(pages):
+                rows, href = parse_message_list(self._session.get(path, params))
+                found += rows
+                if href is None:
+                    return found, False
+                params, page = self._next_message_page(href, base, page_key, page)
+            return found, True
+
+        crawled = _once(crawl)
+        result = self._cached(
+            "messages",
+            f"folder={folder};pages={pages}",
+            TTL["messages"],
+            lambda: crawled()[0],
+            MessageSummary,
+            # Inbox and sent IDs are separate number spaces: scope them by folder.
+            lambda m: f"{folder}|{m.source_ref.source_key}" if m.source_ref else "",
+            refresh=refresh,
+        )
+        # One crawl feeds both snapshots; the empty list means "nothing was left out".
+        left_out, _, _ = self._cached(
+            "messages_capped",
+            f"folder={folder};pages={pages}",
+            TTL["messages"],
+            lambda: [NamedRef(name="capped")] if crawled()[1] else [],
+            NamedRef,
+            lambda n: n.name,
+            refresh=refresh,
+        )
+        return result, bool(left_out)
+
+    @staticmethod
+    def _next_message_page(
+        href: str, base: str, page_key: str, page: int
+    ) -> tuple[dict[str, str], int]:
+        """Query of the next list page; only sorting and a higher page number are accepted."""
+        link = urlsplit(href)
+        query = parse_qsl(link.query, keep_blank_values=True)
+        params = dict(query)
+        number = params.get(page_key, "")
+        if (
+            link.path != base
+            or len(params) != len(query)
+            or not set(params) <= MESSAGE_SORT_KEYS | {page_key}
+            or not number.isascii()
+            or not number.isdigit()
+            or int(number) <= page
+        ):
+            raise MobiError(
+                f"The messages page links to an unexpected address ({href}); "
+                "the parser needs an update."
+            )
+        return params, int(number)
 
     def attendance_weeks(self, start: date, end: date) -> tuple[date, int]:
         """The Monday of `start`'s week and the week count to `end`; too many weeks is an error."""

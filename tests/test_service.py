@@ -7,7 +7,7 @@ import pytest
 
 from mobidziennik.config import Settings
 from mobidziennik.errors import MobiError
-from mobidziennik.models import Grade
+from mobidziennik.models import Grade, MessageSummary
 from mobidziennik.parsers.grades import parse_grades
 from mobidziennik.service import TTL, Service, open_service
 from mobidziennik.store import Store
@@ -347,3 +347,117 @@ def test_timetable_default_page_of_the_requested_week_is_not_fetched_twice(
     session = FakeSession({("/dziennik/planlekcji", "typ=podstawowy"): page})
     entries, _, _ = Service(session, store, clock).timetable_week(date(2026, 11, 10))
     assert len(entries) == 27 and len(session.calls) == 1
+
+
+MESSAGES = FIXTURES / "messages"
+INBOX = "/dziennik/wiadomosci/"
+NEXT = "odebrane=2&sortuj_typ=desc&sortuj_wg=otrzymano"
+
+
+def inbox_session() -> FakeSession:
+    return FakeSession(
+        {
+            (INBOX, ""): (MESSAGES / "odebrane-strona-1.html").read_text(),
+            (INBOX, NEXT): (MESSAGES / "odebrane-strona-2.html").read_text(),
+        }
+    )
+
+
+def test_messages_follow_the_page_link_and_cache_per_scope(store: Store, clock: Clock) -> None:
+    session = inbox_session()
+    service = Service(session, store, clock)
+    assert len(service.messages("inbox", 2)[0][0]) == 40
+    assert session.calls == [(INBOX, ""), (INBOX, NEXT)]
+    service.messages("inbox", 2)
+    assert len(session.calls) == 2
+    clock.now += timedelta(minutes=6)
+    service.messages("inbox", 2)
+    assert len(session.calls) == 4
+
+
+def test_messages_stop_when_there_is_no_next_page(store: Store, clock: Clock) -> None:
+    page = (MESSAGES / "wyslane.html").read_text()
+    session = FakeSession({("/dziennik/wiadomosciwyslane/", ""): page})
+    (messages, _, _), capped = Service(session, store, clock).messages("sent", 10)
+    assert messages and len(session.calls) == 1 and not capped
+
+
+def test_listing_requests_only_list_urls(store: Store, clock: Clock) -> None:
+    session = inbox_session()
+    Service(session, store, clock).messages("inbox", 2)
+    assert {path for path, _ in session.calls} == {INBOX}
+    assert not any("wiadodebrana" in path for path, _ in session.calls)
+
+
+class EndlessInbox:
+    """Every inbox page links to the next one."""
+
+    def __init__(self) -> None:
+        self.page = (MESSAGES / "odebrane-strona-1.html").read_text()
+        self.calls: list[tuple[str, str]] = []
+
+    def get(self, path: str, params: Mapping[str, str] | None = None) -> str:
+        self.calls.append((path, "&".join(f"{k}={v}" for k, v in sorted((params or {}).items()))))
+        number = int((params or {}).get("odebrane", 1))
+        return self.page.replace("odebrane=2", f"odebrane={number + 1}")
+
+
+def test_message_pages_are_capped_at_ten_and_flagged(store: Store, clock: Clock) -> None:
+    session = EndlessInbox()
+    (found, _, _), capped = Service(session, store, clock).messages("inbox", 99)  # type: ignore[arg-type]
+    assert len(session.calls) == 10 and len(found) == 200 and capped
+
+
+def test_a_remaining_next_link_after_the_last_requested_page_is_flagged(
+    store: Store, clock: Clock
+) -> None:
+    session = inbox_session()
+    _, capped = Service(session, store, clock).messages("inbox", 2)
+    assert capped  # page 2 still links to page 3
+
+
+@pytest.mark.parametrize(
+    "query", ["kosz=1", "odebrane=2&skasuj=5", "odebrane=1", "odebrane=x", "odebrane=2&odebrane=3"]
+)
+def test_a_next_link_with_unexpected_query_is_refused(
+    store: Store, clock: Clock, query: str
+) -> None:
+    html = (
+        (MESSAGES / "odebrane-strona-1.html")
+        .read_text()
+        .replace(
+            "sortuj_wg=otrzymano&amp;sortuj_typ=desc&amp;odebrane=2", query.replace("&", "&amp;")
+        )
+    )
+    session = FakeSession({(INBOX, ""): html})
+    with pytest.raises(MobiError, match="unexpected"):
+        Service(session, store, clock).messages("inbox", 2)
+    assert len(session.calls) == 1
+
+
+def row(raw: str | None) -> MessageSummary:
+    return MessageSummary(subject="s", date_raw=raw)
+
+
+def test_message_day_takes_the_latest_year_with_that_weekday(store: Store, clock: Clock) -> None:
+    service = make(store, clock)  # today is Monday 2026-11-23
+    assert service.message_day(row("wt., 10 listopada, 13:44")) == date(2026, 11, 10)
+    assert service.message_day(row("pt., 26 grudnia, 09:39")) == date(2025, 12, 26)
+    assert service.message_day(row("wt., 15 października, 09:39")) == date(2024, 10, 15)
+    assert service.message_day(row("xx., 10 listopada, 13:44")) is None
+    assert service.message_day(row("wt., 10 Tekst153, 13:44")) is None
+    assert service.message_day(row(None)) is None
+
+
+def test_a_next_link_to_another_page_is_refused(store: Store, clock: Clock) -> None:
+    html = (
+        (MESSAGES / "odebrane-strona-1.html")
+        .read_text()
+        .replace(
+            "/dziennik/wiadomosci/?sortuj_wg=otrzymano&amp;sortuj_typ=desc&amp;odebrane=2",
+            "/dziennik/wiadodebrana?id=1",
+        )
+    )
+    session = FakeSession({(INBOX, ""): html})
+    with pytest.raises(MobiError, match="unexpected"):
+        Service(session, store, clock).messages("inbox", 2)

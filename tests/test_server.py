@@ -45,6 +45,14 @@ PAGES |= {
         Path(__file__).parent / "fixtures" / "substitutions" / "zastepstwa.html"
     ).read_text(),
 }
+MESSAGES = Path(__file__).parent / "fixtures" / "messages"
+PAGES |= {
+    ("/dziennik/wiadomosci/", ""): (MESSAGES / "odebrane-strona-1.html").read_text(),
+    ("/dziennik/wiadomosci/", "odebrane=2&sortuj_typ=desc&sortuj_wg=otrzymano"): (
+        MESSAGES / "odebrane-strona-2.html"
+    ).read_text(),
+    ("/dziennik/wiadomosciwyslane/", ""): (MESSAGES / "wyslane.html").read_text(),
+}
 ROW = re.compile(r"^\d+ \| ")
 ROW_DATE = re.compile(r"^\d{4}-\d\d-\d\d\|")
 
@@ -87,13 +95,14 @@ def test_tools_are_read_only() -> None:
             return (await client.list_tools()).tools
 
     tools = {tool.name: tool for tool in asyncio.run(run())}
-    assert set(tools) == {"list_grades", "get_attendance", "get_timetable"}
+    assert set(tools) == {"list_grades", "get_attendance", "get_timetable", "list_messages"}
     for tool in tools.values():
         assert tool.annotations.read_only_hint is True
         assert tool.output_schema is None
     assert "(oceny)" in tools["list_grades"].description
     assert "(frekwencja)" in tools["get_attendance"].description
     assert "(plan lekcji)" in tools["get_timetable"].description
+    assert "(wiadomości)" in tools["list_messages"].description
 
 
 def test_default_call_returns_at_most_20_rows() -> None:
@@ -332,3 +341,87 @@ def test_no_arguments_picks_next_school_day_on_weekend(
     store.close()
     rows = text.splitlines()[:-1]
     assert not error and rows and all(r.startswith(f"{first_day}|") for r in rows)
+
+
+def messages(arguments: dict[str, Any]) -> tuple[bool, str]:
+    return call(arguments, "list_messages")
+
+
+def test_messages_default_is_one_page_under_budget(session: FakeSession) -> None:
+    error, text = messages({})
+    rows = [line for line in text.splitlines() if ROW.match(line)]
+    assert not error and len(rows) == 20 and len(text) < 2500
+    assert session.calls == [("/dziennik/wiadomosci/", "")]
+    assert text.splitlines()[-1].startswith("as of ")
+
+
+def test_messages_sent_folder_and_unknown_folder() -> None:
+    error, text = messages({"folder": "SENT"})
+    assert not error and "Osoba106 Osoba107" in text
+    error, text = messages({"folder": "trash"})
+    assert error and "inbox, sent" in text
+    error, text = messages({"folder": "sent", "unread_only": True})
+    assert error and "unread_only" in text
+
+
+def test_messages_filters_search_the_fetched_pages(
+    session: FakeSession, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(server.service(), "MAX_MESSAGE_PAGES", 2)  # no page 3 fixture
+    error, text = messages({"query": "OSOBA91"})
+    rows = [line for line in text.splitlines() if ROW.match(line)]
+    assert not error and rows and all("osoba91" in r.lower() for r in rows)
+    assert len(session.calls) == 2  # a search reads every page it may
+    error, text = messages({"sender": "nobody"})
+    assert not error and text.startswith("Nothing matches the filters.")
+    error, text = messages({"unread_only": True})
+    assert not error and text.startswith("Nothing matches the filters.")
+
+
+def endless_inbox(monkeypatch: pytest.MonkeyPatch, last: int | None = None) -> FakeSession:
+    """Every inbox page links to the next one, up to page `last` when given."""
+    page = PAGES[("/dziennik/wiadomosci/", "")]
+
+    class Endless(FakeSession):
+        def get(self, path: str, params: Mapping[str, str] | None = None) -> str:
+            self.calls.append((path, ""))
+            number = int((params or {}).get("odebrane", 1))
+            html = page.replace("odebrane=2", f"odebrane={number + 1}")
+            if number == last:
+                html = re.sub(r"<a[^>]*odebrane=\d+[^>]*>", "<span>", page)
+            return html
+
+    session = Endless()
+    store = Store(":memory:")
+    service = Service(session, store, lambda: datetime(2026, 11, 23, 8, 0, tzinfo=UTC))
+    monkeypatch.setattr(server, "service", lambda: service)
+    return session
+
+
+def test_page_cap_is_reported_before_the_freshness_line(monkeypatch: pytest.MonkeyPatch) -> None:
+    session = endless_inbox(monkeypatch)
+    _, text = messages({"query": "zzz"})
+    lines = text.splitlines()
+    assert len(session.calls) == 10
+    assert lines[-2] == "The search covered only the newest 200 messages."
+    assert lines[-1].startswith("as of ")
+    _, text = messages({})
+    assert "covered only" not in text
+
+
+def test_no_cap_note_when_the_last_page_has_no_next(monkeypatch: pytest.MonkeyPatch) -> None:
+    session = endless_inbox(monkeypatch, last=10)
+    _, text = messages({"query": "zzz"})
+    assert len(session.calls) == 10 and "covered only" not in text
+
+
+def test_limit_decides_how_many_pages_are_fetched(session: FakeSession) -> None:
+    messages({"limit": 20})
+    assert len(session.calls) == 1
+    messages({"limit": 21, "refresh": True})
+    assert len(session.calls) == 3  # one more request for page 2
+
+
+def test_messages_bad_inputs_say_what_to_change() -> None:
+    error, text = messages({"from_": "5.10.2026"})
+    assert error and "ISO" in text

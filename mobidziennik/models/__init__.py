@@ -15,7 +15,14 @@ from .common import (
     TimedPeriod,
 )
 from .grades import ClassificationGrade, Grade, GradesResponse
-from .messages import Attachment, MailboxItem, Message, MessageFolder, MessageRecipient
+from .messages import (
+    Attachment,
+    MailboxItem,
+    Message,
+    MessageFolder,
+    MessageRecipient,
+    MessageSummary,
+)
 from .other import (
     Announcement,
     BehaviorEntry,
@@ -73,6 +80,7 @@ __all__ = [
     "Message",
     "MessageFolder",
     "MessageRecipient",
+    "MessageSummary",
     "Model",
     "Money",
     "NamedRef",

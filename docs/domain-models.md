@@ -31,7 +31,7 @@ kolektorów. Nie tworzą API, synchronizacji ani obsługi zapisu.
   (momenty ze strefą; koniec opcjonalny). Adapter konwertuje semantykę źródła.
 - `Decimal` zachowuje dokładność, a JSON zapisuje go jako tekst. Nie dopisujemy
   reguł liczenia średnich ani frekwencji.
-- `Message` nie ma globalnej flagi odczytu; stan należy do `MailboxItem`
+- `Message` nie ma globalnej flagi odczytu; stan należy do `MailboxItem` i do wiersza listy `MessageSummary` (bez treści)
   lub `MessageRecipient`. Nie pobierano treści: `body_text=None`.
 - Załącznik zawiera metadane, nie bajty ani adres z tokenem. Sama obecność
   modelu nie oznacza pobrania pliku.

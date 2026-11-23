@@ -43,3 +43,15 @@ class MailboxItem(Entity):
     is_read: bool | None = None
     is_starred: bool | None = None
     is_trashed: bool | None = None
+
+
+class MessageSummary(Entity):
+    """One row of a mailbox list; the body is never read for it."""
+
+    subject: str
+    # The sender of a received message, the recipients of a sent one.
+    party: str | None = None
+    # Exactly as the list shows it, without a year: "wt., 10 listopada, 13:44".
+    date_raw: str | None = None
+    is_read: bool | None = None
+    attachment_count: Count = 0

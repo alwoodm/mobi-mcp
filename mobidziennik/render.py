@@ -12,6 +12,7 @@ from .models import (
     AttendanceSummary,
     ClassificationGrade,
     Grade,
+    MessageSummary,
     Substitution,
     TimetableEntry,
 )
@@ -34,13 +35,22 @@ def clamp_limit(limit: int | None) -> int:
     return min(limit, MAX_LIMIT)
 
 
-def rows(lines: list[str], total: int, limit: int, fetched_at: datetime, stale: bool) -> str:
-    """The first `limit` lines, a footer when `total` is larger, then the freshness line."""
+def rows(
+    lines: list[str],
+    total: int,
+    limit: int,
+    fetched_at: datetime,
+    stale: bool,
+    note: str | None = None,
+) -> str:
+    """The first `limit` lines, a footer when `total` is larger, the `note`, the freshness line."""
     shown = lines[:limit]
     body = shown or ["Nothing matches the filters."]
     if total > len(shown):
         hint = "Narrow the filter." if limit >= MAX_LIMIT else "Narrow the filter or raise limit."
         body.append(f"… {total - len(shown)} more. {hint}")
+    if note:
+        body.append(note)
     as_of = f"as of {fetched_at.astimezone():%Y-%m-%d %H:%M}"
     body.append(f"STALE {as_of}: the school server could not be reached." if stale else as_of)
     return "\n".join(body)
@@ -153,3 +163,17 @@ def timetable_line(entry: TimetableEntry, substitutions: Iterable[Substitution] 
 def timetable_day(entry: TimetableEntry) -> date:
     start = entry.period.start
     return start.date() if isinstance(start, datetime) else start
+
+
+SUBJECT_WIDTH = 80
+
+
+def message_line(message: MessageSummary) -> str:
+    key = message.source_ref.source_key if message.source_ref else "-"
+    subject = message.subject
+    if len(subject) > SUBJECT_WIDTH:
+        subject = subject[: SUBJECT_WIDTH - 1] + "…"
+    state = {None: "-", True: "read", False: "unread"}[message.is_read]
+    files = f"{message.attachment_count} files" if message.attachment_count else "-"
+    fields = (key, message.date_raw or "-", message.party or "-", subject, state, files)
+    return " | ".join(fields)

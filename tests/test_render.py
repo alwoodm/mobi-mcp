@@ -2,7 +2,14 @@ from datetime import UTC, date, datetime
 
 import pytest
 
-from mobidziennik.render import ToolInputError, clamp_limit, date_range, pick, rows, within
+from mobidziennik.render import (
+    ToolInputError,
+    clamp_limit,
+    date_range,
+    pick,
+    rows,
+    within,
+)
 
 T0 = datetime(2026, 11, 23, 8, 5, tzinfo=UTC)
 AS_OF = f"as of {T0.astimezone():%Y-%m-%d %H:%M}"
