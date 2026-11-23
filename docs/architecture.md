@@ -16,7 +16,7 @@ MCP client (Claude Code, claude.ai)
    ▼
 server.py     tool functions: validate filters, call the service, render rows
    ▼
-service.py    one function per section: fresh snapshot in the store? use it.
+service/      one function per section: fresh snapshot in the store? use it.
    │          Otherwise fetch, parse, save, return. Fetch failed? serve the
    │          last snapshot and say how old it is.
    ├──► store.py     SQLite: snapshots, records with first-seen dates, OAuth state
@@ -33,8 +33,8 @@ service.py    one function per section: fresh snapshot in the store? use it.
 | `mobidziennik/parsers/` | Pure functions: HTML text to models, downloaded file bytes to text (`documents.py`, with `pypdf`). No network, no clock. | `models`, `normalization`, `errors` |
 | `mobidziennik/client.py` | `Session`: login, GET/POST, redirects locked to the school origin, re-login, request delay | `errors`, `config` |
 | `mobidziennik/store.py` | SQLite access through the standard library `sqlite3` | `models` |
-| `mobidziennik/service.py` | Cache-or-fetch per section; the only place that joins client, parsers and store | all of the above |
-| `mobidziennik/render.py` | Compact text rows, limits, the "N more" footer | `models` |
+| `mobidziennik/service/` | `core.py` (cache-or-fetch, TTLs) plus one module per section; the only place that joins client, parsers and store | all of the above |
+| `mobidziennik/render/` | `common.py` (limits, the "N more" footer, input checks) plus one module per section for its rows; `render/__init__.py` re-exports all | `models` |
 | `mobidziennik/server.py` | `MCPServer`, tool definitions, transports | `service`, `render`, `auth`, `config`, `errors` |
 | `mobidziennik/auth.py` | OAuth provider and API-key check for HTTP | `store`, `config` |
 | `mobidziennik/config.py` | Settings read from environment variables | nothing internal |

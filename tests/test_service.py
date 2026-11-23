@@ -772,8 +772,8 @@ def test_announcements_and_behavior_cache_and_follow_the_pages(store: Store, clo
 def test_same_title_announcements_are_both_stored(
     store: Store, clock: Clock, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from mobidziennik import service as service_module
     from mobidziennik.models import Announcement
+    from mobidziennik.service import announcements as service_module
 
     items = [
         Announcement(title="Zebranie", body_text="maj"),
