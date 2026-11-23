@@ -7,6 +7,7 @@ from functools import cache, wraps
 from typing import Annotated
 
 from mcp.server import MCPServer
+from mcp.server.mcpserver import Image
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 from pydantic import Field
@@ -459,6 +460,45 @@ def list_files(
     matching = [(i, f) for i, f in [*opened.items(), *library] if needle in f.filename.casefold()]
     lines = [render.file_line(i, f) for i, f in matching[:limit]]
     return render.rows(lines, len(matching), limit, fetched_at, stale)
+
+
+AttachmentId = Annotated[
+    str, Field(description="Attachment ID (att:…) from get_message, get_homework or list_files.")
+]
+
+
+@mcp.tool(annotations=READ_ONLY, structured_output=False)
+@_school_errors
+def download_attachment(id: AttachmentId) -> str:
+    """Download one attachment (załącznik) into the local data folder and return its path,
+    size and content type. A file downloaded before is reused, not fetched again."""
+    path, file = service().attachment_bytes(id)
+    return f"{render.attachment_line(id, file)}\nSaved to {path.resolve()}"
+
+
+@mcp.tool(annotations=READ_ONLY, structured_output=False)
+@_school_errors
+def read_attachment(
+    id: AttachmentId,
+    max_chars: Annotated[int, Field(ge=1, description="Longest text to return.")] = 8000,
+) -> str | list[str | Image]:
+    """Read one attachment (załącznik): the text of a PDF, DOCX, plain text, CSV or Markdown
+    file, or the image itself for PNG, JPEG, GIF and WebP up to 5 MB. Other types return
+    metadata only."""
+    _, file, content = service().attachment_content(id)
+    header = render.attachment_line(id, file)
+    if isinstance(content, bytes):
+        return [header, Image(data=content, format=(file.media_type or "").split("/")[-1])]
+    if content is None:
+        return f"{header}\nThis file cannot be shown here. Use download_attachment to save it."
+    if not content.strip():
+        scan = file.media_type == "application/pdf"
+        return f"{header}\n" + (
+            "The PDF has no text layer; it is probably a scan (skan). No OCR is done here."
+            if scan
+            else "The file has no text."
+        )
+    return f"{header}\n{render.cut(content, max_chars)}"
 
 
 def main() -> None:

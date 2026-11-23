@@ -144,6 +144,8 @@ def test_tools_are_read_only() -> None:
         "list_announcements",
         "list_behavior",
         "list_files",
+        "download_attachment",
+        "read_attachment",
     }
     for tool in tools.values():
         assert tool.annotations.read_only_hint is True

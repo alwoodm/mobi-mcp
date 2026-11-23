@@ -39,8 +39,8 @@ descriptions are English with the Polish term beside it, for example
 | `list_announcements` (komunikaty) | `from`, `to`, `limit` | Date, author, title, first line |
 | `list_behavior` (zachowanie) | `from`, `to`, `kind`, `limit` | Date, kind, points, teacher, note |
 | `list_files` (baza plików) | `query`, `limit` | ID, name, size, where it is attached |
-| `download_attachment` | `id` | Saves one file under the data folder; returns the path |
-| `read_attachment` | `id`, `max_chars` (default 8000) | Extracted text for PDF and DOCX, the image for images; other types return metadata only |
+| `download_attachment` | `id` | Saves one file under the data folder (once, at most 25 MB); returns the path, size and content type |
+| `read_attachment` | `id`, `max_chars` (default 8000) | Extracted text for PDF, DOCX, plain text, CSV and Markdown; the image for PNG, JPEG, GIF and WebP up to 5 MB; other types return metadata only |
 
 A message or task can have several files; each has its own ID and is read or
 downloaded one at a time.

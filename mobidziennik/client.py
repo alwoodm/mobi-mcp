@@ -14,8 +14,18 @@ from bs4 import BeautifulSoup, Tag
 from .config import Settings, validate_base_url
 from .errors import MobiError
 
+MB = 1024 * 1024
+
 # Form POSTs that only read data. Every other POST may change the account.
 ALLOWED_POST_PATHS = frozenset({"/dziennik/ajaxkalendarzklasowy"})
+
+# Request extension that marks a streamed download, so the response hook leaves the body unread.
+STREAM = "mobi_stream"
+
+LOGIN_AGAIN = (
+    "The school shows the login page again right after a fresh login. "
+    "Check that the account works in a browser."
+)
 
 REJECTED_LOGIN = (
     "Login rejected by the school. Check MOBI_LOGIN and MOBI_PASSWORD; "
@@ -24,8 +34,9 @@ REJECTED_LOGIN = (
 
 
 def request(
-    client: httpx.Client, origin: str, method: str, url: str, **kwargs: Any
+    client: httpx.Client, origin: str, method: str, url: str, *, stream: bool = False, **kwargs: Any
 ) -> httpx.Response:
+    """The final response; with `stream` its body is left unread and the caller closes it."""
     for _ in range(10):
         target = urlsplit(url)
         if (target.scheme, target.netloc) != (urlsplit(origin).scheme, urlsplit(origin).netloc):
@@ -33,7 +44,12 @@ def request(
                 "The school redirected outside MOBI_BASE_URL; the request was stopped. "
                 "Check MOBI_BASE_URL."
             )
-        response = client.request(method, url, **kwargs)
+        extensions = {STREAM: True} if stream else {}
+        response = client.send(
+            client.build_request(method, url, extensions=extensions, **kwargs), stream=stream
+        )
+        if stream and (response.is_redirect or response.is_error):
+            response.close()
         if response.is_redirect:
             if response.status_code not in (301, 302, 303) or "location" not in response.headers:
                 raise MobiError(
@@ -77,10 +93,12 @@ def login(client: httpx.Client, origin: str, username: str, password: str) -> ht
     )
 
 
-def _is_login_page(response: httpx.Response) -> bool:
+def _is_login_page(response: httpx.Response, body: bytes | None = None) -> bool:
+    """Whether `response` is the login page; a streamed response passes its capped `body`."""
     if "html" not in response.headers.get("content-type", "html"):
         return False
-    return "haslo" in response.text and login_form(response.text) is not None
+    text = response.text if body is None else body.decode(errors="replace")
+    return "haslo" in text and login_form(text) is not None
 
 
 class Session:
@@ -100,7 +118,7 @@ class Session:
         self._clock = clock
         self._sleep = sleep
         self._last_request = -math.inf
-        self._lock = threading.Lock()
+        self._lock = threading.RLock()
         self._logged_in = False
         self._rejected = False
         self._client = httpx.Client(
@@ -130,34 +148,65 @@ class Session:
         return self._fetch("POST", path, data=data, headers=headers).text
 
     def get_bytes(
-        self, path: str, params: Mapping[str, str] | None = None
+        self, path: str, params: Mapping[str, str] | None = None, *, max_bytes: int
     ) -> tuple[bytes, str, str | None]:
-        """Content, content type and the file name from Content-Disposition, if any."""
-        response = self._fetch("GET", path, params=params)
+        """Content, content type and the file name from Content-Disposition, if any.
+        More than `max_bytes`, declared or received, is an error and nothing is returned."""
+        with self._lock:
+            response, data = self._read_capped(path, params, max_bytes)
+            if _is_login_page(response, data):
+                self._login()
+                response, data = self._read_capped(path, params, max_bytes)
+                if _is_login_page(response, data):
+                    raise MobiError(LOGIN_AGAIN)
         disposition = Message()
         disposition["content-disposition"] = response.headers.get("content-disposition", "")
-        return (
-            response.content,
-            response.headers.get("content-type", ""),
-            disposition.get_filename(),
-        )
+        return data, response.headers.get("content-type", ""), disposition.get_filename()
 
-    def _fetch(self, method: str, path: str, **kwargs: Any) -> httpx.Response:
+    def _read_capped(
+        self, path: str, params: Mapping[str, str] | None, max_bytes: int
+    ) -> tuple[httpx.Response, bytes]:
+        limit = f"the {max_bytes / MB:g} MB limit"
+        response = self._fetch("GET", path, stream=True, params=params)
+        try:
+            declared = response.headers.get("content-length", "")
+            if declared.isascii() and declared.isdigit() and int(declared) > max_bytes:
+                raise MobiError(
+                    f"The file is {int(declared) / MB:.1f} MB, over {limit}; it was not downloaded."
+                )
+            chunks: list[bytes] = []
+            received = 0
+            for chunk in response.iter_bytes():
+                received += len(chunk)
+                if received > max_bytes:
+                    raise MobiError(
+                        f"The file is over {limit} (more than {received / MB:.1f} MB "
+                        "received); it was not saved."
+                    )
+                chunks.append(chunk)
+        finally:
+            response.close()
+            self._last_request = self._clock()
+        return response, b"".join(chunks)
+
+    def _fetch(
+        self, method: str, path: str, *, stream: bool = False, **kwargs: Any
+    ) -> httpx.Response:
         if not path.startswith("/"):
             raise MobiError(f"Path {path!r} must start with '/'.")
         url = self._settings.base_url + path
         with self._lock:
             if not self._logged_in:
                 self._login()
-            response = request(self._client, self._settings.base_url, method, url, **kwargs)
-            if _is_login_page(response):
+            response = request(
+                self._client, self._settings.base_url, method, url, stream=stream, **kwargs
+            )
+            # A streamed body is unread here; get_bytes checks it for the login page once capped.
+            if not stream and _is_login_page(response):
                 self._login()
                 response = request(self._client, self._settings.base_url, method, url, **kwargs)
                 if _is_login_page(response):
-                    raise MobiError(
-                        "The school shows the login page again right after a fresh login. "
-                        "Check that the account works in a browser."
-                    )
+                    raise MobiError(LOGIN_AGAIN)
             return response
 
     def _login(self) -> None:
@@ -185,5 +234,7 @@ class Session:
         self._last_request = self._clock()
 
     def _stamp(self, response: httpx.Response) -> None:
+        if response.request.extensions.get(STREAM):
+            return  # get_bytes stamps once the streamed body is read
         response.read()  # the hook runs before the body is read; count the gap from its end
         self._last_request = self._clock()

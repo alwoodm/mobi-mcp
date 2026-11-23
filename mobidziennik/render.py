@@ -72,7 +72,7 @@ def freshness(fetched_at: datetime, stale: bool) -> str:
 
 def message(id: str, msg: Message, max_chars: int) -> list[str]:
     """Header, plain body cut at `max_chars`, and one line per attachment ID."""
-    body = _cut(msg.body_text or "", max_chars)
+    body = cut(msg.body_text or "", max_chars)
     lines = [f"{id} | {msg.subject}", f"From: {msg.sender.name if msg.sender else '-'}"]
     if msg.recipients is not None:
         lines.append("To: " + ", ".join(r.person.name for r in msg.recipients))
@@ -239,7 +239,7 @@ def homework_line(task: Assignment) -> str:
     return " | ".join(str(f) for f in fields)
 
 
-def _cut(body: str, max_chars: int) -> str:
+def cut(body: str, max_chars: int) -> str:
     if len(body) <= max_chars:
         return body
     more = len(body) - max_chars
@@ -261,14 +261,14 @@ def homework(id: str, task: Assignment, answers: list[Submission], max_chars: in
             "Part of this text sits in an embedded frame that the saved page does not "
             "contain; it is missing here."
         )
-    lines += ["", _cut(task.description or "-", max_chars)]
+    lines += ["", cut(task.description or "-", max_chars)]
     for number, answer in enumerate(answers, 1):
         sent = (
             answer.submitted_at.astimezone().strftime("%Y-%m-%d %H:%M")
             if answer.submitted_at
             else "-"
         )
-        lines += ["", f"Answer {number} | {sent}", _cut(answer.body_text or "-", max_chars)]
+        lines += ["", f"Answer {number} | {sent}", cut(answer.body_text or "-", max_chars)]
     for file in [*(task.attachments or []), *(f for a in answers for f in a.attachments or [])]:
         size = f"{file.size_bytes} bytes" if file.size_bytes is not None else "size unknown"
         key = file.source_ref.source_key if file.source_ref else "-"
@@ -366,3 +366,9 @@ def file_line(id: str, file: Attachment) -> str:
     where = id.split(":")[1] if id.count(":") >= 3 else "-"
     size = f"{file.size_bytes} B" if file.size_bytes is not None else "-"
     return " | ".join((id, file.filename, size, where))
+
+
+def attachment_line(id: str, file: Attachment) -> str:
+    """ID, name, size and media type of a downloaded attachment (never its link)."""
+    size = f"{file.size_bytes} B" if file.size_bytes is not None else "-"
+    return " | ".join((id, file.filename, size, file.media_type or "-"))

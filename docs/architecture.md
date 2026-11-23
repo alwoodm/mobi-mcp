@@ -30,7 +30,7 @@ service.py    one function per section: fresh snapshot in the store? use it.
 | Module | Responsibility | May import |
 |---|---|---|
 | `mobidziennik/models/` | Pydantic v2 models for every section (exists) | nothing internal |
-| `mobidziennik/parsers/` | Pure functions: HTML text to models. No network, no clock. | `models`, `normalization`, `errors` |
+| `mobidziennik/parsers/` | Pure functions: HTML text to models, downloaded file bytes to text (`documents.py`, with `pypdf`). No network, no clock. | `models`, `normalization`, `errors` |
 | `mobidziennik/client.py` | `Session`: login, GET/POST, redirects locked to the school origin, re-login, request delay | `errors`, `config` |
 | `mobidziennik/store.py` | SQLite access through the standard library `sqlite3` | `models` |
 | `mobidziennik/service.py` | Cache-or-fetch per section; the only place that joins client, parsers and store | all of the above |
@@ -90,5 +90,5 @@ Downloaded attachments go to `$MOBI_DATA_DIR/files/`.
 
 ## Stack
 
-Python 3.14, the official `mcp` SDK v2, HTTPX, Beautiful Soup, Pydantic v2,
+Python 3.14, the official `mcp` SDK v2, HTTPX, Beautiful Soup, Pydantic v2, pypdf,
 `sqlite3`, `uv`, `ruff`, strict type checking, `pytest`, Docker.

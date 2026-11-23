@@ -155,7 +155,7 @@ def test_path_must_start_with_slash() -> None:
 
 def test_get_bytes_returns_content_type_and_file_name() -> None:
     with session_for(FakeSchool()) as session:
-        content, content_type, file_name = session.get_bytes("/file", {"id": "1"})
+        content, content_type, file_name = session.get_bytes("/file", {"id": "1"}, max_bytes=100)
     assert (content, content_type, file_name) == (b"%PDF-1", "application/pdf", "zadżanie.pdf")
 
 
