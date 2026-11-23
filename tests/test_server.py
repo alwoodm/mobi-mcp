@@ -131,6 +131,8 @@ def test_tools_are_read_only() -> None:
 
     tools = {tool.name: tool for tool in asyncio.run(run())}
     assert set(tools) == {
+        "get_context",
+        "get_overview",
         "list_grades",
         "get_attendance",
         "get_timetable",

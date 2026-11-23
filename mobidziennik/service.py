@@ -4,6 +4,7 @@ import hashlib
 import mimetypes
 import re
 from collections.abc import Callable
+from contextlib import suppress
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from urllib.parse import parse_qsl, urlsplit
@@ -35,7 +36,9 @@ from .models import (
     Substitution,
     TimetableEntry,
 )
+from .models.school import ContextInfo
 from .normalization import MONTHS
+from .parsers.account import parse_account, parse_grade_term
 from .parsers.announcements import parse_announcements
 from .parsers.attendance import (
     parse_attendance_summary,
@@ -253,6 +256,50 @@ class Service:
             scope,
             refresh,
         )
+
+    def context(self, refresh: bool = False) -> Cached[ContextInfo]:
+        """Student, school and current term. A page with an unknown layout leaves its part None."""
+
+        def fetch() -> list[ContextInfo]:
+            info = ContextInfo()
+            parsers: tuple[tuple[str, Callable[[str], ContextInfo]], ...] = (
+                ("/mobile/glowna", parse_account),
+                ("/mobile/oceny", lambda html: ContextInfo(term=parse_grade_term(html))),
+            )
+            for path, parse in parsers:
+                # A page with an unknown layout only leaves its part out.
+                with suppress(MobiError):
+                    page = parse(self._session.get(path))
+                    info = info.model_copy(update=page.model_dump(exclude_none=True))
+            if info == ContextInfo():
+                raise MobiError("Neither the start page nor the grades page could be read.")
+            return [info]
+
+        return self._cached(
+            "context",
+            "all",
+            TTL["context"],
+            fetch,
+            ContextInfo,
+            lambda _: "context",
+            refresh=refresh,
+        )
+
+    def overview_since(self, given: datetime | None) -> tuple[datetime, bool]:
+        """The cut-off time and whether it is the first run (then first-seen dates mean nothing)."""
+        last = self._store.get_meta("overview_last")
+        if last is None:
+            week_ago = self._clock() - timedelta(days=7)
+            return max(given, week_ago) if given else week_ago, True
+        return given or datetime.fromisoformat(last), False
+
+    def overview_done(self) -> None:
+        self._store.set_meta("overview_last", self._clock().isoformat())
+
+    def grades_first_seen_since(self, since: datetime) -> list[Grade]:
+        """Grades the store saw for the first time after `since`, newest first."""
+        found = self._store.records_first_seen_since("grades", since)
+        return [Grade.model_validate_json(p) for p in reversed(found)]
 
     def today(self) -> date:
         """Today in the school's time zone."""

@@ -1,4 +1,4 @@
-from .common import DateRange, Entity, NamedRef, SourceRef, Text
+from .common import DateRange, Entity, Model, NamedRef, SourceRef, Text
 
 
 class School(Entity):
@@ -45,3 +45,11 @@ class Course(Entity):
     school_class: NamedRef | None = None
     group_name: str | None = None
     teachers: list[NamedRef] | None = None
+
+
+class ContextInfo(Model):
+    """What the start page and the grades page say about the account; None when not shown."""
+
+    student: str | None = None
+    school: str | None = None
+    term: str | None = None

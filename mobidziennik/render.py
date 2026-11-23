@@ -372,3 +372,27 @@ def attachment_line(id: str, file: Attachment) -> str:
     """ID, name, size and media type of a downloaded attachment (never its link)."""
     size = f"{file.size_bytes} B" if file.size_bytes is not None else "-"
     return " | ".join((id, file.filename, size, file.media_type or "-"))
+
+
+def substitution_day(sub: Substitution) -> date | None:
+    if sub.period is None:
+        return None
+    start = sub.period.start
+    return start.date() if isinstance(start, datetime) else start
+
+
+def substitution_line(sub: Substitution) -> str:
+    who = " -> ".join(
+        n.name for n in (sub.previous_teacher, sub.replacement_teacher) if n is not None
+    )
+    return " | ".join((str(substitution_day(sub) or "-"), who or "-", sub.description or "-"))
+
+
+def section(title: str, lines: list[str], list_tool: str, cap: int = 5) -> str:
+    """A titled block of at most `cap` rows, then how many more and where to list them."""
+    if not lines:
+        return f"{title}: none"
+    shown = lines[:cap]
+    if len(lines) > cap:
+        shown.append(f"… {len(lines) - cap} more. Use {list_tool}.")
+    return "\n".join([f"{title}:", *shown])
