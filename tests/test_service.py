@@ -12,6 +12,7 @@ from mobidziennik.models import Grade, MessageSummary
 from mobidziennik.parsers.grades import parse_grades
 from mobidziennik.service import TTL, Service, open_service
 from mobidziennik.store import Store
+from tests.test_exams import page as exam_page
 
 FIXTURES = Path(__file__).parent / "fixtures"
 T0 = datetime(2026, 11, 23, 8, 0, tzinfo=UTC)
@@ -619,3 +620,52 @@ def test_archive_follows_pagination_links_up_to_ten_pages(store: Store, clock: C
     service.homework(True)
     archive_calls = [c for c in session.calls if c[0] == HW_ARCHIVE]
     assert len(archive_calls) == 10
+
+
+EX = FIXTURES / "exams"
+EX_ARCHIVE = "/dziennik/sprawdzianyarchiwalne/"
+
+
+def exam_session() -> FakeSession:
+    return FakeSession(
+        {
+            ("/dziennik/sprawdziany", ""): exam_page("sprawdziany.html"),
+            (EX_ARCHIVE, ""): exam_page("archiwum-strona-1.html"),
+            (EX_ARCHIVE, "strona=2&uczen=10083"): exam_page("archiwum-strona-2.html"),
+            (EX_ARCHIVE, "strona=3&uczen=10083"): exam_page("archiwum-strona-3.html"),
+        }
+    )
+
+
+def test_exams_cache_per_scope_and_archive_follows_pagination(store: Store, clock: Clock) -> None:
+    session = exam_session()
+    service = Service(session, store, clock)
+    assert len(service.exams(False)[0]) == 5
+    service.exams(False)
+    assert session.calls == [("/dziennik/sprawdziany", "")]
+    assert len(service.exams(True)[0]) == 30
+    # The archived scope is its own snapshot: current page again, then the archive pages.
+    assert [c[1] for c in session.calls[1:]] == [
+        "",
+        "",
+        "strona=2&uczen=10083",
+        "strona=3&uczen=10083",
+    ]
+
+
+def test_exam_archive_follows_pagination_links_up_to_ten_pages(store: Store, clock: Clock) -> None:
+    class Endless(FakeSession):
+        def get(self, path: str, params: Mapping[str, str] | None = None) -> str:
+            self.calls.append((path, "&".join(f"{k}={v}" for k, v in (params or {}).items())))
+            if path != EX_ARCHIVE:
+                return exam_page("sprawdziany.html")
+            page = int((params or {}).get("strona", "1"))
+            return exam_page("archiwum-strona-1.html").replace(
+                f'<a class="button" href="https://school.example{EX_ARCHIVE}?uczen=10083&amp;strona=2"',
+                f'<a class="button" href="https://school.example{EX_ARCHIVE}?uczen=10083'
+                f'&amp;strona={page + 1}"',
+            )
+
+    session = Endless({})
+    Service(session, store, clock).exams(True)
+    assert len([c for c in session.calls if c[0] == EX_ARCHIVE]) == 10

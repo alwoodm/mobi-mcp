@@ -13,6 +13,7 @@ from mcp import Client
 from mobidziennik import server
 from mobidziennik.service import Service
 from mobidziennik.store import Store
+from tests.test_exams import page as exam_page
 
 ATTENDANCE = Path(__file__).parent / "fixtures" / "attendance"
 FIXTURES = Path(__file__).parent / "fixtures" / "grades"
@@ -68,6 +69,13 @@ PAGES |= {
         HOMEWORK / "zadanie.html"
     ).read_text(),
 }
+_ARCHIVE = "/dziennik/sprawdzianyarchiwalne/"
+PAGES |= {
+    ("/dziennik/sprawdziany", ""): exam_page("sprawdziany.html"),
+    (_ARCHIVE, ""): exam_page("archiwum-strona-1.html"),
+    (_ARCHIVE, "strona=2&uczen=10083"): exam_page("archiwum-strona-2.html"),
+    (_ARCHIVE, "strona=3&uczen=10083"): exam_page("archiwum-strona-3.html"),
+}
 ROW = re.compile(r"^\d+ \| ")
 ROW_DATE = re.compile(r"^\d{4}-\d\d-\d\d\|")
 
@@ -118,6 +126,7 @@ def test_tools_are_read_only() -> None:
         "get_message",
         "list_homework",
         "get_homework",
+        "list_exams",
     }
     for tool in tools.values():
         assert tool.annotations.read_only_hint is True
@@ -127,6 +136,7 @@ def test_tools_are_read_only() -> None:
     assert "(plan lekcji)" in tools["get_timetable"].description
     assert "(wiadomości)" in tools["list_messages"].description
     assert "(zadania domowe)" in tools["list_homework"].description
+    assert "(sprawdziany i kartkówki)" in tools["list_exams"].description
 
 
 def test_default_call_returns_at_most_20_rows() -> None:
@@ -516,3 +526,28 @@ def test_get_homework_shows_text_answers_and_attachment_ids() -> None:
     assert "truncated" in text and "https://" not in text
     error, text = call({"id": "1"}, "get_homework")
     assert error and "list_homework" in text
+
+
+def exam_rows(text: str) -> list[str]:
+    return [line for line in text.splitlines() if re.match(r"^\d{4}-\d\d-\d\d \| ", line)]
+
+
+def test_default_range_starts_today() -> None:
+    error, text = call({}, "list_exams")
+    assert not error
+    # Today is 2026-11-23: the 19th and 20th are past; soonest first.
+    days = [line[:10] for line in exam_rows(text)]
+    assert days == ["2026-11-23", "2026-11-26"]
+    assert len(text) < 2000
+
+
+def test_exams_archive_filters_and_unknown_subject() -> None:
+    _, text = call({"include_archived": True, "from_": "2026-01-01", "limit": 100}, "list_exams")
+    assert len(exam_rows(text)) == 30
+    assert exam_rows(text) == sorted(exam_rows(text))
+    _, text = call(
+        {"from_": "2026-11-20", "to": "2026-11-20", "subject": "INFORMATYKA"}, "list_exams"
+    )
+    assert len(exam_rows(text)) == 1 and "kartkówka" in text
+    error, text = call({"subject": "x"}, "list_exams")
+    assert error and "Unknown subject" in text

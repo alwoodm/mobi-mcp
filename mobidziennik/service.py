@@ -13,6 +13,7 @@ from .client import Session
 from .config import Settings
 from .errors import MobiError
 from .models import (
+    Assessment,
     Assignment,
     Attachment,
     AttendanceRecord,
@@ -34,6 +35,7 @@ from .parsers.attendance import (
     parse_attendance_week,
     parse_attendance_week_start,
 )
+from .parsers.exams import parse_exams
 from .parsers.grades import parse_final_grades, parse_grade_subjects, parse_grades
 from .parsers.homework import parse_homework_detail, parse_homework_list
 from .parsers.messages import parse_message, parse_message_list
@@ -68,6 +70,7 @@ HOMEWORK_PATHS = {
     "current": "/dziennik/zadaniadomowe",
     "archive": "/dziennik/zadaniadomowearchiwalne",
 }
+EXAM_PATHS = {"current": "/dziennik/sprawdziany", "archive": "/dziennik/sprawdzianyarchiwalne/"}
 HOMEWORK_DETAIL_PATH = "/dziennik/wyslijzadanie/"
 # Query keys a stored detail link may carry; zmien_status_zrobienia would change the account.
 HOMEWORK_DETAIL_KEYS = {"id_zadania", "uczen", "o", "strona"}
@@ -113,6 +116,7 @@ class Service:
     MESSAGE_PAGE_ROWS = 20  # rows the school shows per list page
     MAX_MESSAGE_PAGES = 10  # hard cap per call
     MAX_HOMEWORK_PAGES = 10  # archive pages per call
+    MAX_EXAM_PAGES = 10  # archive pages per call
 
     def __init__(
         self, session: Session, store: Store, clock: Callable[[], datetime] = _now
@@ -435,7 +439,7 @@ class Service:
                     found += rows
                     if href is None:
                         break
-                    params, page = self._next_homework_page(href, base, page)
+                    params, page = self._next_page(href, base, page, "homework")
             return found
 
         return self._cached(
@@ -448,14 +452,44 @@ class Service:
             refresh=refresh,
         )
 
+    def exams(self, include_archived: bool, refresh: bool = False) -> Cached[Assessment]:
+        """Upcoming tests and quizzes (sprawdziany), plus the archive when asked; capped pages."""
+
+        def crawl() -> list[Assessment]:
+            found: list[Assessment] = []
+            for kind in ("current", "archive") if include_archived else ("current",):
+                base = EXAM_PATHS[kind]
+                params: dict[str, str] = {}
+                page = 1
+                for _ in range(self.MAX_EXAM_PAGES):
+                    rows, href = parse_exams(self._session.get(base, params))
+                    found += rows
+                    if href is None:
+                        break
+                    params, page = self._next_page(href, base, page, "exam")
+            return found
+
+        return self._cached(
+            "exams",
+            f"archived={include_archived}",
+            TTL["exams"],
+            crawl,
+            Assessment,
+            # The page has no ID: start, subject and kind are stable and unique enough.
+            lambda e: "|".join(
+                (e.period.start.isoformat(), e.subject.name if e.subject else "-", e.kind_raw)
+            ),
+            refresh=refresh,
+        )
+
     @staticmethod
-    def _next_homework_page(href: str, base: str, page: int) -> tuple[dict[str, str], int]:
+    def _next_page(href: str, base: str, page: int, section: str) -> tuple[dict[str, str], int]:
         link = urlsplit(href)
         query = parse_qsl(link.query, keep_blank_values=True)
         params = dict(query)
         number = params.get("strona", "")
         if (
-            link.path.rstrip("/") != base
+            link.path.rstrip("/") != base.rstrip("/")
             or len(params) != len(query)
             or not set(params) <= {"uczen", "strona"}
             or not all(v.isascii() and v.isdigit() for v in params.values())
@@ -463,7 +497,7 @@ class Service:
             or int(number) <= page
         ):
             raise MobiError(
-                f"The homework page links to an unexpected address ({href}); "
+                f"The {section} page links to an unexpected address ({href}); "
                 "the parser needs an update."
             )
         return params, int(number)

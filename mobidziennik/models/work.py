@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import AwareDatetime
 
 from .common import Entity, NamedRef, Period, SourceRef, Text
@@ -36,6 +38,8 @@ class AssignmentStudent(Entity):
 
 class Assessment(Entity):
     kind_raw: Text
+    # Derived from kind_raw; "other" when the school's word is not one we know.
+    kind: Literal["test", "quiz", "other"] = "other"
     period: Period
     subject: NamedRef | None = None
     description: str | None = None
