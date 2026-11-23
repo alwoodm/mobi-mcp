@@ -20,7 +20,9 @@ def validate_base_url(origin: str) -> None:
         or parts.query
         or parts.fragment
     ):
-        raise MobiError("Adres szkoły musi być adresem HTTPS bez ścieżki.")
+        raise MobiError(
+            "MOBI_BASE_URL must be an HTTPS address with no path, e.g. https://school.example."
+        )
 
 
 @dataclass(frozen=True)
@@ -39,7 +41,7 @@ class Settings:
         login = env.get("MOBI_LOGIN")
         password = env.get("MOBI_PASSWORD")
         if not base_url or not login or not password:
-            raise MobiError("Ustaw MOBI_BASE_URL, MOBI_LOGIN i MOBI_PASSWORD.")
+            raise MobiError("Set MOBI_BASE_URL, MOBI_LOGIN and MOBI_PASSWORD.")
         validate_base_url(base_url)
         return cls(
             base_url=base_url,

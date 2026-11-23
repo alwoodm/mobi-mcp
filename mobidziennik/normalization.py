@@ -32,11 +32,11 @@ MONTHS = {
 def polish_date(value: str) -> date:
     match = re.search(r"(\d{1,2}) (\w+) (\d{4})", value)
     if not match or match[2] not in MONTHS:
-        raise MobiError("Nie rozpoznano daty w szczegółach oceny.")
+        raise MobiError("A grade has no recognisable date; the parser needs an update.")
     try:
         return date(int(match[3]), MONTHS[match[2]], int(match[1]))
     except ValueError:
-        raise MobiError("Nieprawidłowa data w szczegółach oceny.") from None
+        raise MobiError("A grade has an invalid date; the parser needs an update.") from None
 
 
 def normalize_details(details: list[str]) -> dict[str, Any]:
@@ -55,12 +55,12 @@ def normalize_details(details: list[str]) -> dict[str, Any]:
     if "Waga" in fields:
         match = re.fullmatch(r"(?:.*\()?([0-9]+(?:[.,][0-9]+)?)\)?", fields["Waga"])
         if not match:
-            raise MobiError("Nie rozpoznano wagi oceny.")
+            raise MobiError("A grade has an unrecognised weight; the parser needs an update.")
         result["weight"] = match[1].replace(",", ".")
     if "Liczona do średniej" in fields:
         value = fields["Liczona do średniej"].lower()
         if value not in ("tak", "nie"):
-            raise MobiError("Nie rozpoznano flagi wliczania do średniej.")
+            raise MobiError("A grade has an unrecognised average flag; the parser needs an update.")
         result["counts_toward_average"] = value == "tak"
     if "Wpisano na lekcji" in fields:
         result["lesson_date"] = polish_date(fields["Wpisano na lekcji"])
@@ -68,7 +68,7 @@ def normalize_details(details: list[str]) -> dict[str, Any]:
         day = polish_date(fields["Wpisano"])
         match = re.search(r"godzina (\d{2}):(\d{2}):(\d{2})", fields["Wpisano"])
         if not match:
-            raise MobiError("Nie rozpoznano godziny wpisania oceny.")
+            raise MobiError("A grade has an unrecognised entry time; the parser needs an update.")
         try:
             result["entered_at"] = datetime(
                 day.year,
@@ -78,5 +78,7 @@ def normalize_details(details: list[str]) -> dict[str, Any]:
                 tzinfo=ZoneInfo("Europe/Warsaw"),
             )
         except ValueError:
-            raise MobiError("Nieprawidłowa godzina wpisania oceny.") from None
+            raise MobiError(
+                "A grade has an invalid entry time; the parser needs an update."
+            ) from None
     return result

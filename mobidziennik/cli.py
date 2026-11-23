@@ -5,9 +5,9 @@ import sys
 import httpx
 from pydantic import ValidationError
 
-from .client import get_grades
 from .errors import MobiError
 from .formatting import format_grades
+from .service import get_grades
 
 
 def main():

@@ -31,11 +31,11 @@ service.py    one function per section: fresh snapshot in the store? use it.
 |---|---|---|
 | `mobidziennik/models/` | Pydantic v2 models for every section (exists) | nothing internal |
 | `mobidziennik/parsers/` | Pure functions: HTML text to models. No network, no clock. | `models`, `normalization`, `errors` |
-| `mobidziennik/client.py` | `Session`: login, GET/POST, redirects locked to the school origin, re-login, request delay | `errors`, `config` (`models` and `parser` only until `get_grades` moves in T06) |
+| `mobidziennik/client.py` | `Session`: login, GET/POST, redirects locked to the school origin, re-login, request delay | `errors`, `config` |
 | `mobidziennik/store.py` | SQLite access through the standard library `sqlite3` | `models` |
 | `mobidziennik/service.py` | Cache-or-fetch per section; the only place that joins client, parsers and store | all of the above |
 | `mobidziennik/render.py` | Compact text rows, limits, the "N more" footer | `models` |
-| `mobidziennik/server.py` | `MCPServer`, tool definitions, transports | `service`, `render`, `auth`, `config` |
+| `mobidziennik/server.py` | `MCPServer`, tool definitions, transports | `service`, `render`, `auth`, `config`, `errors` |
 | `mobidziennik/auth.py` | OAuth provider and API-key check for HTTP | `store`, `config` |
 | `mobidziennik/config.py` | Settings read from environment variables | nothing internal |
 

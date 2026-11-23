@@ -3,8 +3,8 @@ import dataclasses
 import httpx
 import pytest
 
-from mobidziennik import client
-from mobidziennik.client import Session, get_grades
+from mobidziennik import service
+from mobidziennik.client import Session
 from mobidziennik.config import Settings
 from mobidziennik.errors import MobiError
 
@@ -228,7 +228,7 @@ def test_get_grades_fetches_through_session(monkeypatch: pytest.MonkeyPatch) -> 
             dataclasses.replace(s, request_delay=0), transport=httpx.MockTransport(school)
         )
 
-    monkeypatch.setattr(client, "Session", fake_session)
-    result = get_grades(ORIGIN, "test-user", PASSWORD)
+    monkeypatch.setattr(service, "Session", fake_session)
+    result = service.get_grades(ORIGIN, "test-user", PASSWORD)
     assert [(g.subject, g.display_value) for g in result.grades] == [("Przedmiot", "5")]
     assert school.logins == 1

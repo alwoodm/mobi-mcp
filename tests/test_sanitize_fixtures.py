@@ -103,7 +103,7 @@ def test_sanitizer_removes_personal_data_and_keeps_structure():
 
 
 def test_sanitized_grades_still_parse():
-    from mobidziennik.parser import parse_grades
+    from mobidziennik.parsers.grades import parse_grades
 
     _, out = sanitize({"grades": GRADES})
     (grade,) = parse_grades(out["grades"])

@@ -5,7 +5,7 @@ import httpx
 
 from mobidziennik.client import login, request
 from mobidziennik.errors import MobiError
-from mobidziennik.parser import parse_grades
+from mobidziennik.parsers.grades import parse_final_grades, parse_grade_subjects, parse_grades
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -63,8 +63,22 @@ class GradesTests(unittest.TestCase):
             parse_grades(HTML.replace("rowRolling", "changed"))
 
     def test_unknown_page_rejected(self):
-        with self.assertRaises(MobiError):
+        with self.assertRaisesRegex(MobiError, "unknown layout.*parser needs an update"):
             parse_grades("<h1>Awaria</h1>")
+
+    def test_grade_subjects_include_subjects_without_grades(self):
+        for page in ("mobile-oceny.html", "mobile-oceny-koncowe.html"):
+            subjects = parse_grade_subjects((FIXTURES / "grades" / page).read_text())
+            names = [s.name for s in subjects]
+            with self.subTest(page=page):
+                self.assertEqual(len(names), 18)
+                self.assertEqual(len(set(names)), 18)
+                self.assertIn("zajęcia z wychowawcą", names)
+
+    def test_grade_subjects_reject_unknown_layout(self):
+        for html in ("<h1>Awaria</h1>", '<input type="password">'):
+            with self.subTest(html=html[:20]), self.assertRaises(MobiError):
+                parse_grade_subjects(html)
 
     def test_login_preserves_hidden_fields_and_cookies(self):
         def handler(req):
@@ -94,6 +108,33 @@ class GradesTests(unittest.TestCase):
             self.assertRaises(MobiError),
         ):
             request(client, "https://school.example", "GET", "https://school.example/")
+
+    def test_final_grades_fixture_without_values_is_empty(self):
+        html = (FIXTURES / "grades" / "mobile-oceny-koncowe.html").read_text()
+        self.assertEqual(parse_final_grades(html), [])
+
+    def test_final_grades_keep_values_and_skip_averages(self):
+        grades = parse_final_grades(FINAL_HTML)
+        self.assertEqual(
+            [(g.subject.name, g.kind_raw, g.display_value) for g in grades],
+            [("matematyka", "Śródroczna", "4")],
+        )
+
+    def test_final_grades_reject_unknown_layout(self):
+        for html in ("<h1>Awaria</h1>", '<input type="password">', HTML):
+            with self.subTest(html=html[:20]), self.assertRaises(MobiError):
+                parse_final_grades(html)
+
+
+FINAL_HTML = """<div class="acc-elm-body"><table><tbody>
+<tr><td><span class="word-break">matematyka</span></td><td></td></tr>
+<tr class="rowRolling"><td colspan="2"><table><tbody>
+<tr><td>Przewidywana śródroczna</td><td class="text-right">-</td></tr>
+<tr><td>Śródroczna</td><td class="text-right">4</td></tr>
+<tr><td>Średnia klasy</td><td class="text-right">3,51</td></tr>
+</tbody></table></td></tr>
+<tr class="bg-gray"><td>Średnia</td><td>3,9</td></tr>
+</tbody></table></div>"""
 
 
 if __name__ == "__main__":

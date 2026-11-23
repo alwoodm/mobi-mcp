@@ -4,7 +4,6 @@ import math
 import threading
 import time
 from collections.abc import Callable, Mapping
-from datetime import UTC, datetime
 from email.message import Message
 from typing import Any, Self
 from urllib.parse import urljoin, urlsplit
@@ -14,8 +13,6 @@ from bs4 import BeautifulSoup, Tag
 
 from .config import Settings, validate_base_url
 from .errors import MobiError
-from .models import GradesResponse
-from .parser import parse_grades
 
 # Form POSTs that only read data. Every other POST may change the account.
 ALLOWED_POST_PATHS = frozenset({"/dziennik/ajaxkalendarzklasowy"})
@@ -32,17 +29,22 @@ def request(
     for _ in range(10):
         target = urlsplit(url)
         if (target.scheme, target.netloc) != (urlsplit(origin).scheme, urlsplit(origin).netloc):
-            raise MobiError("Przekierowanie poza skonfigurowaną szkołę; przerwano.")
+            raise MobiError(
+                "The school redirected outside MOBI_BASE_URL; the request was stopped. "
+                "Check MOBI_BASE_URL."
+            )
         response = client.request(method, url, **kwargs)
         if response.is_redirect:
             if response.status_code not in (301, 302, 303) or "location" not in response.headers:
-                raise MobiError("Nieobsługiwane przekierowanie.")
+                raise MobiError(
+                    "The school sent an unsupported redirect; the client needs an update."
+                )
             url = urljoin(url, response.headers["location"])
             method, kwargs = "GET", {}
             continue
         response.raise_for_status()
         return response
-    raise MobiError("Zbyt wiele przekierowań.")
+    raise MobiError("The school redirected too many times. Check MOBI_BASE_URL.")
 
 
 def login_form(html: str) -> Tag | None:
@@ -56,9 +58,11 @@ def login(client: httpx.Client, origin: str, username: str, password: str) -> ht
     page = request(client, origin, "GET", origin + "/")
     form = login_form(page.text)
     if form is None:
-        raise MobiError("Nie rozpoznano formularza logowania.")
+        raise MobiError("The school login form was not found. Check MOBI_BASE_URL.")
     if str(form.get("method", "get")).lower() != "post":
-        raise MobiError("Nieoczekiwana metoda formularza logowania.")
+        raise MobiError(
+            "The school login form uses an unexpected method; the client needs an update."
+        )
     data = {
         str(n["name"]): str(n.get("value", "")) for n in form.select("input[type=hidden][name]")
     }
@@ -181,10 +185,3 @@ class Session:
     def _stamp(self, response: httpx.Response) -> None:
         response.read()  # the hook runs before the body is read; count the gap from its end
         self._last_request = self._clock()
-
-
-def get_grades(origin: str, username: str, password: str) -> GradesResponse:
-    """Fetch current grades; owns and closes its in-memory HTTP session."""
-    with Session(Settings(base_url=origin, login=username, password=password)) as session:
-        grades = parse_grades(session.get("/mobile/oceny"))
-    return GradesResponse(source=origin, observed_at=datetime.now(UTC), grades=grades)

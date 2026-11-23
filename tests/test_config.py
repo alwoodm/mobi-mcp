@@ -18,7 +18,7 @@ def test_config_reads_environment() -> None:
 
 
 def test_config_rejects_non_https_base_url() -> None:
-    with pytest.raises(MobiError):
+    with pytest.raises(MobiError, match="MOBI_BASE_URL must be an HTTPS address"):
         Settings.from_env(ENV | {"MOBI_BASE_URL": "http://szkola.example"})
 
 
@@ -28,7 +28,7 @@ def test_config_rejects_base_url_with_path() -> None:
 
 
 def test_config_requires_credentials() -> None:
-    with pytest.raises(MobiError):
+    with pytest.raises(MobiError, match="Set MOBI_BASE_URL, MOBI_LOGIN and MOBI_PASSWORD"):
         Settings.from_env({"MOBI_BASE_URL": "https://szkola.example"})
 
 
