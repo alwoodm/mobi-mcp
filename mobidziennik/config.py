@@ -31,6 +31,7 @@ class Settings:
     data_dir: Path = Path("data")
     api_key: str | None = field(default=None, repr=False)
     public_url: str | None = None
+    request_delay: float = 0.5  # seconds between requests to the school; tests set 0
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] = os.environ) -> Settings:

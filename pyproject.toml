@@ -33,8 +33,8 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 [tool.pyright]
 # Tests are not type-checked: they pass wrong types on purpose to test validation.
 include = ["mobidziennik"]
-# shortcut: untyped Beautiful Soup code; T04 rewrites client.py, T06 moves parser.py. Remove then.
-ignore = ["mobidziennik/client.py", "mobidziennik/parser.py"]
+# shortcut: untyped Beautiful Soup code; T06 moves parser.py. Remove then.
+ignore = ["mobidziennik/parser.py"]
 typeCheckingMode = "strict"
 
 [tool.pytest.ini_options]
