@@ -1,0 +1,198 @@
+import re
+from datetime import date, datetime, time
+from decimal import Decimal, InvalidOperation
+from zoneinfo import ZoneInfo
+
+from bs4 import BeautifulSoup, Tag
+
+from ..errors import MobiError
+from ..models import (
+    AttendanceCount,
+    AttendanceRecord,
+    AttendanceStatus,
+    AttendanceSummary,
+    CollectionScope,
+    Lesson,
+    NamedRef,
+    SourceRef,
+    TimedPeriod,
+)
+from .grades import logged_in, text
+
+_LAYOUT = "The {} page has an unknown layout; the parser needs an update."
+_TZ = ZoneInfo("Europe/Warsaw")
+_TIMES = re.compile(r"(\d\d):(\d\d) - (\d\d):(\d\d)")
+# Summary columns inside one period group: (header must contain, kind); None = not a status.
+_COLUMNS = ("Obecny", "Spóźnienie", "Zwolnienie", "uspr.", None, None, "Frekwencja w %")
+_KINDS = ("present", "late", "exempt", "excused", "absent")
+
+
+def _kind(label: str) -> str:
+    """Status kind from the legend wording; the CSS has no class, colour is never used."""
+    words = label.casefold()
+    for needle, kind in (
+        ("nieusprawiedliwion", "absent"),
+        ("usprawiedliwion", "excused"),
+        ("nieobecno", "absent"),
+        ("obecno", "present"),
+        ("spóźni", "late"),
+        ("zwolni", "exempt"),
+    ):
+        if needle in words:
+            return kind
+    return "unknown"
+
+
+def _soup(html: str) -> BeautifulSoup:
+    soup = BeautifulSoup(html, "html.parser")
+    logged_in(soup)
+    return soup
+
+
+def _span(cell: Tag) -> int:
+    return int(str(cell.get("colspan") or 1))
+
+
+def _number(cell: Tag) -> int | None:
+    value = text(cell)
+    try:
+        return int(value) if value else None
+    except ValueError:
+        raise MobiError(_LAYOUT.format("attendance summary")) from None
+
+
+def parse_attendance_summary(html: str) -> list[AttendanceSummary]:
+    """Whole-year rows of /dziennik/statystykafrekwencji; the total has no subject."""
+    soup = _soup(html)
+    table = soup.select_one("table.frekwencja")
+    if table is None:
+        raise MobiError(_LAYOUT.format("attendance summary"))
+    heads = table.select("tr:nth-of-type(1) > th")
+    subheads = table.select("tr:nth-of-type(2) > th")
+    start = 0
+    year: tuple[int, int] | None = None
+    for head in heads:
+        span = _span(head)
+        if text(head) == "Cały rok":
+            year = (start, start + span)
+        start += span
+    if year is None or year[1] - year[0] != len(_COLUMNS) or start != len(subheads):
+        raise MobiError(_LAYOUT.format("attendance summary"))
+    columns = subheads[year[0] : year[1]]
+    if any(want and want not in text(col) for want, col in zip(_COLUMNS, columns, strict=True)):
+        raise MobiError(_LAYOUT.format("attendance summary"))
+    summaries: list[AttendanceSummary] = []
+    for row in table.select("tr[class^=komorka]"):
+        cells = row.select(":scope > td")
+        if len(cells) != 1 + len(subheads):
+            raise MobiError(_LAYOUT.format("attendance summary"))
+        name = text(cells[0])
+        cells = cells[1 + year[0] : 1 + year[1]]
+        counts = [
+            AttendanceCount(
+                status=AttendanceStatus(label=text(col), kind=kind),  # type: ignore[arg-type]
+                count=count,
+            )
+            for col, cell, kind in zip(columns, cells, _KINDS, strict=False)
+            if (count := _number(cell)) is not None
+        ]
+        try:
+            raw = text(cells[6]).replace(",", ".")
+            percentage = Decimal(raw) if raw else None
+        except InvalidOperation:
+            raise MobiError(_LAYOUT.format("attendance summary")) from None
+        summaries.append(
+            AttendanceSummary(
+                scope=CollectionScope(module="attendance", filter_description="Cały rok"),
+                subject=None if name == "Podsumowanie" else NamedRef(name=name),
+                reported_percentage=percentage,
+                counts=counts,
+                reported_denominator=_number(cells[5]),
+            )
+        )
+    if sum(s.subject is None for s in summaries) != 1:
+        raise MobiError(_LAYOUT.format("attendance summary"))
+    return summaries
+
+
+def _legend(soup: BeautifulSoup) -> dict[str, str]:
+    box = next((d for d in soup.select("div.okienko_informacyjne") if "Legenda" in text(d)), None)
+    items = box.select_one("span") if box else None
+    entries = [e.strip().rstrip(",") for e in items.stripped_strings] if items else []
+    legend = {e.split(" ", 1)[0]: e.split(" ", 1)[1] for e in entries if " " in e}
+    if not legend:
+        raise MobiError(_LAYOUT.format("attendance"))
+    return legend
+
+
+def parse_attendance_week(html: str) -> list[AttendanceRecord]:
+    """Lessons of one week that carry a status mark; empty slots and future lessons are skipped."""
+    soup = _soup(html)
+    table = soup.select_one("table#obecnosci_tabela")
+    rows = table.select("tr") if table else None
+    if rows is None or len(rows) != 3:
+        raise MobiError(_LAYOUT.format("attendance"))
+    legend = _legend(soup)
+    days: list[date] = []
+    for head in rows[0].select(":scope > td")[1:]:
+        try:
+            day = date.fromisoformat(str(head.get("rel")))
+        except ValueError:
+            raise MobiError(_LAYOUT.format("attendance")) from None
+        days += [day] * _span(head)
+    slots = rows[1].select(":scope > td")[1:]
+    marks = rows[2].select(":scope > td")[1:]
+    if not (len(days) == len(slots) == len(marks)):
+        raise MobiError(_LAYOUT.format("attendance"))
+    records: list[AttendanceRecord] = []
+    for day, slot, mark in zip(days, slots, marks, strict=True):
+        code = text(mark)
+        if not code:
+            continue
+        link, subject = slot.select_one("a.info"), slot.select_one("strong")
+        times = _TIMES.search(text(slot))
+        if code not in legend:
+            raise MobiError(
+                f'Attendance mark "{code}" is not in the legend of the page; '
+                "the parser needs an update."
+            )
+        if link is None or subject is None or times is None:
+            raise MobiError(
+                "A status mark sits on a slot without a lesson; the parser needs an update."
+            )
+        number = str(link.find(string=True, recursive=False) or "").strip()
+        h1, m1, h2, m2 = map(int, times.groups())
+        period = TimedPeriod(
+            start=datetime.combine(day, time(h1, m1), _TZ),
+            end=datetime.combine(day, time(h2, m2), _TZ),
+        )
+        records.append(
+            AttendanceRecord(
+                source_ref=SourceRef(
+                    origin="mobidziennik",
+                    namespace="attendance",
+                    scope_key=day.isoformat(),
+                    source_key=f"{day}|{number}",  # the page has no ID: date and slot are stable
+                    identity_kind="composite",
+                ),
+                status_raw=code,
+                lesson=Lesson(
+                    subject=NamedRef(name=text(subject)), period=period, lesson_number=number
+                ),
+                attendance_status=AttendanceStatus(
+                    label=legend[code],
+                    code=code,
+                    kind=_kind(legend[code]),  # type: ignore[arg-type]
+                ),
+            )
+        )
+    return records
+
+
+def parse_attendance_week_start(html: str) -> date:
+    """Monday of the week the page shows, from the selected option (not the requested URL)."""
+    option = _soup(html).select_one("select[name=data_poniedzialek] option[selected]")
+    try:
+        return date.fromisoformat(str(option.get("value") if option else ""))
+    except ValueError:
+        raise MobiError(_LAYOUT.format("attendance")) from None

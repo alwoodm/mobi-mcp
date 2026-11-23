@@ -2,7 +2,7 @@
 
 import argparse
 from collections.abc import Callable
-from datetime import date
+from datetime import date, timedelta
 from functools import cache, wraps
 from typing import Annotated
 
@@ -88,6 +88,53 @@ def list_grades(
     matching.sort(key=lambda g: render.grade_day(g) or date.min, reverse=True)
     lines = [render.grade_line(g) for g in matching[:limit]]
     return render.rows(lines, len(matching), limit, fetched_at, stale)
+
+
+@mcp.tool(annotations=READ_ONLY, structured_output=False)
+@_school_errors
+def get_attendance(
+    subject: Subject = None,
+    from_: From = None,
+    to: To = None,
+    status: Annotated[
+        str | None,
+        Field(description="present, absent, excused, late, exempt or unknown."),
+    ] = None,
+    limit: Limit = render.DEFAULT_LIMIT,
+    refresh: Refresh = False,
+) -> str:
+    """Show attendance (frekwencja): first the whole-year summary the school reports, then
+    lessons with a status mark, newest first. Without dates: the current week, at most 8 weeks."""
+    limit = render.clamp_limit(limit)
+    start, end = render.date_range(from_, to)
+    today = service().today()
+    if status:
+        status = render.pick(status, render.ATTENDANCE_KINDS, "status")
+    if not (from_ or to):
+        start = today - timedelta(days=today.weekday())
+        end = start + timedelta(days=6)
+    start = start or end or today
+    end = end or max(start, today)
+    service().attendance_weeks(start, end)
+    summaries, _, _ = service().attendance_summary(refresh)
+    if subject:
+        subject = render.pick(subject, [s.subject.name for s in summaries if s.subject], "subject")
+    [summary] = [s for s in summaries if (s.subject.name if s.subject else None) == subject]
+    records, fetched_at, stale = service().attendance_range(start, end, refresh)
+    matching = [
+        r
+        for r in records
+        if subject in (None, r.lesson.subject.name)
+        and status in (None, r.attendance_status.kind)
+        and render.within(render.attendance_day(r), start, end)
+    ]
+    matching.sort(key=render.attendance_sort_key, reverse=True)
+    lines = [render.attendance_line(r) for r in matching[:limit]]
+    return (
+        render.attendance_summary_line(summary)
+        + "\n"
+        + render.rows(lines, len(matching), limit, fetched_at, stale)
+    )
 
 
 def main() -> None:

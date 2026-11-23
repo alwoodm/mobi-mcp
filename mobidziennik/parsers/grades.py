@@ -12,7 +12,7 @@ def text(node: Tag | None) -> str:
     return node.get_text(" ", strip=True, types=None) if node else ""  # pyright: ignore[reportArgumentType]
 
 
-def _logged_in(soup: BeautifulSoup) -> None:
+def logged_in(soup: BeautifulSoup) -> None:
     if soup.select_one("input[type=password]"):
         raise MobiError(
             "The school showed the login page instead of data. "
@@ -26,7 +26,7 @@ def parse_grades(html: str) -> list[Grade]:
     for template in soup.find_all("template"):
         template.name = "section"
         template["data-grade-template"] = "true"
-    _logged_in(soup)
+    logged_in(soup)
     subjects = soup.select("tr.subject")
     if not subjects:
         raise MobiError(
@@ -100,7 +100,7 @@ def parse_grades(html: str) -> list[Grade]:
 def parse_final_grades(html: str) -> list[ClassificationGrade]:
     """Final grades (oceny klasyfikacyjne) from /mobile/oceny?koncowe=true; `-` means none yet."""
     soup = BeautifulSoup(html, "html.parser")
-    _logged_in(soup)
+    logged_in(soup)
     rolling = soup.select(".acc-elm-body tr.rowRolling")
     if not rolling:
         raise MobiError("The final grades page has an unknown layout; the parser needs an update.")
@@ -125,7 +125,7 @@ def parse_final_grades(html: str) -> list[ClassificationGrade]:
 def parse_grade_subjects(html: str) -> list[NamedRef]:
     """Every subject on the partial or the final grades page, including ones without grades."""
     soup = BeautifulSoup(html, "html.parser")
-    _logged_in(soup)
+    logged_in(soup)
     # Partial page: first cell of tr.subject. Final page: span.word-break in the subject row.
     nodes = soup.select("tr.subject > td:first-child, .acc-elm-body tr > td > span.word-break")
     names = [text(node) for node in nodes]

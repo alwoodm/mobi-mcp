@@ -1,0 +1,109 @@
+from datetime import date
+from decimal import Decimal
+from pathlib import Path
+
+import pytest
+
+from mobidziennik.errors import MobiError
+from mobidziennik.parsers.attendance import (
+    parse_attendance_summary,
+    parse_attendance_week,
+    parse_attendance_week_start,
+)
+
+FIXTURES = Path(__file__).parent / "fixtures" / "attendance"
+
+
+def page(name: str) -> str:
+    return (FIXTURES / name).read_text()
+
+
+def test_summary_has_one_row_per_subject_and_a_total() -> None:
+    summaries = parse_attendance_summary(page("statystyka.html"))
+    assert len(summaries) == 21
+    [total] = [s for s in summaries if s.subject is None]
+    assert total.reported_percentage == Decimal("69.11")
+    assert total.reported_denominator == 327
+    assert total.scope.filter_description == "Cały rok"
+    assert {c.status.kind: c.count for c in total.counts or []} == {
+        "present": 220,
+        "late": 6,
+        "excused": 101,
+    }
+
+
+def test_summary_of_one_subject_keeps_the_reported_percentage() -> None:
+    [row] = [
+        s
+        for s in parse_attendance_summary(page("statystyka.html"))
+        if s.subject and s.subject.name == "pracownia podstaw programowania"
+    ]
+    assert row.reported_percentage == Decimal("80.95")
+    assert row.reported_denominator == 21
+
+
+def test_full_week_records() -> None:
+    records = parse_attendance_week(page("tydzien-2026-09-14.html"))
+    assert len(records) == 28
+    first = records[0]
+    assert first.source_ref is not None
+    assert first.source_ref.source_key == "2026-09-14|0"
+    assert first.status_raw == "+"
+    assert first.attendance_status.kind == "excused"
+    assert first.attendance_status.code == "+"
+    assert first.attendance_status.label == "nieobecność usprawiedliwiona"
+    assert first.lesson.subject.name == "pracownia podstaw programowania"
+    assert first.lesson.lesson_number == "0"
+    assert first.lesson.period.start.isoformat() == "2026-09-14T07:10:00+02:00"
+    assert first.lesson.period.end is not None
+    assert first.lesson.period.end.isoformat() == "2026-09-14T07:55:00+02:00"
+    assert {r.attendance_status.kind for r in records} == {"excused", "present"}
+
+
+def test_week_with_holiday_has_late_and_present() -> None:
+    records = parse_attendance_week(page("tydzien-2026-11-09.html"))
+    assert len(records) == 13
+    [late] = [r for r in records if r.status_raw == "s"]
+    assert late.source_ref.source_key == "2026-11-09|0"
+    assert (late.attendance_status.code, late.attendance_status.label) == ("s", "spóźnienie")
+    assert late.attendance_status.kind == "late"
+    assert late.lesson.subject.name == "pracownia podstaw programowania"
+    assert late.lesson.lesson_number == "0"
+    assert late.lesson.period.start.isoformat() == "2026-11-09T07:10:00+01:00"
+    assert late.lesson.period.end is not None
+    assert late.lesson.period.end.isoformat() == "2026-11-09T07:55:00+01:00"
+
+
+@pytest.mark.parametrize(
+    "old",
+    ["<td>220</td><td>6</td>", ">69.11</td></tr>"],
+)
+def test_unexpected_summary_cell_raises_layout_error(old: str) -> None:
+    html = page("statystyka.html")
+    assert old in html
+    head, _, tail = html.rpartition(old)  # the last block is the whole-year one
+    bad = head + old.replace("220", "-").replace("69.11", "n/a") + tail
+    with pytest.raises(MobiError, match="needs an update"):
+        parse_attendance_summary(bad)
+
+
+def test_future_week_has_no_records() -> None:
+    assert parse_attendance_week(page("tydzien-2026-11-23.html")) == []
+
+
+def test_week_start_is_the_selected_option() -> None:
+    assert parse_attendance_week_start(page("tydzien-2026-11-09.html")) == date(2026, 11, 9)
+
+
+def test_unknown_status_code_raises() -> None:
+    html = page("tydzien-2026-11-09.html").replace(">s</td>", ">Q</td>", 1)
+    with pytest.raises(MobiError, match="not in the legend"):
+        parse_attendance_week(html)
+
+
+@pytest.mark.parametrize("parse", [parse_attendance_summary, parse_attendance_week])
+def test_login_and_unknown_layout_raise(parse) -> None:  # type: ignore[no-untyped-def]
+    with pytest.raises(MobiError, match="login page"):
+        parse('<form><input type="password"></form>')
+    with pytest.raises(MobiError, match="needs an update"):
+        parse("<html><body><p>nothing</p></body></html>")

@@ -1,7 +1,8 @@
 """Cache-or-fetch per section: the only module that joins client, parsers and store."""
 
 from collections.abc import Callable
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 import httpx
 from pydantic import BaseModel, TypeAdapter
@@ -9,7 +10,19 @@ from pydantic import BaseModel, TypeAdapter
 from .client import Session
 from .config import Settings
 from .errors import MobiError
-from .models import ClassificationGrade, Grade, GradesResponse, NamedRef
+from .models import (
+    AttendanceRecord,
+    AttendanceSummary,
+    ClassificationGrade,
+    Grade,
+    GradesResponse,
+    NamedRef,
+)
+from .parsers.attendance import (
+    parse_attendance_summary,
+    parse_attendance_week,
+    parse_attendance_week_start,
+)
 from .parsers.grades import parse_final_grades, parse_grade_subjects, parse_grades
 from .store import Store
 
@@ -21,6 +34,8 @@ TTL = {
     ),
     **dict.fromkeys(("timetable", "context", "files"), timedelta(hours=24)),
 }
+
+MAX_ATTENDANCE_WEEKS = 8
 
 type Cached[T] = tuple[list[T], datetime, bool]
 # Section models and the names of every subject on the same page.
@@ -150,6 +165,68 @@ class Service:
             lambda g: f"{scope}|{g.subject.name}|{g.kind_raw}",
             scope,
             refresh,
+        )
+
+    def today(self) -> date:
+        """Today in the school's time zone."""
+        return self._clock().astimezone(ZoneInfo("Europe/Warsaw")).date()
+
+    def attendance_summary(self, refresh: bool = False) -> Cached[AttendanceSummary]:
+        """Whole-year attendance percentages and counts (statystyka frekwencji)."""
+        return self._cached(
+            "attendance_summary",
+            "all",
+            TTL["attendance"],
+            lambda: parse_attendance_summary(self._session.get("/dziennik/statystykafrekwencji")),
+            AttendanceSummary,
+            lambda s: s.subject.name if s.subject else "all",
+            refresh=refresh,
+        )
+
+    def attendance_week(self, monday: date, refresh: bool = False) -> Cached[AttendanceRecord]:
+        def fetch() -> list[AttendanceRecord]:
+            html = self._session.get("/dziennik/frekwencja", {"data_poniedzialek": str(monday)})
+            # A valid URL and HTTP 200 do not prove the week: check the selected option.
+            shown = parse_attendance_week_start(html)
+            if shown != monday:
+                raise MobiError(
+                    f"The school returned the week of {shown} instead of {monday}. "
+                    "Try again with refresh."
+                )
+            return parse_attendance_week(html)
+
+        return self._cached(
+            "attendance",
+            f"week={monday}",
+            TTL["attendance"],
+            fetch,
+            AttendanceRecord,
+            # The page has no record ID: the parser builds date|lesson number.
+            lambda r: r.source_ref.source_key if r.source_ref else "",
+            refresh=refresh,
+        )
+
+    def attendance_weeks(self, start: date, end: date) -> tuple[date, int]:
+        """The Monday of `start`'s week and the week count to `end`; too many weeks is an error."""
+        first = start - timedelta(days=start.weekday())
+        weeks = (end - first).days // 7 + 1
+        if weeks > MAX_ATTENDANCE_WEEKS:
+            raise MobiError(
+                f"{start} to {end} covers {weeks} weeks, at most {MAX_ATTENDANCE_WEEKS} "
+                "are fetched per call. Narrow from_ and to."
+            )
+        return first, weeks
+
+    def attendance_range(
+        self, start: date, end: date, refresh: bool = False
+    ) -> Cached[AttendanceRecord]:
+        """Records of every week from the one containing `start` to the one containing `end`."""
+        first, weeks = self.attendance_weeks(start, end)
+        parts = [self.attendance_week(first + timedelta(weeks=n), refresh) for n in range(weeks)]
+        return (
+            [r for records, _, _ in parts for r in records],
+            min(fetched for _, fetched, _ in parts),
+            any(stale for _, _, stale in parts),
         )
 
 

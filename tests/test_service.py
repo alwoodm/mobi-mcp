@@ -1,5 +1,5 @@
 from collections.abc import Iterator, Mapping
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 import httpx
@@ -227,3 +227,60 @@ def test_open_service_uses_the_data_dir(tmp_path: Path) -> None:
     assert (tmp_path / "mobi.sqlite").exists()
     service._store.close()  # pyright: ignore[reportPrivateUsage]
     service._session.close()  # pyright: ignore[reportPrivateUsage]
+
+
+def week_page(monday: date) -> str:
+    """The empty future week page, with `monday` selected."""
+    html = (FIXTURES / "attendance" / "tydzien-2026-11-23.html").read_text()
+    return html.replace(' selected=""', "").replace(
+        f'value="{monday}"', f'selected="" value="{monday}"', 1
+    )
+
+
+def attendance_pages() -> dict[tuple[str, str], str]:
+    folder = FIXTURES / "attendance"
+    return {
+        ("/dziennik/statystykafrekwencji", ""): (folder / "statystyka.html").read_text(),
+        ("/dziennik/frekwencja", "data_poniedzialek=2026-09-14"): (
+            folder / "tydzien-2026-09-14.html"
+        ).read_text(),
+        ("/dziennik/frekwencja", "data_poniedzialek=2026-11-09"): (
+            folder / "tydzien-2026-11-09.html"
+        ).read_text(),
+    }
+
+
+def test_attendance_fetches_pages_per_week(store: Store, clock: Clock) -> None:
+    session = FakeSession(attendance_pages())
+    service = Service(session, store, clock)
+    assert len(service.attendance_summary()[0]) == 21
+    sept, _, _ = service.attendance_range(date(2026, 9, 16), date(2026, 9, 16))
+    assert len(sept) == 28
+    nov, _, _ = service.attendance_range(date(2026, 11, 9), date(2026, 11, 15))
+    assert len(nov) == 13
+    assert service.attendance_range(date(2026, 9, 14), date(2026, 9, 20))[0] == sept  # cached
+    assert session.calls == [
+        ("/dziennik/statystykafrekwencji", ""),
+        ("/dziennik/frekwencja", "data_poniedzialek=2026-09-14"),
+        ("/dziennik/frekwencja", "data_poniedzialek=2026-11-09"),
+    ]
+
+
+def test_range_over_8_weeks_is_rejected_with_hint(store: Store, clock: Clock) -> None:
+    mondays = [date(2026, 9, 14) + timedelta(weeks=n) for n in range(9)]
+    session = FakeSession(
+        {("/dziennik/frekwencja", f"data_poniedzialek={m}"): week_page(m) for m in mondays}
+    )
+    service = Service(session, store, clock)
+    with pytest.raises(MobiError, match=r"9 weeks.*at most 8.*Narrow from_ and to"):
+        service.attendance_range(mondays[0], mondays[-1] + timedelta(days=6))
+    assert session.calls == []
+    assert service.attendance_range(mondays[0], mondays[-2] + timedelta(days=6))[0] == []
+    assert len(session.calls) == 8
+
+
+def test_page_of_another_week_is_an_error(store: Store, clock: Clock) -> None:
+    pages = {("/dziennik/frekwencja", "data_poniedzialek=2026-11-02"): week_page(date(2026, 11, 9))}
+    service = Service(FakeSession(pages), store, clock)
+    with pytest.raises(MobiError, match="2026-11-09 instead of 2026-11-02"):
+        service.attendance_week(date(2026, 11, 2))
