@@ -14,7 +14,7 @@ Decisions and their reasons are in [adr/](adr/). The tool contract is in
 MCP client (Claude Code, claude.ai, …)
    │  stdio, or streamable HTTP with OAuth / API key
    ▼
-server.py     tool functions: validate filters, call the service, render rows
+server/       tool functions: validate filters, call the service, render rows
    ▼
 service/      one function per section: fresh snapshot in the store? use it.
    │          Otherwise fetch, parse, save, return. Fetch failed? serve the
@@ -35,7 +35,7 @@ service/      one function per section: fresh snapshot in the store? use it.
 | `mobidziennik/store.py` | SQLite access through the standard library `sqlite3` | `models` |
 | `mobidziennik/service/` | `core.py` (cache-or-fetch, TTLs) plus one module per section; the only place that joins client, parsers and store | all of the above |
 | `mobidziennik/render/` | `common.py` (limits, the "N more" footer, input checks) plus one module per section for its rows; `render/__init__.py` re-exports all | `models` |
-| `mobidziennik/server.py` | `MCPServer`, tool definitions with their `find_*` filter functions, transports | `service`, `render`, `models`, `auth`, `config`, `errors`, `api` (inside `http_app` only) |
+| `mobidziennik/server/` | `core.py` (the `MCPServer`, `service()`, shared parameter types, the error decorator) plus one module per section with its tools and their `find_*` filter functions; `app.py` (HTTP app, download links, `main`); `server/__init__.py` imports the sections in tool order | `service`, `render`, `models`, `auth`, `config`, `errors`, `links`, `api` (inside `http_app` only) |
 | `mobidziennik/api.py` | FastAPI app for `/api/v1`: GET endpoints over the `find_*` functions | `server`, `render`, `models`, `service`, `errors` |
 | `mobidziennik/auth.py` | OAuth provider and API-key check for HTTP | `store`, `config` |
 | `mobidziennik/config.py` | Settings read from environment variables | nothing internal |

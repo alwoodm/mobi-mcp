@@ -11,6 +11,7 @@ import pytest
 from mcp import Client
 
 from mobidziennik import server
+from mobidziennik.server import core
 from mobidziennik.service import Service
 from mobidziennik.store import Store
 from tests.test_exams import page as exam_page
@@ -110,7 +111,7 @@ def session(monkeypatch: pytest.MonkeyPatch) -> Iterator[FakeSession]:
     store = Store(":memory:")
     session = FakeSession()
     service = Service(session, store, lambda: datetime(2026, 11, 23, 8, 0, tzinfo=UTC))
-    monkeypatch.setattr(server, "service", lambda: service)
+    monkeypatch.setattr(core, "service", lambda: service)
     yield session
     store.close()
 
@@ -316,7 +317,7 @@ def test_attendance_default_call_is_this_weeks_rows_under_budget(
 ) -> None:
     store = Store(":memory:")
     thursday = Service(FakeSession(), store, lambda: datetime(2026, 9, 17, 8, 0, tzinfo=UTC))
-    monkeypatch.setattr(server, "service", lambda: thursday)
+    monkeypatch.setattr(core, "service", lambda: thursday)
     error, text = attendance({})
     store.close()
     lines = text.splitlines()
@@ -397,7 +398,7 @@ def test_no_arguments_picks_next_school_day_on_weekend(
     )
     monkeypatch.setattr(sys.modules[__name__], "PAGES", pages)
     store = Store(":memory:")
-    monkeypatch.setattr(server, "service", lambda: Service(FakeSession(), store, lambda: now))
+    monkeypatch.setattr(core, "service", lambda: Service(FakeSession(), store, lambda: now))
     error, text = timetable({})
     store.close()
     rows = text.splitlines()[:-1]
@@ -428,7 +429,7 @@ def test_messages_sent_folder_and_unknown_folder() -> None:
 def test_messages_filters_search_the_fetched_pages(
     session: FakeSession, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(server.service(), "MAX_MESSAGE_PAGES", 2)  # no page 3 fixture
+    monkeypatch.setattr(core.service(), "MAX_MESSAGE_PAGES", 2)  # no page 3 fixture
     error, text = messages({"query": "OSOBA91"})
     rows = [line for line in text.splitlines() if ROW.match(line)]
     assert not error and rows and all("osoba91" in r.lower() for r in rows)
@@ -455,7 +456,7 @@ def endless_inbox(monkeypatch: pytest.MonkeyPatch, last: int | None = None) -> F
     session = Endless()
     store = Store(":memory:")
     service = Service(session, store, lambda: datetime(2026, 11, 23, 8, 0, tzinfo=UTC))
-    monkeypatch.setattr(server, "service", lambda: service)
+    monkeypatch.setattr(core, "service", lambda: service)
     return session
 
 
@@ -587,7 +588,7 @@ def calendar_rows(text: str) -> list[str]:
 def test_default_range_is_next_14_days(monkeypatch: pytest.MonkeyPatch) -> None:
     store = Store(":memory:")
     service = Service(FakeSession(), store, lambda: datetime(2026, 11, 1, 8, 0, tzinfo=UTC))
-    monkeypatch.setattr(server, "service", lambda: service)
+    monkeypatch.setattr(core, "service", lambda: service)
     _, text = call({}, "list_calendar")
     # 1 Nov, 11 Nov and the 12-13 Nov range; 22 Dec is outside the window.
     assert [line.split(" | ")[0] for line in calendar_rows(text)] == ["10209", "10210", "10211"]
@@ -656,7 +657,7 @@ def test_preview_joins_lines() -> None:
 def test_library_and_known_attachments_are_listed_together(session: FakeSession) -> None:
     from mobidziennik.models import Attachment
 
-    server.service().register_attachments("message", "inbox-7", [Attachment(filename="Note.pdf")])
+    core.service().register_attachments("message", "inbox-7", [Attachment(filename="Note.pdf")])
     error, text = call({}, "list_files")
     assert not error and len(text) < 2500
     assert "att:message:inbox-7:0 | Note.pdf | - | message" in text
@@ -689,6 +690,6 @@ def test_removed_library_file_disappears_on_refresh(session: FakeSession) -> Non
 def test_message_attachments_come_before_library(session: FakeSession) -> None:
     from mobidziennik.models import Attachment
 
-    server.service().register_attachments("message", "z", [Attachment(filename="Note.pdf")])
+    core.service().register_attachments("message", "z", [Attachment(filename="Note.pdf")])
     _, text = call({}, "list_files")
     assert text.index("att:message:z:0") < text.index("att:library:")

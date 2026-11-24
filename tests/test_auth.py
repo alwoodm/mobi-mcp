@@ -26,6 +26,7 @@ from starlette.routing import Route
 from mobidziennik import server
 from mobidziennik.auth import ApiKeyProvider
 from mobidziennik.errors import MobiError
+from mobidziennik.server import core
 from mobidziennik.service import Service
 from mobidziennik.store import Store
 from tests.test_server import FakeSession
@@ -49,7 +50,7 @@ class Clock:
 def fake_service(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     store = Store(":memory:")
     service = Service(FakeSession(), store, lambda: datetime(2026, 11, 23, 8, 0, tzinfo=UTC))
-    monkeypatch.setattr(server, "service", lambda: service)
+    monkeypatch.setattr(core, "service", lambda: service)
     yield
     store.close()
 
@@ -529,7 +530,7 @@ def test_http_startup_refuses_short_or_missing_api_key(
         else:
             monkeypatch.setenv(name, value)
     monkeypatch.setattr(sys, "argv", ["mobi-mcp", "--transport", "http"])
-    monkeypatch.setattr(server.uvicorn, "run", lambda *a, **k: pytest.fail("server started"))
+    monkeypatch.setattr(server.app.uvicorn, "run", lambda *a, **k: pytest.fail("server started"))
     with pytest.raises(SystemExit, match=message) as refused:
         server.main()
     assert KEY not in str(refused.value)

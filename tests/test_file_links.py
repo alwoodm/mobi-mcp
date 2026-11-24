@@ -7,6 +7,7 @@ import pytest
 
 from mobidziennik import server
 from mobidziennik.links import LINK_DAYS, file_link
+from mobidziennik.server import core
 from tests.test_auth import KEY, PUBLIC
 
 NOW = datetime(2026, 11, 24, 12, 0, tzinfo=UTC)
@@ -22,7 +23,7 @@ class Clock:
 
 @pytest.fixture
 def files(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    monkeypatch.setattr(server, "link_for", None)
+    monkeypatch.setattr(core, "link_for", None)
     folder = tmp_path / "files"
     folder.mkdir()
     (folder / NAME).write_bytes(b"%PDF-1.4 tiny")
@@ -99,8 +100,8 @@ def test_download_attachment_returns_the_link_over_http(
     files: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     server.http_app(KEY, PUBLIC, ":memory:", Clock(), files_dir=files)
-    assert server.link_for is not None
-    text = server.link_for(files / NAME)
+    assert core.link_for is not None
+    text = core.link_for(files / NAME)
     url = text.split()[-1]
     assert url.startswith(f"{PUBLIC}/files/{NAME}?exp=")
     assert "2026-12-01" in text and str(files) not in text

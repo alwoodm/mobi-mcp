@@ -38,7 +38,7 @@ select = [
 ignore = [
     "A001", "A002",  # `id` is the name in the public tool contract
     "N818",     # exception names say what happened, without an Error suffix
-    "PLC0415",  # two imports are local to break an import cycle
+    "PLC0415",  # http_app imports api.py locally to break an import cycle
     "PLR0911", "PLR0912", "PLR0913", "PLR0917",  # parsers and tools have many branches and filters
     "RUF001",   # Polish text and the school's own punctuation are kept as written
     "S101",     # asserts narrow types for the type checker

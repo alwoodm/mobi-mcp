@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from mobidziennik import server
 from mobidziennik.models import Substitution
 from mobidziennik.models.common import AllDayPeriod, NamedRef
+from mobidziennik.server import core
 from mobidziennik.service import Service
 from mobidziennik.store import Store
 from tests.test_server import PAGES, FakeSession, call, session  # noqa: F401
@@ -53,7 +53,7 @@ def test_overview_default_since_uses_previous_call_time(monkeypatch: pytest.Monk
     clock = [datetime(2026, 11, 12, 9, 0, tzinfo=UTC)]
     store = Store(":memory:")
     service = Service(FakeSession(), store, lambda: clock[0])
-    monkeypatch.setattr(server, "service", lambda: service)
+    monkeypatch.setattr(core, "service", lambda: service)
     assert overview().startswith("First run")
     clock[0] += timedelta(hours=3)
     assert overview().startswith("Since 2026-11-12 10:00.")  # 09:00 UTC is 10:00 in Warsaw
@@ -65,7 +65,7 @@ def test_overview_first_run_uses_grade_dates_not_first_seen(
 ) -> None:
     clock = [datetime(2026, 11, 12, 9, 0, tzinfo=UTC)]
     service = Service(FakeSession(), Store(":memory:"), lambda: clock[0])
-    monkeypatch.setattr(server, "service", lambda: service)
+    monkeypatch.setattr(core, "service", lambda: service)
     first = overview()
     assert "First run: grades dated since 2026-11-05, by their own date." in first
     assert "2026-11-10" in first and "2026-10-30" not in first
@@ -76,7 +76,7 @@ def test_overview_caps_each_section_at_5_rows_with_more_count(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     service = Service(FakeSession(), Store(":memory:"), lambda: datetime(2026, 11, 12, tzinfo=UTC))
-    monkeypatch.setattr(server, "service", lambda: service)
+    monkeypatch.setattr(core, "service", lambda: service)
     block = overview().split("Unread messages")[0]
     rows = [line for line in block.splitlines() if line[:1].isdigit() and " | " in line]
     assert len(rows) == 5
@@ -95,14 +95,14 @@ def test_overview_fits_3000_characters_and_opens_no_message(
 ) -> None:
     fake = FakeSession()
     service = Service(fake, Store(":memory:"), lambda: datetime(2026, 11, 12, tzinfo=UTC))
-    monkeypatch.setattr(server, "service", lambda: service)
+    monkeypatch.setattr(core, "service", lambda: service)
     assert len(overview()) < 3000
     assert not [c for c in fake.calls if "wiadodebrana" in c[0]]
 
 
 def fixed_service(monkeypatch: pytest.MonkeyPatch) -> Service:
     service = Service(FakeSession(), Store(":memory:"), lambda: datetime(2026, 11, 12, tzinfo=UTC))
-    monkeypatch.setattr(server, "service", lambda: service)
+    monkeypatch.setattr(core, "service", lambda: service)
     return service
 
 
@@ -127,7 +127,7 @@ def test_overview_stays_first_run_when_grades_failed(monkeypatch: pytest.MonkeyP
 def test_overview_new_grades_ignore_other_terms(monkeypatch: pytest.MonkeyPatch) -> None:
     clock = [datetime(2026, 11, 12, 9, 0, tzinfo=UTC)]
     service = Service(FakeSession(), Store(":memory:"), lambda: clock[0])
-    monkeypatch.setattr(server, "service", lambda: service)
+    monkeypatch.setattr(core, "service", lambda: service)
     overview()
     clock[0] += timedelta(minutes=30)
     other_term = PAGES[("/mobile/oceny", "")].replace('data-id="1', 'data-id="9')

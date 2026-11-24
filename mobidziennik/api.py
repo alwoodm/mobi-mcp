@@ -6,7 +6,7 @@ from fastapi import FastAPI, Query, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from . import render, server
+from . import render
 from .errors import MobiError, UnknownId
 from .models import (
     Announcement,
@@ -26,6 +26,17 @@ from .models import (
     TimetableEntry,
 )
 from .models.school import ContextInfo
+from .server import core
+from .server.announcements import find_announcements
+from .server.attendance import find_attendance
+from .server.behavior import find_behavior
+from .server.calendar import find_calendar
+from .server.exams import find_exams
+from .server.files import find_files
+from .server.grades import find_final_grades, find_grades
+from .server.homework import find_homework
+from .server.messages import find_messages
+from .server.timetable import find_timetable
 from .service import Cached, NoSuchWeek
 
 
@@ -112,7 +123,7 @@ def page[P: Page[Any]](kind: type[P], found: Cached[Any], limit: int, **extra: A
 @api.get("/context")
 def context(refresh: Refresh = False) -> One[ContextInfo]:
     """The student, school and current term."""
-    (info, *_), as_of, stale = server.service().context(refresh)
+    (info, *_), as_of, stale = core.service().context(refresh)
     return One(item=info, as_of=as_of, stale=stale)
 
 
@@ -129,9 +140,9 @@ def grades(
     """Grades (oceny), newest first; with final_only, the term's final grades."""
     limit = render.clamp_limit(limit)
     if final_only:
-        found = server.find_final_grades(subject, term, from_, to, refresh)
+        found = find_final_grades(subject, term, from_, to, refresh)
         return page(Page[ClassificationGrade], found, limit)
-    return page(Page[Grade], server.find_grades(subject, term, from_, to, refresh), limit)
+    return page(Page[Grade], find_grades(subject, term, from_, to, refresh), limit)
 
 
 @api.get("/attendance")
@@ -148,7 +159,7 @@ def attendance(
     """Attendance (frekwencja): the school's summaries and the records, newest first.
     Without dates: the current week, at most 8 weeks."""
     limit = render.clamp_limit(limit)
-    chosen, found = server.find_attendance(subject, from_, to, status, refresh)
+    chosen, found = find_attendance(subject, from_, to, status, refresh)
     return page(AttendancePage, found, limit, summaries=chosen)
 
 
@@ -162,7 +173,7 @@ def timetable(
     refresh: Refresh = False,
 ) -> TimetablePage:
     """Timetable (plan lekcji) in time order, with the substitutions that may mark it."""
-    found, subs = server.find_timetable(date, week, include_substitutions, refresh)
+    found, subs = find_timetable(date, week, include_substitutions, refresh)
     return page(TimetablePage, found, len(found[0]), substitutions=subs)
 
 
@@ -180,9 +191,7 @@ def messages(
     """Messages (wiadomości), newest first. Never opens a message. Filters search only the
     newest 10 list pages."""
     limit = render.clamp_limit(limit)
-    found, note = server.find_messages(
-        folder, unread_only, sender, query, from_, to, limit, refresh
-    )
+    found, note = find_messages(folder, unread_only, sender, query, from_, to, limit, refresh)
     return page(MessagePage, found, limit, note=note)
 
 
@@ -191,7 +200,7 @@ def message(id: str, folder: Folder = "inbox", refresh: Refresh = False) -> One[
     """One message (wiadomość) with body, recipients and attachments. Side effect: opening a
     message marks it as read on the school server."""
     folder = render.pick(folder, ("inbox", "sent"), "folder")
-    (item, *_), as_of, stale = server.service().message(id, folder, refresh)
+    (item, *_), as_of, stale = core.service().message(id, folder, refresh)
     return One(item=item, as_of=as_of, stale=stale)
 
 
@@ -206,14 +215,14 @@ def homework(
 ) -> Page[Assignment]:
     """Homework (zadania domowe), upcoming first, then past newest first."""
     limit = render.clamp_limit(limit)
-    found = server.find_homework(subject, due_from, due_to, include_archived, refresh)
+    found = find_homework(subject, due_from, due_to, include_archived, refresh)
     return page(Page[Assignment], found, limit)
 
 
 @api.get("/homework/{id}")
 def homework_task(id: str, refresh: Refresh = False) -> HomeworkOne:
     """One homework task (zadanie domowe) with its answers. Never sends an answer."""
-    (task, *_), answers, as_of, stale = server.service().homework_detail(id, refresh)
+    (task, *_), answers, as_of, stale = core.service().homework_detail(id, refresh)
     return HomeworkOne(item=task, answers=answers, as_of=as_of, stale=stale)
 
 
@@ -228,7 +237,7 @@ def exams(
 ) -> Page[Assessment]:
     """Tests and quizzes (sprawdziany i kartkówki), soonest first. Without dates: today on."""
     limit = render.clamp_limit(limit)
-    found = server.find_exams(subject, from_, to, include_archived, refresh)
+    found = find_exams(subject, from_, to, include_archived, refresh)
     return page(Page[Assessment], found, limit)
 
 
@@ -242,13 +251,13 @@ def calendar(
 ) -> Page[CalendarEvent]:
     """Class calendar events (kalendarz), soonest first. Without dates: the next 14 days."""
     limit = render.clamp_limit(limit)
-    return page(Page[CalendarEvent], server.find_calendar(from_, to, kind, refresh), limit)
+    return page(Page[CalendarEvent], find_calendar(from_, to, kind, refresh), limit)
 
 
 @api.get("/calendar/{id}")
 def calendar_event(id: str, refresh: Refresh = False) -> One[CalendarEvent]:
     """One calendar event (wydarzenie z kalendarza) with its detail text."""
-    (event, *_), as_of, stale = server.service().calendar_event(id, refresh)
+    (event, *_), as_of, stale = core.service().calendar_event(id, refresh)
     return One(item=event, as_of=as_of, stale=stale)
 
 
@@ -258,7 +267,7 @@ def announcements(
 ) -> Page[Announcement]:
     """School announcements (komunikaty), newest first."""
     limit = render.clamp_limit(limit)
-    return page(Page[Announcement], server.find_announcements(from_, to, refresh), limit)
+    return page(Page[Announcement], find_announcements(from_, to, refresh), limit)
 
 
 @api.get("/behavior")
@@ -273,7 +282,7 @@ def behavior(
 ) -> Page[BehaviorEntry]:
     """Behavior notes (zachowanie), newest first."""
     limit = render.clamp_limit(limit)
-    return page(Page[BehaviorEntry], server.find_behavior(from_, to, kind, refresh), limit)
+    return page(Page[BehaviorEntry], find_behavior(from_, to, kind, refresh), limit)
 
 
 @api.get("/files")
@@ -284,6 +293,6 @@ def files(
 ) -> Page[FileItem]:
     """Files (baza plików): opened message and homework attachments, then the library."""
     limit = render.clamp_limit(limit)
-    found, as_of, stale = server.find_files(query, refresh)
+    found, as_of, stale = find_files(query, refresh)
     items = [FileItem(id=i, file=f) for i, f in found]
     return page(Page[FileItem], (items, as_of, stale), limit)

@@ -21,6 +21,7 @@ from mobidziennik import server
 from mobidziennik.client import ALLOWED_POST_PATHS, Session
 from mobidziennik.config import Settings
 from mobidziennik.errors import MobiError
+from mobidziennik.server import core
 from mobidziennik.service import Service
 from mobidziennik.store import Store
 
@@ -204,12 +205,12 @@ def live_run(
     session = Session(settings, transport=guard)
     store = Store(data_dir / "mobi.sqlite")
     svc = Service(session, store, clock, files_dir=data_dir / "files")
-    original = server.service
-    setattr(server, "service", lambda: svc)  # noqa: B010 - the server reads this module global
+    original = core.service
+    setattr(core, "service", lambda: svc)  # noqa: B010 - every tool reads this module global
     try:
         return asyncio.run(calls(svc.today(), message_id))
     finally:
-        setattr(server, "service", original)  # noqa: B010
+        setattr(core, "service", original)  # noqa: B010
         session.close()
         store.close()
 

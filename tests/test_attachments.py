@@ -15,6 +15,7 @@ from pypdf import PdfWriter
 
 from mobidziennik import server
 from mobidziennik.models import Attachment, SourceRef
+from mobidziennik.server import core
 from mobidziennik.service import Service
 from mobidziennik.store import Store
 from tests.test_session import FakeSchool, session_for
@@ -75,7 +76,7 @@ def service(school: FileSchool, files: Path, monkeypatch: pytest.MonkeyPatch) ->
         source_key=f"{LINK}?pobierz=5",
     )
     service.register_attachments("library", "5", [Attachment(filename="Plik", source_ref=link)])
-    monkeypatch.setattr(server, "service", lambda: service)
+    monkeypatch.setattr(core, "service", lambda: service)
     yield service
     store.close()
 

@@ -7,7 +7,7 @@ import httpx2
 import pytest
 from pydantic import BaseModel, TypeAdapter
 
-from mobidziennik import render, server
+from mobidziennik import render
 from mobidziennik.models import (
     Announcement,
     Assessment,
@@ -25,6 +25,7 @@ from mobidziennik.models import (
     TimetableEntry,
 )
 from mobidziennik.models.school import ContextInfo
+from mobidziennik.server import core
 from mobidziennik.service import Service
 from mobidziennik.store import Store
 from tests.test_auth import KEY, run, sign_in
@@ -54,7 +55,7 @@ def svc(monkeypatch: pytest.MonkeyPatch) -> Iterator[Service]:
     monkeypatch.setitem(PAGES, ("/mobile/glowna", ""), START_PAGE)
     store = Store(":memory:")
     service = Service(FakeSession(), store, lambda: NOW)
-    monkeypatch.setattr(server, "service", lambda: service)
+    monkeypatch.setattr(core, "service", lambda: service)
     yield service
     store.close()
 

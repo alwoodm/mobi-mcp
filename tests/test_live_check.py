@@ -9,6 +9,7 @@ from mcp import Client
 from mobidziennik import server
 from mobidziennik.config import Settings
 from mobidziennik.errors import MobiError
+from mobidziennik.server import core
 from tests.test_attachments import pdf_with_text
 from tests.test_server import MESSAGES, PAGES
 from tests.test_session import LOGIN_PAGE
@@ -99,9 +100,9 @@ def test_guard_refuses_every_other_write_before_it_is_sent(
 def run(tmp_path: Path, message_id: str | None) -> tuple[School, str]:
     school = School()
     guard = live_check.ReadOnlyGuard(httpx.MockTransport(school), SETTINGS.login)
-    original = server.service
+    original = core.service
     rows = live_check.live_run(SETTINGS, guard, tmp_path / "data", message_id, lambda: NOW)
-    assert server.service is original  # the real service factory is put back
+    assert core.service is original  # the real service factory is put back
     return school, live_check.report(rows, guard)
 
 
