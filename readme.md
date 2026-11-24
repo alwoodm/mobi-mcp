@@ -44,11 +44,9 @@ docker compose up -d
 ```
 
 Kontener nie publikuje portu. Serwer działa w sieci Dockera pod
-`http://mobi-mcp:8000`. Wystaw go jednym z trzech sposobów:
+`http://mobi-mcp:8000`. Wystaw go jednym z dwóch sposobów:
 
-- **Cloudflare Tunnel:** wpisz `TUNNEL_TOKEN` do `.env`, skieruj tunel na
-  `http://mobi-mcp:8000` i uruchom `docker compose --profile tunnel up -d`.
-- **Własny reverse proxy** w tej samej sieci Dockera.
+- **Tunel lub reverse proxy** w tej samej sieci Dockera.
 - **Port na hoście:** odkomentuj `ports` w `compose.yaml`.
 
 Nie zmieniaj nagłówka Host po drodze: serwer oczekuje nazwy z `MOBI_PUBLIC_URL`.
