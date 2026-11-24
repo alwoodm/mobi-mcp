@@ -3,7 +3,7 @@ on:
   push:
     tags: ["v*"]
 permissions:
-  contents: read
+  contents: write
   packages: write
 jobs:
   image:
@@ -35,3 +35,10 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+      - name: GitHub release with the files needed to run without a clone
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp .env.example env.example  # GitHub renames assets that start with a dot
+          gh release create "$GITHUB_REF_NAME" compose.yaml env.example --verify-tag --generate-notes \
+            ${{ contains(github.ref_name, '-') && '--prerelease' || '' }}

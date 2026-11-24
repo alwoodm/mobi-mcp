@@ -1,25 +1,30 @@
+# Runs the published image, so this file and a .env next to it are all you need.
 services:
   mobi-mcp:
-    build: .
+    image: ghcr.io/alwoodm/mobi-mcp:latest
     env_file: .env
     environment:
       MOBI_DATA_DIR: /data
     volumes:
       - mobi-data:/data
-    ports:
-      - "127.0.0.1:8000:8000"
+    # No port is published. Reach the server from the same Docker network at
+    # http://mobi-mcp:8000 (the tunnel below, or your own reverse proxy).
+    # For direct access from the host or the local network, add:
+    # ports:
+    #   - "8000:8000"
     restart: unless-stopped
 
-  # Optional: publish through a Cloudflare Tunnel. Put TUNNEL_TOKEN in .env
-  # and point the tunnel at http://mobi-mcp:8000.
-  # cloudflared:
-  #   image: cloudflare/cloudflared:latest
-  #   command: tunnel --no-autoupdate run
-  #   environment:
-  #     TUNNEL_TOKEN: ${TUNNEL_TOKEN}
-  #   restart: unless-stopped
-  #   depends_on:
-  #     - mobi-mcp
+  # Optional Cloudflare Tunnel: put TUNNEL_TOKEN in .env, point the tunnel at
+  # http://mobi-mcp:8000 and start with `docker compose --profile tunnel up -d`.
+  cloudflared:
+    profiles: [tunnel]
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    restart: unless-stopped
+    depends_on:
+      - mobi-mcp
 
 volumes:
   mobi-data:
