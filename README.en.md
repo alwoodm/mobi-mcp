@@ -2,17 +2,25 @@
 
 [Polski](readme.md)
 
-A read-only [Model Context Protocol](https://modelcontextprotocol.io) server
-for mobiDziennik, a school register used in Poland. It lets an AI assistant
-answer questions about grades, attendance, the timetable, messages and
-homework from **your own student account**.
+Ask your AI assistant about school and let it look the answer up in
+mobiDziennik, a school register used in Poland:
+
+- "What grade did I just get in Polish?"
+- "What homework is due this week?"
+- "Are there any substitutions tomorrow?"
+- "Read the attachment from my form teacher's last message."
+
+mobi-mcp is a small server that signs in to **your own student account** and
+gives its data to an assistant (Claude, Cursor and other programs that speak
+the [Model Context Protocol](https://modelcontextprotocol.io)). You run it
+yourself, so your password and data stay with you.
 
 > Unofficial and educational. Not affiliated with WizjaNet. Use it only with
 > your own account, and check your school's and the vendor's terms yourself.
 
-mobiDziennik has no public API. The server signs in like a browser, parses the
-HTML pages into typed models, caches them in a local SQLite file and exposes
-them as small, filterable tools.
+mobiDziennik has no public API. The server signs in like a browser, reads the
+HTML pages, keeps a local copy in SQLite and offers the result as small,
+filterable tools.
 
 ## Quick start
 
@@ -45,9 +53,10 @@ To build from source instead, clone the repository, copy `.env.example` to
 
 Full setup steps are in the Polish [readme.md](readme.md).
 
-## Limits
+## Good to know
 
-- Read-only. One side effect: opening a message can mark it as read.
+- It changes nothing. The server only reads. One exception: opening a message
+  can mark it as read.
 - One student account per installation. No parent or teacher accounts.
 - No two-factor sign-in.
 

@@ -2,25 +2,37 @@
 
 [English](README.en.md)
 
-Serwer MCP tylko do odczytu dla mobiDziennika. Pozwala asystentowi AI
-odpowiadać na pytania o oceny, frekwencję, plan lekcji, wiadomości i zadania
-z **Twojego konta ucznia**.
+Zapytaj swojego asystenta AI o szkołę, a on sam sprawdzi to w mobiDzienniku:
+
+- „Jaką nową ocenę dostałem z polskiego?”
+- „Co mam zadane na ten tydzień?”
+- „Czy jutro są jakieś zastępstwa?”
+- „Kiedy mam najbliższy sprawdzian i z czego?”
+- „Przeczytaj załącznik z ostatniej wiadomości od wychowawcy.”
+
+mobi-mcp to mały serwer, który loguje się na **Twoje konto ucznia** i
+udostępnia jego dane asystentowi (Claude, Cursor i inne programy obsługujące
+[MCP](https://modelcontextprotocol.io)). Uruchamiasz go u siebie, więc hasło
+i dane nie trafiają do nikogo innego.
 
 > Projekt nieoficjalny i edukacyjny, niepowiązany z WizjaNet. Używaj go tylko
 > z własnym kontem i sam sprawdź, czy pozwala na to regulamin szkoły i
 > dostawcy dziennika.
 
-## Ograniczenia
+## Co warto wiedzieć na start
 
-- Tylko odczyt. Jedyny skutek uboczny: otwarcie wiadomości może oznaczyć ją
-  jako przeczytaną.
-- Jedno konto ucznia na instalację. Bez kont rodziców i nauczycieli.
-- Bez logowania dwuskładnikowego (2FA).
+- **Niczego nie zmienia.** Serwer tylko czyta. Nie wyśle wiadomości, nie odda
+  zadania, nie zmieni ustawień. Jedyny wyjątek: otwarta wiadomość może się
+  oznaczyć jako przeczytana.
+- **Jedno konto ucznia.** Konta rodziców i nauczycieli nie są obsługiwane.
+- **Bez logowania dwuskładnikowego (2FA).**
 
 ## Instalacja (Docker)
 
-Nie trzeba klonować repozytorium. Zapisz poniższy plik jako `compose.yaml`
-i wpisz swoje wartości:
+Potrzebujesz komputera lub serwera z Dockerem. Repozytorium nie trzeba
+pobierać.
+
+**1.** Zapisz poniższy plik jako `compose.yaml` i wpisz swoje wartości:
 
 ```yaml
 services:
@@ -40,10 +52,14 @@ volumes:
   mobi-data:
 ```
 
+**2.** Uruchom:
+
 ```sh
 chmod 600 compose.yaml   # plik zawiera hasło
 docker compose up -d
 ```
+
+**3.** Wystaw serwer na zewnątrz, jeśli chcesz używać go spoza domu.
 
 Kontener nie publikuje portu. Serwer działa w sieci Dockera pod
 `http://mobi-mcp:8000`. Wystaw go tunelem lub reverse proxy w tej samej sieci
@@ -56,9 +72,10 @@ Aktualizacja: `docker compose pull && docker compose up -d`.
 Budowanie ze źródeł: sklonuj repozytorium, skopiuj `.env.example` do `.env`
 i uruchom `docker compose up -d --build`. Ten wariant publikuje port 8000.
 
-## Podłączenie klienta MCP
+## Podłączenie asystenta
 
-Adres serwera: `https://<twoj-adres>/mcp`. Działają dwa sposoby logowania.
+Adres serwera to `https://<twoj-adres>/mcp`. Asystent może się zalogować na
+dwa sposoby, zależnie od programu.
 
 **OAuth** (np. claude.ai): dodaj własny konektor z tym adresem, pola
 identyfikatora i sekretu zostaw puste. Na stronie logowania wpisz
@@ -86,7 +103,8 @@ Nazwy pól w pliku konfiguracyjnym różnią się między klientami.
 
 ## REST API
 
-Te same dane jako JSON, tylko do odczytu, pod `https://<twoj-adres>/api/v1`
+Chcesz zbudować własną stronę albo aplikację? Te same dane są dostępne jako
+JSON, tylko do odczytu, pod `https://<twoj-adres>/api/v1`
 (np. `/api/v1/grades`). Każde zapytanie wymaga nagłówka
 `Authorization: Bearer <MOBI_API_KEY>`. Endpointy: [docs/api.md](docs/api.md).
 
@@ -99,7 +117,9 @@ i sklonowanego repozytorium z plikiem `.env`:
 claude mcp add mobi -- uv run --directory "$PWD" --env-file .env mobi-mcp --transport stdio
 ```
 
-## Narzędzia
+## Co asystent potrafi sprawdzić
+
+Nie musisz znać tych nazw: asystent sam wybiera właściwe narzędzie.
 
 | Narzędzie | Co zwraca |
 |---|---|
@@ -123,13 +143,13 @@ Filtry i format odpowiedzi: [docs/tools.md](docs/tools.md).
 przez 7 dni, więc traktuj go jak hasło do tego pliku. Zmiana `MOBI_API_KEY`
 unieważnia wszystkie linki.
 
-## Dane
+## Gdzie są moje dane
 
 Wyniki, tokeny klientów (zahaszowane) i pobrane załączniki leżą w wolumenie
 `mobi-data` (lokalnie w `./data`). Hasło do dziennika nie jest zapisywane.
 Usunięcie: `docker compose down -v`.
 
-## Problemy
+## Coś nie działa
 
 | Objaw | Co zrobić |
 |---|---|

@@ -1,36 +1,39 @@
 # Roadmap
 
-## Version 1
+## Done
 
-A read-only MCP server for one student account.
+- **0.1**: a read-only MCP server for one student account. One tool per
+  section ([tools.md](tools.md)), attachments, "what is new" overview, sign-in
+  over HTTP, Docker image, and a read-only REST API ([api.md](api.md)).
+- **0.2**: `download_attachment` returns a download link, so a remote
+  assistant and the user can get the file itself.
 
-1. Foundations: Python 3.14 project setup, checks in CI, a server that starts.
-2. Sign-in over HTTP: OAuth for remote clients, an API key for the rest.
-3. Sanitized test pages for every section.
-4. Session handling and the SQLite store.
-5. One tool per section, as listed in [tools.md](tools.md).
-6. Attachments: download and read.
-7. `get_overview` built on first-seen dates.
-8. Production authentication, Docker image, Compose file, versioned releases.
-9. Polish setup guide and a short English overview.
-10. A read-only REST API at `/api/v1` over the same service layer and models,
-    with an OpenAPI description ([api.md](api.md)).
+## Next
 
-Version 1 is done when every tool passes its tests on sanitized pages and a
-manual run against a real account from claude.ai.
+Problems seen in real use, most painful first:
 
-## Later, in this order
+| Problem | Plan |
+|---|---|
+| The first request after a long pause sometimes fails with "unknown layout" and works when repeated | Retry once, and save the unrecognized page for diagnosis |
+| Tasks inside a PDF as pictures are invisible; old `.doc` files cannot be read | Return PDF pages as images |
+| Answers carry no link back to the register | Add the record's address to messages, homework and events |
+| Long lists are cut off by the client; averages must be worked out by hand | A per-subject grade summary and shorter rows |
+| Teachers appear twice, as "first last" and "last first" | One name form |
+| A substituted lesson does not show the original subject and teacher | Join the substitution into the timetable row |
+| Exam topics are cut and cannot be read in full | A detail tool or the full text |
 
-| Stage | What | Why it waits |
-|---|---|---|
-| History | Scheduled sync and a relational model: grade changes over time, trends | Needs version 1 in use to see which questions matter |
-| Parent accounts | Several children under one login | No test account yet |
-| Teacher accounts | Different pages and permissions | Needs a teacher willing to help |
-| Multi-account service | Many users, each with their own school login, and a web interface | Storing other people's school passwords is a separate security and legal project |
-| Write operations | Sending messages, submitting homework | Deliberately excluded; see [ADR-0003](adr/0003-read-only.md) |
-| PyPI package | `pip install` distribution | Docker and `uv` cover current use |
+## Later
+
+| What | Why it waits |
+|---|---|
+| History: grade changes over time, trends | Needs real use to show which questions matter |
+| Parent accounts | No test account yet |
+| Teacher accounts | Needs a teacher willing to help |
+| Many users with a web interface | Storing other people's school passwords is a separate security and legal project |
+| PyPI package | Docker and `uv` cover current use |
 
 ## Not planned
 
-Bypassing two-factor authentication, guessing record IDs, reading other
-students' data, and anything the account cannot see in the browser.
+Sending messages or homework (see [ADR-0003](adr/0003-read-only.md)),
+bypassing two-factor sign-in, guessing record IDs, reading other students'
+data, and anything the account cannot see in the browser.
