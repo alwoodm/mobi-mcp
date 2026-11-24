@@ -19,14 +19,15 @@ MAX_ATTENDANCE_WEEKS = 8
 
 class AttendanceMixin(ServiceCore):
     def attendance_summary(self, refresh: bool = False) -> Cached[AttendanceSummary]:
-        """Whole-year attendance percentages and counts (statystyka frekwencji)."""
+        """Attendance percentages and counts (statystyka frekwencji), one summary per period
+        (I okres, II okres, Cały rok) and subject."""
         return self._cached(
             "attendance_summary",
             "all",
             TTL["attendance"],
             lambda: parse_attendance_summary(self._session.get("/dziennik/statystykafrekwencji")),
             AttendanceSummary,
-            lambda s: s.subject.name if s.subject else "all",
+            lambda s: f"{s.scope.filter_description}|{s.subject.name if s.subject else 'all'}",
             refresh=refresh,
         )
 

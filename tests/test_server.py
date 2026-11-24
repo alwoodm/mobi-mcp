@@ -251,7 +251,9 @@ def test_attendance_default_is_the_current_week_with_a_summary_line() -> None:
     error, text = attendance({})
     assert not error
     assert text.splitlines()[0] == SUMMARY
-    assert text.splitlines()[1] == "Nothing matches the filters."
+    assert text.splitlines()[1].startswith("Summary (term 1, I okres): ")
+    assert text.splitlines()[2].startswith("Summary (term 2, II okres): ")
+    assert text.splitlines()[3] == "Nothing matches the filters."
 
 
 def test_attendance_shows_at_most_20_rows_and_a_footer() -> None:
@@ -276,7 +278,7 @@ def test_attendance_status_filter_narrows_and_unknown_lists_valid() -> None:
     rows = [line for line in text.splitlines() if ROW_DATE.match(line)]
     assert not error and len(rows) == 7 and all("| present |" in r for r in rows)
     error, text = attendance({**SEPT, "status": "late"})
-    assert not error and text.splitlines()[1] == "Nothing matches the filters."
+    assert not error and text.splitlines()[3] == "Nothing matches the filters."
     error, text = attendance({"status": "sick"})
     assert error and "absent, excused, exempt, late, present, unknown" in text
 
@@ -286,6 +288,7 @@ def test_attendance_subject_filter_uses_the_summary_line_of_that_subject() -> No
     rows = [line for line in text.splitlines() if ROW_DATE.match(line)]
     assert not error and rows and all("| fizyka |" in r for r in rows)
     assert text.splitlines()[0].startswith("Summary fizyka (whole year): ")
+    assert text.splitlines()[1].startswith("Summary fizyka (term 1, I okres): ")
     error, text = attendance({"subject": "matma"})
     assert error and 'Unknown subject "matma"' in text and "matematyka" in text
 
@@ -543,7 +546,7 @@ def test_get_homework_shows_text_answers_and_attachment_ids() -> None:
     call({"include_archived": True}, "list_homework")
     error, text = call({"id": "10191"}, "get_homework")
     assert not error
-    assert "Tekst279 z 3" in text and "Answer 1" in text and "2." in text
+    assert "Tekst275 z 3" in text and "Answer 1" in text and "2." in text
     assert text.splitlines()[1].count(" | ") == 3 and "10191" not in text.splitlines()[1]
     error, text = call({"id": "10189", "max_chars": 5}, "get_homework")
     assert "Attachment att:homework:10189:0 | " in text
@@ -618,7 +621,7 @@ def test_get_calendar_event_needs_a_listed_event() -> None:
 
 def test_behavior_lists_the_note_and_filters_by_kind() -> None:
     error, text = call({}, "list_behavior")
-    assert not error and "2026-10-01 | pozytywna | points 20 | Tekst362 | Tekst360." in text
+    assert not error and "2026-10-01 | pozytywna | points 20 | Tekst358 | Tekst356." in text
     assert len(text) < 2500
     _, text = call({"kind": "POSITIVE"}, "list_behavior")
     assert "pozytywna" in text
@@ -661,7 +664,7 @@ def test_library_and_known_attachments_are_listed_together(session: FakeSession)
 
 
 def test_query_matches_name_case_insensitively() -> None:
-    error, text = call({"query": "TEKST372"}, "list_files")
+    error, text = call({"query": "TEKST368"}, "list_files")
     assert not error and text.count("att:") == 1 and "att:library:10240:0" in text
 
 

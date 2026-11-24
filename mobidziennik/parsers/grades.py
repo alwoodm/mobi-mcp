@@ -108,11 +108,18 @@ def parse_final_grades(html: str) -> list[ClassificationGrade]:
     for detail in rolling:
         subject = detail.find_previous_sibling("tr")
         name = text(subject.select_one("span.word-break")) if subject else ""
-        pairs = [row.find_all("td", recursive=False) for row in detail.select("table tr")]
+        # The server leaves the last label cell unclosed, so html.parser nests the value cell
+        # inside it: search all cells and take the label from the first one's own text only.
+        pairs = [row.find_all("td") for row in detail.select("table tr")]
         if not name or not pairs or any(len(cells) != 2 for cells in pairs):
             raise MobiError("A final grades row has an unknown layout; the parser needs an update.")
         for label_cell, value_cell in pairs:
-            kind, value = text(label_cell), text(value_cell)
+            kind = " ".join("".join(label_cell.find_all(string=True, recursive=False)).split())
+            if not kind:  # label wrapped in a tag: an average could pass as a grade
+                raise MobiError(
+                    "A final grades row has an unknown layout; the parser needs an update."
+                )
+            value = text(value_cell)
             # Class and school averages share the table; they are not grades of the student.
             if kind.startswith("Średnia") or value == "-":
                 continue

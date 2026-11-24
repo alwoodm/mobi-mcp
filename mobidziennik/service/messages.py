@@ -13,7 +13,7 @@ from ..models import (
     NamedRef,
     SourceRef,
 )
-from ..normalization import MONTHS
+from ..normalization import ANY_MONTHS
 from ..parsers.messages import parse_message, parse_message_list
 from .core import TTL, Cached, ServiceCore, once
 
@@ -37,12 +37,12 @@ class MessagesMixin(ServiceCore):
     def message_day(self, message: MessageSummary) -> date | None:
         """The list shows no year: take the latest one whose weekday matches the abbreviation."""
         match = _MESSAGE_DAY.search(message.date_raw or "")
-        if not match or match[1] not in WEEKDAYS or match[3] not in MONTHS:
+        if not match or match[1] not in WEEKDAYS or match[3] not in ANY_MONTHS:
             return None
         today = self.today()
         for year in range(today.year, today.year - 8, -1):
             try:
-                day = date(year, MONTHS[match[3]], int(match[2]))
+                day = date(year, ANY_MONTHS[match[3]], int(match[2]))
             except ValueError:
                 continue
             if day <= today and WEEKDAYS[day.weekday()] == match[1]:

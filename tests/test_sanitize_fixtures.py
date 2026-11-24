@@ -4,7 +4,7 @@ import re
 
 import pytest
 
-from tools.sanitize_fixtures import LeakError, Sanitizer, check_leaks, files_with_host
+from tools.sanitize_fixtures import LeakError, Sanitizer, check_leaks, files_with_host, parse
 
 HOST = "real-school.mobidziennik.pl"
 
@@ -216,3 +216,12 @@ def test_files_with_host_names_only_the_files(tmp_path):
     (tmp_path / "logo.png").write_bytes(b"\x89PNG\xff\xfe")
     found = files_with_host("real-school", tmp_path, ["doc.md", "ok.md", "logo.png"])
     assert found == ["doc.md"]
+
+
+def test_markup_inside_a_tooltip_attribute_keeps_its_tags():
+    box = '<div class="bx" title="08:00 - 08:45<br />matematyka<br />4a - Anna Nowak (12)"></div>'
+    sanitizer, out = sanitize({"box": box})
+    title = str(parse(out["box"]).div["title"])  # type: ignore[index]
+    assert title.split("<br/>")[:2] == ["08:00 - 08:45", "matematyka"]
+    assert "Nowak" not in title
+    check_leaks(sanitizer, out)

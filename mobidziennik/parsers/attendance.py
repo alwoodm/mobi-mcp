@@ -61,56 +61,68 @@ def _number(cell: Tag) -> int | None:
         raise MobiError(_LAYOUT.format("attendance summary")) from None
 
 
+def _tooltip(cell: Tag) -> str:
+    """The long header word: the title (original-title once a browser script ran), as text."""
+    tip = str(cell.get("title") or cell.get("original-title") or "")
+    return " ".join(BeautifulSoup(tip, "html.parser").stripped_strings)
+
+
 def parse_attendance_summary(html: str) -> list[AttendanceSummary]:
-    """Whole-year rows of /dziennik/statystykafrekwencji; the total has no subject."""
+    """Rows of /dziennik/statystykafrekwencji per period (I okres, II okres, Cały rok);
+    the total of each period has no subject."""
     soup = _soup(html)
     table = soup.select_one("table.frekwencja")
     if table is None:
         raise MobiError(_LAYOUT.format("attendance summary"))
     heads = table.select("tr:nth-of-type(1) > th")
     subheads = table.select("tr:nth-of-type(2) > th")
+    groups: list[tuple[str, list[Tag]]] = []
     start = 0
-    year: tuple[int, int] | None = None
     for head in heads:
         span = _span(head)
-        if text(head) == "Cały rok":
-            year = (start, start + span)
+        groups.append((text(head), subheads[start : start + span]))
         start += span
-    if year is None or year[1] - year[0] != len(_COLUMNS) or start != len(subheads):
+    labels = [label for label, _ in groups]
+    if "Cały rok" not in labels or len(set(labels)) != len(labels) or start != len(subheads):
         raise MobiError(_LAYOUT.format("attendance summary"))
-    columns = subheads[year[0] : year[1]]
-    if any(want and want not in text(col) for want, col in zip(_COLUMNS, columns, strict=True)):
-        raise MobiError(_LAYOUT.format("attendance summary"))
+    for _, columns in groups:
+        if len(columns) != len(_COLUMNS) or any(
+            want and want not in f"{text(col)} {_tooltip(col)}"
+            for want, col in zip(_COLUMNS, columns, strict=True)
+        ):
+            raise MobiError(_LAYOUT.format("attendance summary"))
     summaries: list[AttendanceSummary] = []
     for row in table.select("tr[class^=komorka]"):
         cells = row.select(":scope > td")
         if len(cells) != 1 + len(subheads):
             raise MobiError(_LAYOUT.format("attendance summary"))
         name = text(cells[0])
-        cells = cells[1 + year[0] : 1 + year[1]]
-        counts = [
-            AttendanceCount(
-                status=AttendanceStatus(label=text(col), kind=kind),  # type: ignore[arg-type]
-                count=count,
+        start = 1
+        for label, columns in groups:
+            group, start = cells[start : start + len(columns)], start + len(columns)
+            counts = [
+                AttendanceCount(
+                    status=AttendanceStatus(label=_tooltip(col) or text(col), kind=kind),  # type: ignore[arg-type]
+                    count=count,
+                )
+                for col, cell, kind in zip(columns, group, _KINDS, strict=False)
+                if (count := _number(cell)) is not None
+            ]
+            try:
+                raw = text(group[6]).replace(",", ".")
+                percentage = Decimal(raw) if raw else None
+            except InvalidOperation:
+                raise MobiError(_LAYOUT.format("attendance summary")) from None
+            summaries.append(
+                AttendanceSummary(
+                    scope=CollectionScope(module="attendance", filter_description=label),
+                    subject=None if name == "Podsumowanie" else NamedRef(name=name),
+                    reported_percentage=percentage,
+                    counts=counts,
+                    reported_denominator=_number(group[5]),
+                )
             )
-            for col, cell, kind in zip(columns, cells, _KINDS, strict=False)
-            if (count := _number(cell)) is not None
-        ]
-        try:
-            raw = text(cells[6]).replace(",", ".")
-            percentage = Decimal(raw) if raw else None
-        except InvalidOperation:
-            raise MobiError(_LAYOUT.format("attendance summary")) from None
-        summaries.append(
-            AttendanceSummary(
-                scope=CollectionScope(module="attendance", filter_description="Cały rok"),
-                subject=None if name == "Podsumowanie" else NamedRef(name=name),
-                reported_percentage=percentage,
-                counts=counts,
-                reported_denominator=_number(cells[5]),
-            )
-        )
-    if sum(s.subject is None for s in summaries) != 1:
+    if sum(s.subject is None for s in summaries) != len(groups):
         raise MobiError(_LAYOUT.format("attendance summary"))
     return summaries
 

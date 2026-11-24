@@ -25,8 +25,8 @@ def test_the_note_is_read() -> None:
     (note,) = parse_behavior(page())
     assert note.kind_raw == "pozytywna" and note.kind == "positive"
     assert note.points == Decimal(20)
-    assert note.body_text == "Tekst360."
-    assert note.author is not None and note.author.name == "Tekst362"
+    assert note.body_text == "Tekst356."
+    assert note.author is not None and note.author.name == "Tekst358"
     assert str(note.entered_at) == "2026-10-01 08:33:14+02:00"
 
 
@@ -35,14 +35,14 @@ def test_page_without_notes_is_an_empty_list() -> None:
 
 
 def test_points_absent_is_none_not_zero() -> None:
-    html = page().replace('<span class="czerwony2">(Tekst349: 20)</span>', "")
+    html = page().replace('<span class="czerwony2">(Tekst345: 20)</span>', "")
     (note,) = parse_behavior(html)
     assert note.points is None
 
 
 def test_negative_points_and_unknown_kind() -> None:
     html = (
-        page().replace("(Tekst349: 20)", "(Tekst349: -5)").replace("Uwaga pozytywna", "Uwaga inna")
+        page().replace("(Tekst345: 20)", "(Tekst345: -5)").replace("Uwaga pozytywna", "Uwaga inna")
     )
     (note,) = parse_behavior(html)
     assert note.points == Decimal(-5)
@@ -70,6 +70,6 @@ def test_missing_notes_with_nonzero_statistics_raise() -> None:
 
 
 def test_clock_before_the_date_does_not_cut_the_teacher() -> None:
-    html = page().replace("(kategoria: Tekst352", "(kategoria: 8:00 Tekst352")
+    html = page().replace("(kategoria: Tekst348", "(kategoria: 8:00 Tekst348")
     (note,) = parse_behavior(html)
-    assert note.author is not None and note.author.name == "Tekst362"
+    assert note.author is not None and note.author.name == "Tekst358"

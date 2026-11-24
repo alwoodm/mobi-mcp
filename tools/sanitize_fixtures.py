@@ -108,6 +108,23 @@ SELECTION: list[tuple[str, str, str, str]] = [
     ("files", "bazaplikow", "desktop-view_19", "/dziennik/bazaplikow: 5 files"),
     ("files", "mobile-bazaplikow", "extra-nested_18", "/mobile/bazaplikow"),
     ("context", "mobile-glowna", "mobile-side-mobile_side_0", "/mobile/glowna: start page"),
+    # Raw server HTML from the first live run; several pages above are browser-saved DOMs.
+    ("timetable", "live-planlekcji", "live-planlekcji", "raw /dziennik/planlekcji: title boxes"),
+    ("substitutions", "live-zastepstwa", "live-zastepstwa", "raw /dziennik/zastepstwa: rows"),
+    ("exams", "live-sprawdziany", "live-sprawdziany", "raw /dziennik/sprawdziany: short dates"),
+    (
+        "exams",
+        "live-sprawdzianyarchiwalne",
+        "live-sprawdzianyarchiwalne",
+        "raw /dziennik/sprawdzianyarchiwalne",
+    ),
+    (
+        "attendance",
+        "live-statystyka",
+        "live-statystykafrekwencji",
+        "raw /dziennik/statystykafrekwencji: per-term columns",
+    ),
+    ("grades", "live-mobile-oceny-koncowe", "live-oceny-koncowe", "raw /mobile/oceny?koncowe=true"),
 ]
 SUBJECTS_FROM = "extra-nested_9"  # /mobile/oceny: subject names come from tr.subject cells
 
@@ -479,6 +496,8 @@ class Sanitizer:
             return self.clean_url(value)
         if name == "content" and (tag.has_attr("http-equiv") or attr(tag, "name") == "viewport"):
             return self._hosts(self.map_digits(value))
+        if name in TEXT_ATTRS and "<" in value:  # tooltip markup, e.g. the timetable's <br />
+            return self.sanitize(value)
         if name in TEXT_ATTRS or (name == "value" and tag.name == "input" and kind in TEXT_INPUTS):
             return self.clean_text(value)
         if name == "value" and LOWER_IDENT.fullmatch(value):

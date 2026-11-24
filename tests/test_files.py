@@ -11,7 +11,7 @@ HTML = (Path(__file__).parent / "fixtures" / "files" / "bazaplikow.html").read_t
 def test_library_rows_become_attachments_with_download_links() -> None:
     files = parse_file_library(HTML)
     assert len(files) == 5
-    assert files[0].filename == "Osoba207__Tekst368__Tekst369_Tekst370_Tekst371_PL (2).Tekst217"
+    assert files[0].filename == "Osoba207__Tekst364__Tekst365_Tekst366_Tekst367_PL (2).Tekst213"
     assert files[0].source_ref and files[0].source_ref.source_key == (
         "/dziennik/bazaplikow/?pobierz=10239"
     )

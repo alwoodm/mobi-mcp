@@ -51,3 +51,9 @@ names, dates, numbers and grade marks are kept.
 | `files/bazaplikow.html` | files | /dziennik/bazaplikow: 5 files |
 | `files/mobile-bazaplikow.html` | files | /mobile/bazaplikow |
 | `context/mobile-glowna.html` | context | /mobile/glowna: start page |
+| `timetable/live-planlekcji.html` | timetable | raw /dziennik/planlekcji: title boxes |
+| `substitutions/live-zastepstwa.html` | substitutions | raw /dziennik/zastepstwa: rows |
+| `exams/live-sprawdziany.html` | exams | raw /dziennik/sprawdziany: short dates |
+| `exams/live-sprawdzianyarchiwalne.html` | exams | raw /dziennik/sprawdzianyarchiwalne |
+| `attendance/live-statystyka.html` | attendance | raw /dziennik/statystykafrekwencji: per-term columns |
+| `grades/live-mobile-oceny-koncowe.html` | grades | raw /mobile/oceny?koncowe=true |

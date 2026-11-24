@@ -41,7 +41,7 @@ def test_archive_list_rows_keep_the_page_context() -> None:
 def test_detail_with_answers() -> None:
     task, answers = parse_homework_detail(page("zadanie.html"))
     assert task.subject is not None and task.subject.name == "pracownia podstaw programowania"
-    assert task.description is not None and task.description.startswith("Tekst279 z 3")
+    assert task.description is not None and task.description.startswith("Tekst275 z 3")
     assert "\n" in task.description
     assert task.attachments == [] and not task.content_incomplete
     assert task.status_raw == "tak"
@@ -65,7 +65,7 @@ def test_detail_with_attachments() -> None:
 
 def test_detail_with_an_iframe_is_marked_incomplete() -> None:
     html = page("zadanie.html").replace(
-        "<p>1. Tekst281</p>", '<p>1.</p><iframe src="https://school.example/x"></iframe>'
+        "<p>1. Tekst277</p>", '<p>1.</p><iframe src="https://school.example/x"></iframe>'
     )
     task, _ = parse_homework_detail(html)
     assert task.content_incomplete is True

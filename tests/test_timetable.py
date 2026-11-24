@@ -29,7 +29,7 @@ def test_full_week_records() -> None:
     assert first.subject.name == "pracownia podstaw programowania"
     assert first.lesson_number == "0"
     assert first.teacher is not None and first.teacher.name == "Osoba46 Osoba26"
-    assert first.room == "13 Tekst117"
+    assert first.room == "13 Tekst116"
     assert first.period.start.isoformat() == "2026-09-14T07:10:00+02:00"
     assert first.period.end is not None
     assert first.period.end.isoformat() == "2026-09-14T07:55:00+02:00"
@@ -44,8 +44,8 @@ def test_substituted_lesson_keeps_the_school_mark() -> None:
         if e.status_raw == "zastępstwo"
     ]
     assert sub.source_ref is not None
-    assert sub.source_ref.source_key == "2026-09-18|08:00|zajęcia z Tekst106"
-    assert sub.subject.name == "zajęcia z Tekst106"
+    assert sub.source_ref.source_key == "2026-09-18|08:00|zajęcia z Tekst105"
+    assert sub.subject.name == "zajęcia z Tekst105"
     assert sub.teacher is not None and sub.room == "43"
 
 
@@ -137,8 +137,8 @@ def test_cancelled_lesson_is_marked() -> None:
     )
 
 
-def test_box_without_text_span_is_a_layout_error() -> None:
-    html = page("podstawowy-2026-11-09.html").replace("sr-only", "other")
+def test_box_without_tooltip_text_is_a_layout_error() -> None:
+    html = page("live-planlekcji.html").replace(' title="', ' data-x="')
     with pytest.raises(MobiError, match="parser needs an update"):
         parse_timetable_week(html)
 
@@ -150,3 +150,78 @@ def test_unnumbered_lesson_has_unique_key_and_dash_number() -> None:
     keys = [e.source_ref.source_key for e in entries if e.source_ref]
     assert len(set(keys)) == len(keys)
     assert timetable_line(unnumbered[0]).startswith(f"{unnumbered[0].period.start.date()}|- | ")
+
+
+def test_live_timetable_week_parses_title_boxes() -> None:
+    # Raw server HTML: the lesson text is only in the box's title, lines split by <br />.
+    entries = parse_timetable_week(page("live-planlekcji.html"))
+    assert len(entries) == 35
+    first = entries[0]
+    assert first.source_ref is not None
+    assert first.source_ref.source_key == "2026-11-23|07:10|pracownia podstaw programowania"
+    assert first.lesson_number == "0"
+    assert first.teacher is not None and first.teacher.name == "Osoba46 Osoba26"
+    assert first.room == "13 Tekst116"
+    assert first.period.end is not None
+    assert first.period.end.isoformat() == "2026-11-23T07:55:00+01:00"
+    assert first.status == "planned"
+    subs = [e for e in entries if e.status_raw == "zastępstwo"]
+    assert len(subs) == 4  # the leading <small> line does not shift the fields
+    assert all(s.teacher is not None and s.room for s in subs)
+
+
+def live_substitutions() -> str:
+    # The sanitizer replaced two words of the group header; put the real text back.
+    html = (FIXTURES / "substitutions" / "live-zastepstwa.html").read_text()
+    return html.replace("Lekcja w Tekst388<", "Lekcja w planie<").replace(
+        ">Tekst389<", ">Informacja o zmianie<"
+    )
+
+
+def test_live_substitutions_rows_parse() -> None:
+    subs = parse_substitutions(live_substitutions())
+    assert len(subs) == 4
+    first = subs[0]
+    assert first.period is not None and first.period.end is not None
+    assert first.period.start.isoformat() == "2026-11-24T10:45:00+01:00"
+    assert first.period.end.isoformat() == "2026-11-24T11:30:00+01:00"
+    assert first.replacement_teacher is not None
+    assert first.replacement_teacher.name == "Osoba53 J."
+    assert first.replacement_room == "12"
+    assert first.previous_teacher is None and first.previous_room is None  # not on the page
+    assert first.description == "4 Osoba18 - matematyka (10:45 - 11:30) -> wychowanie fizyczne"
+    assert first.lesson is not None
+    assert first.lesson.source_key == "2026-11-24|10:45|wychowanie fizyczne"
+    # The keys meet the timetable's substituted (lz) lessons of the same week.
+    entries = parse_timetable_week(page("live-planlekcji.html"))
+    marked = [e for e in entries if timetable_line(e, subs).split(" | ")[-1].startswith("subst")]
+    assert [e.status_raw for e in marked] == ["zastępstwo"] * 4
+    assert all(" | substitution: " in timetable_line(e, subs) for e in marked)
+
+
+def test_substitution_rows_with_unknown_columns_raise() -> None:
+    html = live_substitutions()
+    with pytest.raises(MobiError, match="parser needs an update"):
+        parse_substitutions(html.replace("<th>Sala</th>", "<th>Pokój</th>"))
+    with pytest.raises(MobiError, match="parser needs an update"):
+        parse_substitutions(html.replace("<td>2026-11-24</td>", "<td>wtorek</td>", 1))
+
+
+@pytest.mark.parametrize(
+    "row",
+    [
+        '<tr class="komorka_biala"><th colspan="6">Lekcja odwołana</th></tr>',
+        '<tr class="komorka_inna"><td>x</td></tr>',
+        "<tr><td>a</td><td>b</td></tr>",
+    ],
+)
+def test_unknown_substitution_row_is_a_layout_error(row: str) -> None:
+    html = live_substitutions().replace('<tr class="naglowek">', row + '<tr class="naglowek">', 1)
+    with pytest.raises(MobiError, match="parser needs an update"):
+        parse_substitutions(html)
+
+
+def test_substitution_group_header_with_other_text_is_a_layout_error() -> None:
+    html = live_substitutions().replace(">Informacja o zmianie<", ">Odwołane<", 1)
+    with pytest.raises(MobiError, match="parser needs an update"):
+        parse_substitutions(html)

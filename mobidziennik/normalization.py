@@ -85,6 +85,9 @@ def normalize_details(details: list[str]) -> dict[str, Any]:
 
 
 _DATE = re.compile(r"(\d{1,2}) (\w+) (\d{4})")
+# Exam and message lists write "26 lis": the first three letters of the genitive.
+# shortcut: only lis, paź, wrz and gru were seen live; check others when a page shows them.
+ANY_MONTHS = MONTHS | {name[:3]: number for name, number in MONTHS.items()}
 _CLOCK = re.compile(r"(\d{1,2}):(\d{2})(?::(\d{2}))?")
 _ZONE = ZoneInfo("Europe/Warsaw")
 
@@ -92,13 +95,14 @@ _ZONE = ZoneInfo("Europe/Warsaw")
 def moment(value: str, error: str) -> datetime | None:
     """The first date in `value` with the first clock time after it, in the school's zone."""
     found = _DATE.search(value)
-    if not found or found[2] not in MONTHS:
+    month = ANY_MONTHS.get(found[2]) if found else None
+    if not found or month is None:
         return None
     clock = _CLOCK.search(value, found.end())
     if clock is None:
         return None
     try:
-        day = date(int(found[3]), MONTHS[found[2]], int(found[1]))
+        day = date(int(found[3]), month, int(found[1]))
         hour, minute, second = int(clock[1]), int(clock[2]), int(clock[3] or 0)
         return datetime(day.year, day.month, day.day, hour, minute, second, tzinfo=_ZONE)
     except ValueError:

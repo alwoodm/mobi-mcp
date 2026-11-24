@@ -6,9 +6,9 @@ from mobidziennik.errors import MobiError
 from mobidziennik.parsers.exams import parse_exams
 
 FIXTURES = Path(__file__).parent / "fixtures" / "exams"
-# The sanitizer replaced the month words; put them back (dates are checked against the
-# "entered" stamps on the same pages).
-MONTHS = {"Tekst153": "listopada", "Tekst164": "października", "Tekst181": "września"}
+# The sanitizer replaced the short month words the server writes ("26 lis 2026 czw. - 10:45");
+# put them back. Mapping checked row by row against the saved pages.
+MONTHS = {"Tekst149": "lis", "Tekst160": "paź", "Tekst177": "wrz", "Tekst391": "gru"}
 
 
 def page(name: str) -> str:
@@ -67,6 +67,18 @@ def test_a_row_with_an_unreadable_date_raises() -> None:
 
 
 def test_impossible_date_raises_layout_error() -> None:
-    html = page("sprawdziany.html").replace("19 listopada 2026", "31 listopada 2026", 1)
+    html = page("sprawdziany.html").replace("19 lis 2026", "31 lis 2026", 1)
     with pytest.raises(MobiError, match="unknown layout"):
         parse_exams(html)
+
+
+def test_live_exam_dates_with_short_month_parse() -> None:
+    rows, next_href = parse_exams(page("live-sprawdziany.html"))
+    assert len(rows) == 4 and next_href is None
+    assert str(rows[0].period.start) == "2026-11-26 10:45:00+01:00"
+    assert rows[0].subject is not None and rows[0].subject.name == "historia"
+    assert rows[0].kind == "test"
+    archive, href = parse_exams(page("live-sprawdzianyarchiwalne.html"))
+    assert len(archive) == 10 and href is not None and href.endswith("strona=2")
+    assert str(archive[0].period.start) == "2026-11-23 09:50:00+01:00"
+    assert archive[0].kind == "quiz"

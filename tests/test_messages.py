@@ -19,7 +19,7 @@ def test_inbox_page_rows_and_next_link() -> None:
     assert first.source_ref is not None and first.source_ref.source_key == "10114"
     assert first.subject == "Osoba91"
     assert first.party == "Osoba33 Osoba32 (Nauczyciel)"
-    assert first.date_raw == "wt., 10 Tekst153, 13:44"
+    assert first.date_raw == "wt., 10 Tekst149, 13:44"
     assert first.is_read is True
     assert first.attachment_count == 0
     assert messages[1].attachment_count == 1
@@ -71,7 +71,7 @@ def test_message_with_several_attachments_keeps_exact_relative_links() -> None:
     message = parse_message(page("odebrana-4-zalaczniki.html"))
     assert message.attachments is not None and len(message.attachments) == 4
     first = message.attachments[0]
-    assert first.filename == "Tekst214" and first.size_bytes == round(69.61 * 1024)
+    assert first.filename == "Tekst210" and first.size_bytes == round(69.61 * 1024)
     assert first.source_ref is not None
     assert first.source_ref.source_key == "/dziennik/wiadodebrana/?id=10148&zalacznik=10181"
     assert message.attachments[3].size_bytes == round(3.10187 * 1024 * 1024)
@@ -81,7 +81,7 @@ def test_message_formatting_and_links_become_plain_text() -> None:
     body = parse_message(page("odebrana-4-zalaczniki.html")).body_text
     assert body is not None
     assert "https://external.example/plik7.com" in body and "(https://" not in body
-    assert "- Osoba32 Osoba93 – Tekst205" in body
+    assert "- Osoba32 Osoba93 – Tekst201" in body
     assert "<" not in body and "\n\n\n" not in body
 
 

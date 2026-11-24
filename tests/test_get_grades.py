@@ -120,6 +120,23 @@ class GradesTests(unittest.TestCase):
             [("matematyka", "Śródroczna", "4")],
         )
 
+    def test_live_final_grades_parse(self):
+        # Raw server HTML leaves the last label cell unclosed, so html.parser nests the value
+        # cell inside it; a browser-saved DOM closes it.
+        html = (FIXTURES / "grades" / "live-mobile-oceny-koncowe.html").read_text()
+        self.assertEqual(parse_final_grades(html), [])  # no final grades given yet
+        grades = parse_final_grades(FINAL_RAW_HTML)
+        self.assertEqual(
+            [(g.subject.name, g.kind_raw, g.display_value) for g in grades],
+            [("matematyka", "Śródroczna", "4")],
+        )
+
+    def test_final_grades_label_in_a_tag_is_an_unknown_layout(self):
+        # An empty label would let an average through as a grade.
+        html = FINAL_HTML.replace("<td>Średnia klasy</td>", "<td><b>Średnia klasy</b></td>")
+        with self.assertRaisesRegex(MobiError, "unknown layout"):
+            parse_final_grades(html)
+
     def test_final_grades_reject_unknown_layout(self):
         for html in ("<h1>Awaria</h1>", '<input type="password">', HTML):
             with self.subTest(html=html[:20]), self.assertRaises(MobiError):
@@ -135,6 +152,17 @@ FINAL_HTML = """<div class="acc-elm-body"><table><tbody>
 </tbody></table></td></tr>
 <tr class="bg-gray"><td>Średnia</td><td>3,9</td></tr>
 </tbody></table></div>"""
+
+
+FINAL_RAW_HTML = """<div class="acc-elm-body"><table>
+<tr><td><span class="word-break">matematyka</span></td><td></td></tr>
+<tr class="rowRolling"><td colspan="2"><div><div><table>
+<tr><td>Śródroczna</td><td class="text-right">4</td></tr>
+<tr><td>Średnia klasy</td><td class="text-right">3,51</td></tr>
+<tr><td>Średnia szkoły
+<td class="text-right">3,40</td></tr>
+</table> </div></div></td></tr>
+</table></div>"""
 
 
 if __name__ == "__main__":

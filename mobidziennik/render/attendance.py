@@ -32,6 +32,9 @@ def attendance_line(record: AttendanceRecord) -> str:
     return " | ".join((key, clock, record.lesson.subject.name, status.kind, status.label))
 
 
+_PERIODS = {"Cały rok": "whole year", "I okres": "term 1, I okres", "II okres": "term 2, II okres"}
+
+
 def attendance_summary_line(summary: AttendanceSummary) -> str:
     """The percentage and counts exactly as the page reports them."""
     name = f" {summary.subject.name}" if summary.subject else ""
@@ -42,4 +45,5 @@ def attendance_summary_line(summary: AttendanceSummary) -> str:
     )
     counts = ", ".join(f"{c.status.kind} {c.count}" for c in summary.counts or []) or "-"
     denominator = summary.reported_denominator if summary.reported_denominator is not None else "-"
-    return f"Summary{name} (whole year): {percentage} | {counts} | of {denominator}"
+    period = _PERIODS.get(summary.scope.filter_description or "", summary.scope.filter_description)
+    return f"Summary{name} ({period}): {percentage} | {counts} | of {denominator}"

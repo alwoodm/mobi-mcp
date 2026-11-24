@@ -274,8 +274,9 @@ def get_attendance(
     limit: Limit = render.DEFAULT_LIMIT,
     refresh: Refresh = False,
 ) -> str:
-    """Show attendance (frekwencja): first the whole-year summary the school reports, then
-    lessons with a status mark, newest first. Without dates: the current week, at most 8 weeks."""
+    """Show attendance (frekwencja): first the summaries the school reports (whole year, then
+    each term, okres), then lessons with a status mark, newest first. Without dates: the
+    current week, at most 8 weeks."""
     limit = render.clamp_limit(limit)
     start, end = render.date_range(from_, to)
     today = service().today()
@@ -290,7 +291,8 @@ def get_attendance(
     summaries, _, _ = service().attendance_summary(refresh)
     if subject:
         subject = render.pick(subject, [s.subject.name for s in summaries if s.subject], "subject")
-    [summary] = [s for s in summaries if (s.subject.name if s.subject else None) == subject]
+    chosen = [s for s in summaries if (s.subject.name if s.subject else None) == subject]
+    chosen.sort(key=lambda s: s.scope.filter_description != "Cały rok")  # whole year first
     records, fetched_at, stale = service().attendance_range(start, end, refresh)
     matching = [
         r
@@ -301,10 +303,8 @@ def get_attendance(
     ]
     matching.sort(key=render.attendance_sort_key, reverse=True)
     lines = [render.attendance_line(r) for r in matching[:limit]]
-    return (
-        render.attendance_summary_line(summary)
-        + "\n"
-        + render.rows(lines, len(matching), limit, fetched_at, stale)
+    return "".join(render.attendance_summary_line(s) + "\n" for s in chosen) + render.rows(
+        lines, len(matching), limit, fetched_at, stale
     )
 
 

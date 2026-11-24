@@ -84,11 +84,10 @@ def parse_timetable_week(html: str) -> list[TimetableEntry]:
         classes = [str(c) for c in box.get_attribute_list("class") if c not in ("bx", "tooltip")]
         if "wyj" in classes:  # hidden by the page's own CSS
             continue
-        # The sr-only span repeats the text of the box unabbreviated and without markup tricks.
-        hidden = box.select_one("span.sr-only")
-        if hidden is None:
-            raise MobiError(_LAYOUT.format("timetable"))
-        lines = [s.strip() for s in hidden.stripped_strings]
+        # The title holds the unabbreviated text as HTML lines; a browser's tooltip script
+        # moves it to original-title (the older, browser-saved fixtures).
+        tip = str(box.get("title") or box.get("original-title") or "")
+        lines = list(BeautifulSoup(tip, "html.parser").stripped_strings)
         left = re.search(r"left:\s*(\d+(?:\.\d+)?)%", str(box.get("style")))
         column = int(float(left[1]) // (100 / len(days))) if left else len(days)
         if column >= len(days):
@@ -127,13 +126,68 @@ def parse_timetable_week(html: str) -> list[TimetableEntry]:
     return entries
 
 
+_SUB_GROUPS = ["Lekcja w planie", "Informacja o zmianie"]
+_SUB_HEADER = ["Godziny", "Lekcja", "Lekcja", "Sala", "Data", "Godziny"]
+
+
 def parse_substitutions(html: str) -> list[Substitution]:
-    """Substitutions (zastępstwa). Only the empty page is known; any other layout is an error."""
+    """Substitutions (zastępstwa): per row the planned hours and lesson, then the change
+    (teacher - subject, room, date, hours). The page names no previous teacher or room."""
     soup = BeautifulSoup(html, "html.parser")
     logged_in(soup)
     content = soup.select_one("#content")
-    empty = re.search(r"\bBrak\b.*zastępstw", text(content)) if content else None
-    if content and empty and not content.select_one("table, tr"):
-        return []
-    # No saved page has rows yet, so a table's columns cannot be known.
-    raise MobiError(_LAYOUT.format("substitutions"))
+    table = content.select_one("table.spis") if content else None
+    if content and table is None:
+        empty = re.search(r"\bBrak\b.*zastępstw", text(content))
+        if empty and not content.select_one("table, tr"):
+            return []
+    if table is None:
+        raise MobiError(_LAYOUT.format("substitutions"))
+    subs: list[Substitution] = []
+    header_seen = False
+    for row in table.find_all("tr"):
+        heads = [text(th) for th in row.find_all("th", recursive=False)]
+        cells = [text(td) for td in row.find_all("td", recursive=False)]
+        if row.select_one("h2.lekcja_data") and len(cells) == 1 and not heads:
+            continue  # the day row; every data row carries its own date
+        if heads == _SUB_GROUPS and not cells:
+            continue
+        if "naglowek" in row.get_attribute_list("class") and heads == _SUB_HEADER and not cells:
+            header_seen = True
+            continue
+        times = _TIMES.fullmatch(cells[5]) if len(cells) == 6 and header_seen else None
+        try:
+            day = date.fromisoformat(cells[4]) if times and not heads else None
+        except ValueError:
+            day = None
+        if day is None or times is None:
+            raise MobiError(_LAYOUT.format("substitutions"))
+        teacher, dash, subject = cells[2].partition(" - ")  # "<teacher> - <subject>"
+        if not dash:
+            teacher, subject = "", cells[2]
+        key = f"{day}|{times[1]}:{times[2]}|{subject}"  # the timetable's key of the new lesson
+        subs.append(
+            Substitution(
+                source_ref=SourceRef(
+                    origin="mobidziennik",
+                    namespace="substitutions",
+                    scope_key=day.isoformat(),
+                    source_key=key,
+                    identity_kind="composite",
+                ),
+                lesson=SourceRef(
+                    origin="mobidziennik",
+                    namespace="timetable",
+                    scope_key=day.isoformat(),
+                    source_key=key,
+                    identity_kind="composite",
+                ),
+                period=TimedPeriod(
+                    start=_clock(day, times[1], times[2]), end=_clock(day, times[3], times[4])
+                ),
+                replacement_teacher=NamedRef(name=teacher) if teacher else None,
+                replacement_room=cells[3] or None,
+                description=f"{cells[1]} ({cells[0]}) -> {subject}",
+            )
+        )
+    return subs

@@ -262,7 +262,8 @@ def attendance_pages() -> dict[tuple[str, str], str]:
 def test_attendance_fetches_pages_per_week(store: Store, clock: Clock) -> None:
     session = FakeSession(attendance_pages())
     service = Service(session, store, clock)
-    assert len(service.attendance_summary()[0]) == 21
+    assert len(service.attendance_summary()[0]) == 3 * 21  # I okres, II okres, Cały rok
+    assert len(store.records("attendance_summary")) == 3 * 21
     sept, _, _ = service.attendance_range(date(2026, 9, 16), date(2026, 9, 16))
     assert len(sept) == 28
     nov, _, _ = service.attendance_range(date(2026, 11, 9), date(2026, 11, 15))
@@ -454,7 +455,7 @@ def test_message_day_takes_the_latest_year_with_that_weekday(store: Store, clock
     assert service.message_day(row("pt., 26 grudnia, 09:39")) == date(2025, 12, 26)
     assert service.message_day(row("wt., 15 października, 09:39")) == date(2024, 10, 15)
     assert service.message_day(row("xx., 10 listopada, 13:44")) is None
-    assert service.message_day(row("wt., 10 Tekst153, 13:44")) is None
+    assert service.message_day(row("wt., 10 lis, 13:44")) == date(2026, 11, 10)  # live list
     assert service.message_day(row(None)) is None
 
 
@@ -617,7 +618,7 @@ def test_archive_follows_pagination_links_up_to_ten_pages(store: Store, clock: C
             page = int((params or {}).get("strona", "1"))
             html = (HW / "zadaniadomowearchiwalne.html").read_text()
             return html.replace(
-                '&amp;strona=1" title="Tekst150 1">1</a>',
+                '&amp;strona=1" title="Tekst146 1">1</a>',
                 f'&amp;strona={page}" title="x">{page}</a>'
                 f'<a href="{HW_ARCHIVE}/?uczen=10083&amp;strona={page + 1}">next</a>',
             )
