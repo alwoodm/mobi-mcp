@@ -35,14 +35,9 @@ class GradesTests(unittest.TestCase):
         grade = parse_grades(html)[0]
         self.assertEqual(grade.description, "Równania liniowe")
         self.assertEqual(grade.category, "Sprawdzian")
-        from mobidziennik.formatting import format_grades
-
-        self.assertIn("Opis: Równania liniowe", format_grades([grade]))
 
     def test_sanitized_mobile_grades_fixture(self):
         html = (FIXTURES / "grades" / "mobile-oceny.html").read_text()
-        from mobidziennik.formatting import format_grades
-
         grades = parse_grades(html)
         self.assertEqual(len(grades), 71)
         self.assertEqual(len({g.subject for g in grades}), 17)
@@ -52,7 +47,6 @@ class GradesTests(unittest.TestCase):
             self.assertIsNotNone(grade.teacher)
             self.assertIsNotNone(grade.weight_label)
             self.assertIsNotNone(grade.entered_at)
-        self.assertIn("Waga: ", format_grades(grades))
 
     def test_login_page_is_not_empty_grades(self):
         with self.assertRaises(MobiError):

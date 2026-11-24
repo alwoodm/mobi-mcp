@@ -1,11 +1,7 @@
 """Cache-or-fetch per section: the only package that joins client, parsers and store."""
 
-from datetime import UTC, datetime
-
 from ..client import Session
 from ..config import Settings
-from ..models import GradesResponse
-from ..parsers.grades import parse_grades
 from ..store import Store
 from .announcements import AnnouncementsMixin
 from .attachments import AttachmentsMixin, safe_name
@@ -28,7 +24,6 @@ __all__ = [
     "NoSuchWeek",
     "Service",
     "WithSubjects",
-    "get_grades",
     "open_service",
     "safe_name",
 ]
@@ -59,10 +54,3 @@ def open_service(settings: Settings) -> Service:
         Store(settings.data_dir / "mobi.sqlite"),
         files_dir=settings.data_dir / "files",
     )
-
-
-def get_grades(origin: str, username: str, password: str) -> GradesResponse:
-    """Fetch current grades; owns and closes its in-memory HTTP session."""
-    with Session(Settings(base_url=origin, login=username, password=password)) as session:
-        grades = parse_grades(session.get("/mobile/oceny"))
-    return GradesResponse(source=origin, observed_at=datetime.now(UTC), grades=grades)

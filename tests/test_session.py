@@ -1,9 +1,6 @@
-import dataclasses
-
 import httpx
 import pytest
 
-from mobidziennik import service
 from mobidziennik.client import Session
 from mobidziennik.config import Settings
 from mobidziennik.errors import MobiError
@@ -209,26 +206,3 @@ def test_requests_are_spaced_by_min_delay() -> None:
     # login GET, login POST, redirect hop, /a, /b, /c: every network request after the first waits.
     assert len(school.requests) == 6
     assert sleeps == pytest.approx([0.5, 0.5, 0.5, 0.3])
-
-
-GRADES_PAGE = """<table><tr class="subject"><td>Przedmiot</td><td>
-<div class="page-marks-prt-mrk" data-id="7">5</div>
-<template><div class="panel-head-title">Oceny - I okres</div><table>
-<tr><td><div class="page-marks-prt-subj-mrk" data-id="7">5<sup>1</sup></div></td></tr>
-<tr class="rowRolling"><td><p><b>Ocena: 5</b></p></td></tr>
-</table></template></td></tr></table>"""
-
-
-def test_get_grades_fetches_through_session(monkeypatch: pytest.MonkeyPatch) -> None:
-    school = FakeSchool()
-    school.pages["/mobile/oceny"] = GRADES_PAGE
-
-    def fake_session(s: Settings) -> Session:
-        return Session(
-            dataclasses.replace(s, request_delay=0), transport=httpx.MockTransport(school)
-        )
-
-    monkeypatch.setattr(service, "Session", fake_session)
-    result = service.get_grades(ORIGIN, "test-user", PASSWORD)
-    assert [(g.subject, g.display_value) for g in result.grades] == [("Przedmiot", "5")]
-    assert school.logins == 1

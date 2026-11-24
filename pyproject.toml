@@ -2,6 +2,7 @@
 name = "mobi-mcp"
 version = "0.1.0"
 description = "Read-only MCP server for mobiDziennik (unofficial, educational)."
+license = "MIT"
 requires-python = ">=3.14"
 dependencies = [
     "httpx==0.28.1",
@@ -26,7 +27,7 @@ packages = ["mobidziennik"]
 
 [tool.ruff]
 line-length = 100
-extend-exclude = ["docs", "private-export", "analysis"]
+extend-exclude = ["private-export", "analysis"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
