@@ -11,9 +11,12 @@ mobiDziennik has no public API. The server signs in like a browser, parses
 the HTML pages into validated models, saves the results in a local SQLite
 file, and exposes them as compact, filterable tools.
 
-**Status:** in development. Signing in and reading grades work; the MCP
-server and the remaining sections are being built. See the
-[roadmap](docs/roadmap.md).
+**Status:** version 0.1.0. The stdio and HTTP servers, all sections listed in
+[docs/tools.md](docs/tools.md), the Docker image and sign-in from claude.ai
+are built. Setup instructions are in the Polish [readme.md](readme.md); the
+commands are the same: copy `.env.example` to `.env`, run
+`docker compose up -d --build`, or `uv run mobi-mcp --transport stdio`.
+See the [roadmap](docs/roadmap.md) for what comes next.
 
 ## Where to look
 
@@ -41,4 +44,6 @@ The research notes on the school system's pages (`docs/http-reference.md`,
 ## Disclaimer
 
 This is an unofficial, educational project. It is not affiliated with or
-endorsed by WizjaNet. Use it only with your own account.
+endorsed by WizjaNet. Use it only with your own account. It makes no claim
+that this use is allowed by your school's or the vendor's terms; check that
+yourself.
