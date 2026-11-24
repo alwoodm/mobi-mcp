@@ -741,16 +741,18 @@ def test_empty_get_body_is_not_treated_as_no_details(store: Store, clock: Clock)
     assert all(path != DETAIL_PATH for path, _ in session.calls)  # never a GET there
 
 
-def test_calendar_event_unknown_or_without_form_is_an_error(store: Store, clock: Clock) -> None:
+def test_calendar_event_unknown_is_an_error_and_without_form_is_the_list_row(
+    store: Store, clock: Clock
+) -> None:
     session = FakeSession({(CAL_PATH, ""): (CAL / "kalendarz.html").read_text()})
     session.pages[(WIDGET_PATH, "")] = (CAL / "kalendarzklasowy.html").read_text()
     service = Service(session, store, clock)
     service.calendar()
     with pytest.raises(MobiError, match="list_calendar"):
         service.calendar_event("nope")
-    with pytest.raises(MobiError, match="no detail"):
-        service.calendar_event("10207")  # a table row carries no form fields
-    assert session.posts == []
+    (event, *_), _, _ = service.calendar_event("10207")  # a table row carries no form fields
+    assert event.source_ref and event.source_ref.source_key == "10207"
+    assert session.posts == []  # the list row is everything; nothing is asked of the school
 
 
 def test_announcements_and_behavior_cache_and_follow_the_pages(store: Store, clock: Clock) -> None:

@@ -25,6 +25,18 @@ def test_table_page_lists_every_event_with_its_id() -> None:
     assert first.detail_form is None
 
 
+def test_event_array_splits_the_combined_id_the_server_sends() -> None:
+    items = [
+        {"id": "sprawdzian;7;55", "title": "Test", "start": "2026-11-30"},
+        {"id": "kalendarz;7;", "title": "Note", "start": "2026-11-30"},
+    ]
+    html = f"<html><script>x({{ events: {json.dumps(items)}, lang: 'pl' }});</script></html>"
+    test, note = parse_calendar(html)
+    assert test.detail_form == {"typ": "sprawdzian", "uczen": "7", "id": "55"}
+    assert test.source_ref and test.source_ref.source_key == "55"
+    assert note.detail_form is None and note.source_ref is None  # the page asks for no details
+
+
 def test_event_array_gives_ids_and_detail_form() -> None:
     items = [
         {

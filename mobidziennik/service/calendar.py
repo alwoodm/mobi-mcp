@@ -28,10 +28,16 @@ class CalendarMixin(ServiceCore):
         events = parse_calendar(self._session.get(CALENDAR_PATH))
         # Only the widget page carries the array with the detail form fields (typ, uczen).
         widget = parse_calendar_array(self._session.get(CALENDAR_WIDGET_PATH)) or []
-        forms = {e.source_ref.source_key: e.detail_form for e in widget if e.source_ref}
+        # Widget IDs are per type (sprawdzian, wycieczka, ...), so the day must match as well.
+        forms = {
+            (e.source_ref.source_key, str(e.period.start)[:10]): e.detail_form
+            for e in widget
+            if e.source_ref
+        }
         return [
-            e.model_copy(update={"detail_form": forms.get(e.source_ref.source_key)})
-            if e.source_ref and e.source_ref.source_key in forms
+            e.model_copy(update={"detail_form": forms[key]})
+            if e.source_ref
+            and (key := (e.source_ref.source_key, str(e.period.start)[:10])) in forms
             else e
             for e in events
         ]
@@ -44,14 +50,11 @@ class CalendarMixin(ServiceCore):
                 f"No calendar event {id!r} is known. Use list_calendar to find a valid ID."
             )
         listed = CalendarEvent.model_validate_json(payload)
-        if listed.detail_form is None:
-            raise MobiError(
-                f"Calendar event {id!r} has no detail record at the school; "
-                "list_calendar already shows everything there is."
-            )
         form = listed.detail_form
 
         def fetch() -> list[CalendarEvent]:
+            if form is None:  # no detail record at the school: the list row is everything
+                return [listed]
             title, body = parse_calendar_event(self._session.post_form(CALENDAR_DETAIL_PATH, form))
             return [listed.model_copy(update={"title": title, "description": body})]
 

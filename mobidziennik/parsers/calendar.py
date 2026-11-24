@@ -51,6 +51,11 @@ def _from_array(items: object) -> list[CalendarEvent]:
         key = str(item.get("id") or "")
         end = item.get("end")
         form = {"typ": str(item.get("typ", "")), "uczen": str(item.get("uczen", "")), "id": key}
+        if key.count(";") == 2:
+            # The server sends "typ;uczen;id" in one field; the page's own script splits it
+            # and asks for details only when the last part is not empty.
+            typ, uczen, key = key.split(";")
+            form = {"typ": typ if key else "", "uczen": uczen, "id": key}
         events.append(
             CalendarEvent(
                 title=str(item["title"]),
