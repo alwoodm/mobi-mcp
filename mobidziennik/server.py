@@ -1,10 +1,12 @@
 """MCP server: tool definitions and transports."""
 
 import argparse
-from collections.abc import Callable
-from datetime import date, datetime, timedelta
+from collections.abc import AsyncGenerator, Callable
+from contextlib import asynccontextmanager
+from datetime import UTC, date, datetime, timedelta
 from functools import cache, wraps
 from importlib.metadata import version
+from pathlib import Path
 from typing import Annotated
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
@@ -19,7 +21,7 @@ from mcp.server.auth.routes import (
     create_auth_routes,
     create_protected_resource_routes,
 )
-from mcp.server.auth.settings import AuthSettings, ClientRegistrationOptions
+from mcp.server.auth.settings import AuthSettings, ClientRegistrationOptions, RevocationOptions
 from mcp.server.mcpserver import Image
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.server.transport_security import TransportSecuritySettings
@@ -32,7 +34,7 @@ from starlette.routing import Route
 
 from . import render
 from .auth import ApiKeyProvider
-from .config import Settings
+from .config import Settings, validate_http_settings
 from .errors import MobiError
 from .service import NoSuchWeek, Service, open_service
 
@@ -671,9 +673,15 @@ def read_attachment(
     return f"{header}\n{render.cut(content, max_chars)}"
 
 
-def http_app(api_key: str, public_url: str) -> Starlette:
+def http_app(
+    api_key: str,
+    public_url: str,
+    db: Path | str,
+    clock: Callable[[], datetime] = lambda: datetime.now(UTC),
+) -> Starlette:
     """Streamable HTTP behind the SDK's OAuth endpoints; every /mcp request needs a token."""
-    provider = ApiKeyProvider(api_key, public_url)
+    validate_http_settings(api_key, public_url)
+    provider = ApiKeyProvider(api_key, public_url, db, clock)
     # AuthSettings keeps a path-less issuer without a trailing slash; clients compare it exactly.
     urls = AuthSettings.model_validate(
         {
@@ -695,20 +703,32 @@ def http_app(api_key: str, public_url: str) -> Starlette:
     )
     routes = [
         *create_auth_routes(
-            provider, issuer, client_registration_options=ClientRegistrationOptions(enabled=True)
+            provider,
+            issuer,
+            client_registration_options=ClientRegistrationOptions(enabled=True),
+            revocation_options=RevocationOptions(enabled=True),
         ),
         *create_protected_resource_routes(resource_url=resource, authorization_servers=[issuer]),
         Route("/login", provider.login, methods=["GET", "POST"]),
         Route("/mcp", RequireAuthMiddleware(inner, [], build_resource_metadata_url(resource))),
     ]
     backend = BearerAuthBackend(ProviderTokenVerifier(provider))
+
+    @asynccontextmanager
+    async def lifespan(app: Starlette) -> AsyncGenerator[None]:
+        try:
+            async with inner.router.lifespan_context(app):  # bound to `inner`'s session manager
+                yield
+        finally:
+            provider.store.close()
+
     return Starlette(
         routes=routes,
         middleware=[
             Middleware(AuthenticationMiddleware, backend=backend),
             Middleware(AuthContextMiddleware),
         ],
-        lifespan=inner.router.lifespan_context,  # bound to the manager `inner` was built with
+        lifespan=lifespan,
     )
 
 
@@ -721,10 +741,13 @@ def main() -> None:
     if args.transport == "stdio":
         mcp.run()
         return
-    settings = Settings.from_env()
-    if not settings.api_key or not settings.public_url:
-        raise SystemExit("For --transport http set MOBI_API_KEY and MOBI_PUBLIC_URL.")
-    app = http_app(settings.api_key, settings.public_url.rstrip("/"))
+    try:
+        settings = Settings.from_env()
+        api_key, public_url = settings.api_key or "", (settings.public_url or "").rstrip("/")
+        validate_http_settings(api_key, public_url)  # before the store creates any file
+    except MobiError as error:
+        raise SystemExit(str(error)) from None
+    app = http_app(api_key, public_url, settings.data_dir / "mobi.sqlite")
     uvicorn.run(app, host=args.host, port=args.port)
 
 

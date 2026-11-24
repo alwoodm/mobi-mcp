@@ -9,7 +9,9 @@ from datetime import UTC, datetime, timedelta, timezone
 
 import pytest
 
-from mobidziennik.store import Store
+from mobidziennik.store import MIGRATIONS, Store, TokenRow
+
+V1_SCHEMA = MIGRATIONS[0]
 
 T0 = datetime(2026, 11, 23, 8, 0, tzinfo=UTC)
 
@@ -104,13 +106,56 @@ def test_schema_version_is_set_and_reopen_keeps_data(tmp_path) -> None:
     first.close()
 
     with closing(sqlite3.connect(path)) as raw:
-        assert raw.execute("PRAGMA user_version").fetchone() == (1,)
+        assert raw.execute("PRAGMA user_version").fetchone() == (2,)
 
     second = Store(path)
     assert second.load_snapshot("grades", "all") == ('{"v": 1}', T0)
     assert second.records_first_seen_since("grades", T0 - timedelta(seconds=1)) == ['"one"']
     assert second.get_meta("k") == "v"
     second.close()
+
+
+def test_version_1_store_is_migrated_and_keeps_its_data(tmp_path) -> None:
+    path = tmp_path / "mobi.sqlite"
+    with closing(sqlite3.connect(path)) as raw:
+        for statement in V1_SCHEMA:
+            raw.execute(statement)
+        raw.execute("INSERT INTO meta VALUES ('k', 'v')")
+        raw.execute("PRAGMA user_version = 1")
+        raw.commit()
+    store = Store(path)
+    assert store.get_meta("k") == "v"
+    store.save_oauth_client("c1", "{}", T0)
+    assert store.oauth_client("c1") == "{}"
+    store.close()
+    with closing(sqlite3.connect(path)) as raw:
+        assert raw.execute("PRAGMA user_version").fetchone() == (2,)
+
+
+def test_token_rows_expire_and_are_taken_once(store: Store) -> None:
+    row = TokenRow("code", "c1", "", T0 + timedelta(minutes=5), code_challenge="ch")
+    store.save_oauth_token("h1", row)
+    store.save_oauth_token("h2", TokenRow("access", "c1", "", T0 - timedelta(seconds=1)))
+    assert store.oauth_token("h1", "code", T0) == row
+    assert store.oauth_token("h1", "access", T0) is None  # kind must match
+    assert store.oauth_token("h1", "code", T0 + timedelta(minutes=5)) is None  # expired
+    assert store.take_oauth_token("h1", "code", T0)
+    assert not store.take_oauth_token("h1", "code", T0)
+    store.delete_expired_oauth_tokens(T0)
+    assert store._conn.execute("SELECT count(*) FROM oauth_tokens").fetchone() == (0,)  # pyright: ignore[reportPrivateUsage]
+
+
+def test_taking_or_deleting_a_refresh_token_removes_its_access_token(store: Store) -> None:
+    later = T0 + timedelta(hours=1)
+    for refresh in ("r1", "r2"):
+        store.save_oauth_token(refresh, TokenRow("refresh", "c1", "", later))
+        store.save_oauth_token(
+            f"a-{refresh}", TokenRow("access", "c1", "", later, refresh_hash=refresh)
+        )
+    assert store.take_oauth_token("r1", "refresh", T0)
+    store.delete_oauth_token("r2")
+    assert store.oauth_token("a-r1", "access", T0) is None
+    assert store.oauth_token("a-r2", "access", T0) is None
 
 
 def test_newer_schema_version_is_refused(tmp_path) -> None:

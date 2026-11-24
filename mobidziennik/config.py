@@ -51,3 +51,30 @@ class Settings:
             api_key=env.get("MOBI_API_KEY") or None,
             public_url=env.get("MOBI_PUBLIC_URL") or None,
         )
+
+
+def validate_http_settings(api_key: str, public_url: str) -> None:
+    """The HTTP transport is reachable from outside: refuse a weak key or a plain-HTTP address."""
+    if not api_key:
+        raise MobiError("For --transport http set MOBI_API_KEY.")
+    if len(api_key) < 32:
+        raise MobiError(
+            "MOBI_API_KEY must be at least 32 characters; generate one with `openssl rand -hex 32`."
+        )
+    if not public_url:
+        raise MobiError("For --transport http set MOBI_PUBLIC_URL, e.g. https://mobi.example.")
+    parts = urlsplit(public_url)
+    local = parts.scheme == "http" and parts.hostname in ("127.0.0.1", "localhost")
+    if (
+        not (parts.scheme == "https" or local)
+        or not parts.hostname
+        or parts.username
+        or parts.password
+        or parts.path
+        or parts.query
+        or parts.fragment
+    ):
+        raise MobiError(
+            "MOBI_PUBLIC_URL must be an HTTPS address with no path, e.g. https://mobi.example"
+            " (http://127.0.0.1 and http://localhost are allowed for local tests)."
+        )

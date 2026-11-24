@@ -66,8 +66,8 @@ Downloaded attachments go to `$MOBI_DATA_DIR/files/`.
 | `MOBI_BASE_URL` | School address, HTTPS, no path |
 | `MOBI_LOGIN`, `MOBI_PASSWORD` | Student account; never logged, never returned by a tool |
 | `MOBI_DATA_DIR` | Folder for the SQLite file and downloads |
-| `MOBI_API_KEY` | HTTP only: the secret typed on the OAuth login page and accepted as a bearer token |
-| `MOBI_PUBLIC_URL` | HTTP only: the public address, used as the OAuth issuer |
+| `MOBI_API_KEY` | HTTP only: the secret typed on the OAuth login page and accepted as a bearer token; at least 32 characters |
+| `MOBI_PUBLIC_URL` | HTTP only: the public HTTPS address with no path, used as the OAuth issuer (`http://127.0.0.1` or `http://localhost` for local tests) |
 
 ## Transports and authentication
 
