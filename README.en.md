@@ -16,21 +16,32 @@ them as small, filterable tools.
 
 ## Quick start
 
-```sh
-mkdir mobi-mcp && cd mobi-mcp
-curl -fsSLO https://github.com/alwoodm/mobi-mcp/releases/latest/download/compose.yaml
-curl -fsSL -o .env https://github.com/alwoodm/mobi-mcp/releases/latest/download/env.example
-# fill in .env, then:
-docker compose up -d
+```yaml
+services:
+  mobi-mcp:
+    image: ghcr.io/alwoodm/mobi-mcp:latest
+    environment:
+      MOBI_BASE_URL: https://your-school.mobidziennik.pl
+      MOBI_LOGIN: your-login
+      MOBI_PASSWORD: your-password
+      MOBI_API_KEY: paste-the-output-of-openssl-rand-hex-32
+      MOBI_PUBLIC_URL: https://mobi.example
+    volumes:
+      - mobi-data:/data
+    restart: unless-stopped
+
+volumes:
+  mobi-data:
 ```
 
+Save it as `compose.yaml`, fill in the values and run `docker compose up -d`.
 The container publishes no port. Reach it at `http://mobi-mcp:8000` from a
 tunnel or reverse proxy on the same Docker network, then point any MCP client
 at `https://<your-address>/mcp`. Clients sign in through OAuth (the login page
 asks for `MOBI_API_KEY`) or send `Authorization: Bearer <MOBI_API_KEY>`.
 
-The same data is available as read-only JSON at `https://<your-address>/api/v1`
-with the same bearer token; see [docs/api.md](docs/api.md).
+To build from source instead, clone the repository, copy `.env.example` to
+`.env` and run `docker compose up -d --build`.
 
 Full setup steps are in the Polish [readme.md](readme.md).
 

@@ -1,17 +1,15 @@
-# Runs the published image, so this file and a .env next to it are all you need.
+# Local build from this repository. Settings come from .env (see .env.example).
+# To run the published image without a clone, use the example in readme.md.
 services:
   mobi-mcp:
-    image: ghcr.io/alwoodm/mobi-mcp:latest
+    build: .
     env_file: .env
     environment:
       MOBI_DATA_DIR: /data
     volumes:
       - mobi-data:/data
-    # No port is published. Reach the server from the same Docker network at
-    # http://mobi-mcp:8000 (your tunnel or reverse proxy).
-    # For direct access from the host or the local network, add:
-    # ports:
-    #   - "8000:8000"
+    ports:
+      - "8000:8000"
     restart: unless-stopped
 
 volumes:

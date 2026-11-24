@@ -19,39 +19,42 @@ z **Twojego konta ucznia**.
 
 ## Instalacja (Docker)
 
-Nie trzeba klonować repozytorium.
+Nie trzeba klonować repozytorium. Zapisz poniższy plik jako `compose.yaml`
+i wpisz swoje wartości:
 
-```sh
-mkdir mobi-mcp && cd mobi-mcp
-curl -fsSLO https://github.com/alwoodm/mobi-mcp/releases/latest/download/compose.yaml
-curl -fsSL -o .env https://github.com/alwoodm/mobi-mcp/releases/latest/download/env.example
-chmod 600 .env
+```yaml
+services:
+  mobi-mcp:
+    image: ghcr.io/alwoodm/mobi-mcp:latest
+    environment:
+      MOBI_BASE_URL: https://twoja-szkola.mobidziennik.pl  # adres szkoły
+      MOBI_LOGIN: twoj-login                               # konto ucznia
+      MOBI_PASSWORD: twoje-haslo
+      MOBI_API_KEY: wklej-wynik-openssl-rand-hex-32        # Twój klucz do serwera, min. 32 znaki
+      MOBI_PUBLIC_URL: https://mobi.example                # publiczny adres HTTPS, bez ścieżki
+    volumes:
+      - mobi-data:/data
+    restart: unless-stopped
+
+volumes:
+  mobi-data:
 ```
 
-Uzupełnij `.env`:
-
-| Zmienna | Znaczenie |
-|---|---|
-| `MOBI_BASE_URL` | adres szkoły, np. `https://twoja-szkola.mobidziennik.pl` |
-| `MOBI_LOGIN`, `MOBI_PASSWORD` | dane konta ucznia |
-| `MOBI_API_KEY` | Twój tajny klucz do serwera, co najmniej 32 znaki |
-| `MOBI_PUBLIC_URL` | publiczny adres HTTPS serwera, bez ścieżki |
-
-Klucz wygenerujesz poleceniem `openssl rand -hex 32`.
-
 ```sh
+chmod 600 compose.yaml   # plik zawiera hasło
 docker compose up -d
 ```
 
 Kontener nie publikuje portu. Serwer działa w sieci Dockera pod
-`http://mobi-mcp:8000`. Wystaw go jednym z dwóch sposobów:
-
-- **Tunel lub reverse proxy** w tej samej sieci Dockera.
-- **Port na hoście:** odkomentuj `ports` w `compose.yaml`.
+`http://mobi-mcp:8000`. Wystaw go tunelem lub reverse proxy w tej samej sieci
+albo dodaj do usługi `ports: ["8000:8000"]`.
 
 Nie zmieniaj nagłówka Host po drodze: serwer oczekuje nazwy z `MOBI_PUBLIC_URL`.
 
 Aktualizacja: `docker compose pull && docker compose up -d`.
+
+Budowanie ze źródeł: sklonuj repozytorium, skopiuj `.env.example` do `.env`
+i uruchom `docker compose up -d --build`. Ten wariant publikuje port 8000.
 
 ## Podłączenie klienta MCP
 
