@@ -21,6 +21,7 @@ manual run against a real account from claude.ai.
 
 | Stage | What | Why it waits |
 |---|---|---|
+| REST API | Read-only JSON endpoints over the same service layer and models, with an OpenAPI description, so a website or app can use the parsers without MCP | Version 1 ships first; the service layer already returns typed models, so this is a thin layer |
 | History | Scheduled sync and the relational model from [sql-design.md](sql-design.md): grade changes over time, trends | Needs version 1 in use to see which questions matter |
 | Parent accounts | Several children under one login | No test account yet |
 | Teacher accounts | Different pages and permissions | Needs a teacher willing to help |

@@ -74,9 +74,10 @@ Downloaded attachments go to `$MOBI_DATA_DIR/files/`.
 - **stdio**: started by a local client. No authentication; the operating
   system user is the boundary.
 - **Streamable HTTP**: for a home server behind a tunnel. Every request needs
-  a bearer token. claude.ai obtains one through the OAuth flow served by the
-  MCP SDK's built-in endpoints; the login page asks for `MOBI_API_KEY`.
-  Command-line clients may send `MOBI_API_KEY` directly as the bearer token.
+  a bearer token. Clients that register themselves (such as claude.ai)
+  obtain one through the OAuth flow served by the MCP SDK's built-in
+  endpoints; the login page asks for `MOBI_API_KEY`. Any other client may
+  send `MOBI_API_KEY` directly as the bearer token.
 
 ## Rules that hold everywhere
 

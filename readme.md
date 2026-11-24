@@ -28,17 +28,22 @@ wiadomości i zadania z **własnego konta ucznia**.
 - Konto ucznia w mobiDzienniku: adres szkoły, login i hasło.
 - Docker z Docker Compose albo [uv](https://docs.astral.sh/uv/) (instaluje
   Pythona 3.14 samodzielnie).
-- Do połączenia z claude.ai: publiczny adres HTTPS prowadzący do Twojego
-  komputera lub serwera (tunel, np. Cloudflare Tunnel).
+- Do połączenia zdalnego (claude.ai i inne klienty MCP w sieci):
+  publiczny adres HTTPS prowadzący do Twojego komputera lub serwera (tunel,
+  np. Cloudflare Tunnel, albo własny reverse proxy).
 
 ## Instalacja w Dockerze
 
-1. Pobierz repozytorium i utwórz plik `.env`:
+Nie musisz klonować repozytorium. Wystarczą dwa pliki z ostatniego wydania;
+obraz pobiera się z `ghcr.io/alwoodm/mobi-mcp`.
+
+1. Pobierz `compose.yaml` i wzór pliku `.env`:
 
    ```sh
-   git clone <adres-repozytorium> mobi-mcp
-   cd mobi-mcp
-   cp .env.example .env
+   mkdir mobi-mcp && cd mobi-mcp
+   curl -fsSLO https://github.com/alwoodm/mobi-mcp/releases/latest/download/compose.yaml
+   curl -fsSL -o .env https://github.com/alwoodm/mobi-mcp/releases/latest/download/env.example
+   chmod 600 .env
    ```
 
 2. Uzupełnij `.env`:
@@ -57,12 +62,25 @@ wiadomości i zadania z **własnego konta ucznia**.
 3. Uruchom:
 
    ```sh
-   docker compose up -d --build
+   docker compose up -d
    docker compose ps
    ```
 
-   Serwer nasłuchuje tylko na `127.0.0.1:8000`. Wystawia go dopiero tunel.
+   Kontener nie publikuje żadnego portu. Serwer jest dostępny tylko w sieci
+   Dockera pod adresem `http://mobi-mcp:8000`. Masz trzy drogi dostępu:
+
+   - **Cloudflare Tunnel z tego samego pliku:** wpisz `TUNNEL_TOKEN` do
+     `.env`, skieruj tunel na `http://mobi-mcp:8000` i uruchom
+     `docker compose --profile tunnel up -d`.
+   - **Własny reverse proxy:** podłącz go do tej samej sieci Dockera.
+   - **Port na hoście:** odkomentuj `ports: "8000:8000"` w `compose.yaml`.
+     Serwer będzie wtedy widoczny w sieci lokalnej.
+
    Plik `.env` zawiera hasło, więc nie udostępniaj go i nie dodawaj do Gita.
+
+   Aktualizacja: `docker compose pull && docker compose up -d`. Budowanie
+   ze źródeł zamiast pobierania:
+   `docker build -t ghcr.io/alwoodm/mobi-mcp:latest .` w sklonowanym repozytorium.
 
 ## Użycie lokalne z Claude Code (stdio)
 
@@ -77,13 +95,23 @@ claude mcp list
 W trybie stdio nie jest potrzebny `MOBI_API_KEY` ani `MOBI_PUBLIC_URL`.
 Granicą bezpieczeństwa jest konto użytkownika w systemie operacyjnym (każdy, kto może uruchamiać programy na Twoim koncie, ma dostęp do serwera).
 
-## Połączenie z claude.ai przez tunel
+## Połączenie zdalne (dowolny klient MCP)
 
-Kroki ogólne; nazwy hostów zależą od Ciebie.
+Serwer mówi standardowym protokołem MCP (Streamable HTTP) pod adresem
+`https://<twoj-adres>/mcp`. Klient może się uwierzytelnić na dwa sposoby:
+
+- **OAuth** (na przykład claude.ai; klienty, które same rejestrują się na
+  serwerze): klient otwiera stronę logowania, a Ty wpisujesz `MOBI_API_KEY`.
+- **Nagłówek** `Authorization: Bearer <MOBI_API_KEY>` (Claude Code, Cursor,
+  VS Code i inne klienty z konfiguracją w pliku).
+
+Kroki ogólne; nazwy hostów zależą od Ciebie. Punkty 4 i 5 pokazują claude.ai
+jako przykład.
 
 1. Uruchom serwer w trybie HTTP: Docker (wyżej) albo
    `uv run --env-file .env mobi-mcp --transport http --port 8000`.
-2. Skieruj tunel na `http://localhost:8000`. Nie zmieniaj nagłówka Host:
+2. Skieruj tunel na serwer (`http://mobi-mcp:8000` w Dockerze,
+   `http://localhost:8000` lokalnie). Nie zmieniaj nagłówka Host:
    serwer oczekuje publicznej nazwy. Ustaw ją w `MOBI_PUBLIC_URL`.
 3. Sprawdź, że serwer odrzuca żądanie bez tokenu:
 
@@ -99,13 +127,30 @@ Kroki ogólne; nazwy hostów zależą od Ciebie.
 5. Pojawi się strona logowania. Wpisz wartość `MOBI_API_KEY` (to nie jest
    hasło do dziennika). Konektor powinien pokazać listę narzędzi.
 
-Klucz możesz też wysłać jako nagłówek w klientach wiersza poleceń:
+Klient z nagłówkiem, na przykładzie Claude Code:
 
 ```sh
 set -a; . ./.env; set +a   # wczytuje MOBI_API_KEY do powłoki
 claude mcp add --transport http mobi https://<twoj-adres>/mcp \
   --header "Authorization: Bearer $MOBI_API_KEY"
 ```
+
+W klientach z plikiem konfiguracyjnym podaj ten sam adres i nagłówek. Nazwy
+pól różnią się między klientami, zwykle wygląda to tak:
+
+```json
+{
+  "mcpServers": {
+    "mobi": {
+      "url": "https://<twoj-adres>/mcp",
+      "headers": { "Authorization": "Bearer <MOBI_API_KEY>" }
+    }
+  }
+}
+```
+
+Ograniczenie: klient działający w całości w przeglądarce na innej stronie niż
+claude.ai zostanie odrzucony, bo serwer sprawdza nagłówek Origin.
 
 ## Narzędzia
 
@@ -148,7 +193,7 @@ docker compose down -v   # Docker: usuwa też wolumen z danymi
 rm -r data               # uruchomienie lokalne
 ```
 
-Po usunięciu danych claude.ai trzeba połączyć ponownie.
+Po usunięciu danych klienty zalogowane przez OAuth trzeba połączyć ponownie.
 
 ## Rozwiązywanie problemów
 

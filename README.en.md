@@ -13,9 +13,12 @@ file, and exposes them as compact, filterable tools.
 
 **Status:** version 0.1.0. The stdio and HTTP servers, all sections listed in
 [docs/tools.md](docs/tools.md), the Docker image and sign-in from claude.ai
-are built. Setup instructions are in the Polish [readme.md](readme.md); the
-commands are the same: copy `.env.example` to `.env`, run
-`docker compose up -d --build`, or `uv run mobi-mcp --transport stdio`.
+are built. It works with any MCP client: OAuth for clients that register
+themselves (such as claude.ai), or `MOBI_API_KEY` as a bearer header.
+Setup instructions are in the Polish [readme.md](readme.md). In short:
+download `compose.yaml` and `env.example` from the latest release (no clone
+needed; the image comes from `ghcr.io/alwoodm/mobi-mcp`), fill in `.env`, run
+`docker compose up -d`. Or, from a clone, `uv run mobi-mcp --transport stdio`.
 See the [roadmap](docs/roadmap.md) for what comes next.
 
 ## Where to look
@@ -37,8 +40,8 @@ The research notes on the school system's pages (`docs/http-reference.md`,
   fetched one record at a time.
 - **Saved locally.** Results are cached in SQLite, which also records when
   each item was first seen, so "what is new" needs no scheduler.
-- **Two transports.** stdio for local use; HTTP with OAuth for a home server
-  reached from claude.ai.
+- **Two transports.** stdio for local use; HTTP with OAuth or a bearer key
+  for a home server reached by any remote MCP client.
 - **Tested without an account.** Parsers run against sanitized saved pages.
 
 ## Disclaimer
