@@ -20,7 +20,10 @@ def test_library_rows_become_attachments_with_download_links() -> None:
 def test_empty_library_is_an_empty_list() -> None:
     import re
 
-    assert parse_file_library(re.sub(r"<tr class=\"podswietl.*?</tr>", "", HTML, flags=re.S)) == []
+    assert (
+        parse_file_library(re.sub(r"<tr class=\"podswietl.*?</tr>", "", HTML, flags=re.DOTALL))
+        == []
+    )
 
 
 def test_login_page_raises() -> None:

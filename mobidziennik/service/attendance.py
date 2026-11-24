@@ -1,5 +1,3 @@
-"""Attendance."""
-
 from datetime import date, timedelta
 
 from ..errors import MobiError

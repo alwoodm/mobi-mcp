@@ -1,5 +1,3 @@
-"""The read-only REST API under /api/v1, against the sanitized fixtures."""
-
 from collections.abc import Iterator
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
@@ -67,7 +65,9 @@ def fetch(*paths: str, method: str = "GET", token: str | None = KEY) -> list[htt
     async def test(http: httpx2.AsyncClient) -> None:
         headers = {"Authorization": f"Bearer {token}"} if token else {}
         for path in paths:
-            responses.append(await http.request(method, f"/api/v1{path}", headers=headers))
+            responses.append(  # noqa: PERF401 - requests go one at a time
+                await http.request(method, f"/api/v1{path}", headers=headers)
+            )
 
     run(test)
     return responses

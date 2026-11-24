@@ -1,5 +1,3 @@
-"""Cache-or-fetch per section: the only package that joins client, parsers and store."""
-
 from ..client import Session
 from ..config import Settings
 from ..store import Store

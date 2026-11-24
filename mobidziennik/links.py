@@ -1,8 +1,6 @@
-"""Signed, expiring download links for saved attachments (HTTP transport only)."""
-
 import hashlib
 import hmac
-from collections.abc import Awaitable, Callable
+from collections.abc import Callable
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -28,8 +26,9 @@ def file_link(public_url: str, api_key: str, name: str, now: datetime) -> tuple[
 
 def file_route(
     api_key: str, files_dir: Path, clock: Callable[[], datetime]
-) -> Callable[[Request], Awaitable[Response]]:
-    async def download(request: Request) -> Response:
+) -> Callable[[Request], Response]:
+    # Not async: Starlette runs it in a worker thread, so the file checks may block.
+    def download(request: Request) -> Response:
         name = request.path_params["name"]
         expires = request.query_params.get("exp", "")
         sig = request.query_params.get("sig", "")

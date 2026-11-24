@@ -1,5 +1,3 @@
-"""tools/live_check.py against sanitized fixtures; never a real account or MOBI_* variables."""
-
 import asyncio
 from datetime import UTC, datetime
 from pathlib import Path

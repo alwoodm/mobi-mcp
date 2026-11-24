@@ -1,10 +1,3 @@
-"""OAuth provider for the HTTP transport: one API key is the only login (ADR-0004).
-
-Clients and tokens live in the store, so a restart keeps claude.ai signed in. Only the
-SHA-256 of a token or code is stored. Pending sign-ins stay in memory: a restart only
-means opening the sign-in link again.
-"""
-
 import hashlib
 import hmac
 import logging
@@ -149,7 +142,7 @@ class ApiKeyProvider(
         client = await self.get_client(pending.client_id)
         try:
             if client is None:
-                raise InvalidRedirectUriError("client is gone")
+                raise InvalidRedirectUriError("client is gone")  # noqa: TRY301
             client.validate_redirect_uri(pending.params.redirect_uri)
         except InvalidRedirectUriError:
             del self.pending[request_id]
@@ -255,7 +248,9 @@ class ApiKeyProvider(
         )
 
     async def exchange_authorization_code(
-        self, client: OAuthClientInformationFull, authorization_code: AuthorizationCode
+        self,
+        client: OAuthClientInformationFull,  # noqa: ARG002 - the SDK interface passes it
+        authorization_code: AuthorizationCode,
     ) -> OAuthToken:
         # Delete first: of two parallel requests with one code, only one gets tokens.
         if not self.store.take_oauth_token(_hash(authorization_code.code), "code", self.clock()):
@@ -276,7 +271,10 @@ class ApiKeyProvider(
         )
 
     async def exchange_refresh_token(
-        self, client: OAuthClientInformationFull, refresh_token: RefreshToken, scopes: list[str]
+        self,
+        client: OAuthClientInformationFull,  # noqa: ARG002 - the SDK interface passes it
+        refresh_token: RefreshToken,
+        scopes: list[str],
     ) -> OAuthToken:
         if not self.store.take_oauth_token(_hash(refresh_token.token), "refresh", self.clock()):
             raise TokenError("invalid_grant", "refresh token does not exist")

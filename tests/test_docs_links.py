@@ -1,5 +1,3 @@
-"""Every relative link in the user docs must point at an existing file."""
-
 import re
 from pathlib import Path
 

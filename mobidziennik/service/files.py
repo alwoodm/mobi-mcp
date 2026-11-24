@@ -1,5 +1,3 @@
-"""The file library."""
-
 from ..errors import MobiError
 from ..models import Attachment
 from ..parsers.files import parse_file_library

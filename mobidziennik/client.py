@@ -1,5 +1,3 @@
-"""HTTP session for one mobiDziennik account, locked to the school origin."""
-
 import math
 import threading
 import time

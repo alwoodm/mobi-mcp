@@ -1,5 +1,3 @@
-"""Grades and final grades."""
-
 from collections.abc import Callable
 
 from pydantic import BaseModel

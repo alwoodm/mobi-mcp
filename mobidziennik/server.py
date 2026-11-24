@@ -1,5 +1,3 @@
-"""MCP server: tool definitions and transports."""
-
 import argparse
 from collections.abc import AsyncGenerator, Callable
 from contextlib import asynccontextmanager
@@ -844,7 +842,7 @@ def http_app(
                 f"Download link, no sign-in needed, valid until {until:%Y-%m-%d %H:%M} UTC: {url}"
             )
 
-        global link_for
+        global link_for  # noqa: PLW0603 - set once, when the HTTP app is built
         link_for = link_line
         # No token on this route: the signature in the link is the permission.
         routes.append(Route("/files/{name}", file_route(api_key, folder, clock)))

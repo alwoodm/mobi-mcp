@@ -1,5 +1,3 @@
-"""Settings read from environment variables."""
-
 import os
 from collections.abc import Mapping
 from dataclasses import dataclass, field

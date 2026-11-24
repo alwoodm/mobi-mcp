@@ -1,5 +1,3 @@
-"""Synthetic-only tests for tools/sanitize_fixtures.py. No real page is read here."""
-
 import re
 
 import pytest

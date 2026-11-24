@@ -1,9 +1,3 @@
-"""Read-only REST API mounted at /api/v1: the service models as JSON, with the MCP tools' filters.
-
-Endpoints are plain `def`, so FastAPI runs them in the worker threads the MCP SDK also uses for
-the tools; both share `server.service()`, its session and its store.
-"""
-
 from datetime import datetime
 from importlib.metadata import version
 from typing import Annotated, Any

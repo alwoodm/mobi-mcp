@@ -1,5 +1,3 @@
-"""Behavior notes."""
-
 from ..models import BehaviorEntry
 from ..parsers.behavior import parse_behavior
 from .core import TTL, Cached, ServiceCore

@@ -1,5 +1,3 @@
-"""Behavior rows."""
-
 from datetime import date
 from typing import get_args
 

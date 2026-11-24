@@ -22,8 +22,8 @@ class ModelTests(unittest.TestCase):
         grade = self.grade(
             **normalize_details(["Wartość oceny: 0", "Waga: (0)", "Liczona do średniej: nie"])
         )
-        self.assertEqual(grade.numeric_value, Decimal("0"))
-        self.assertEqual(grade.weight, Decimal("0"))
+        self.assertEqual(grade.numeric_value, Decimal(0))
+        self.assertEqual(grade.weight, Decimal(0))
         self.assertIs(grade.counts_toward_average, False)
         self.assertIsNone(self.grade().numeric_value)
 
@@ -39,7 +39,7 @@ class ModelTests(unittest.TestCase):
             )
         )
         self.assertEqual(grade.numeric_value, Decimal("2.75"))
-        self.assertEqual(grade.weight, Decimal("4"))
+        self.assertEqual(grade.weight, Decimal(4))
         self.assertEqual(grade.entered_at.utcoffset().total_seconds(), 7200)
         self.assertEqual(str(grade.lesson_date), "2026-10-05")
         self.assertEqual(Grade.model_validate_json(grade.model_dump_json()), grade)

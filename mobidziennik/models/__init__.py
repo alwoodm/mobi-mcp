@@ -1,5 +1,3 @@
-"""Public model imports. Non-grade domain contracts are provisional."""
-
 from .attendance import AttendanceCount, AttendanceRecord, AttendanceStatus, AttendanceSummary
 from .common import (
     AllDayPeriod,

@@ -1,5 +1,3 @@
-"""Signed download links for saved attachments."""
-
 import asyncio
 from datetime import UTC, datetime, timedelta
 from pathlib import Path

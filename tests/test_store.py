@@ -1,4 +1,3 @@
-import os
 import sqlite3
 import stat
 import sys
@@ -46,7 +45,7 @@ def test_times_are_stored_as_utc(store: Store) -> None:
 
 def test_naive_time_is_rejected(store: Store) -> None:
     with pytest.raises(ValueError, match="timezone"):
-        store.save_snapshot("grades", "all", "{}", datetime(2026, 11, 23))
+        store.save_snapshot("grades", "all", "{}", datetime(2026, 11, 23))  # noqa: DTZ001
 
 
 def test_first_seen_is_kept_on_second_upsert(store: Store) -> None:
@@ -92,7 +91,7 @@ def test_file_is_created_with_mode_0600(tmp_path) -> None:
     path = tmp_path / "data" / "mobi.sqlite"
     store = Store(path)
     store.save_snapshot("grades", "all", "{}", T0)
-    assert stat.S_IMODE(os.stat(path).st_mode) == 0o600
+    assert stat.S_IMODE(path.stat().st_mode) == 0o600
     assert store._conn.execute("PRAGMA journal_mode").fetchone() == ("wal",)  # pyright: ignore[reportPrivateUsage]
     store.close()
 

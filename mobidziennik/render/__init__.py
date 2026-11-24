@@ -1,5 +1,3 @@
-"""Compact text rows, limits, the "N more" footer and input checks shared by list tools."""
-
 from .announcements import announcement_day, announcement_line
 from .attendance import (
     ATTENDANCE_KINDS,

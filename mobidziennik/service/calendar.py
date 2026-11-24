@@ -1,5 +1,3 @@
-"""Calendar."""
-
 from ..errors import UnknownId
 from ..models import CalendarEvent
 from ..parsers.calendar import parse_calendar, parse_calendar_array, parse_calendar_event

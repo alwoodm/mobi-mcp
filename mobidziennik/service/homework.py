@@ -1,5 +1,3 @@
-"""Homework (zadania domowe)."""
-
 from datetime import datetime
 from urllib.parse import parse_qsl, urlsplit
 

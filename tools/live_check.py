@@ -1,17 +1,3 @@
-"""Live acceptance run: every tool once against the real account. Not shipped, never in CI.
-
-Usage: uv run --env-file .env python tools/live_check.py [--message-id ID]
-
-Starts the server in-process with the MOBI_* settings, calls every tool once with default
-arguments and once with a narrowing filter, and writes data/live-check.md with counts only:
-pass or fail, characters, seconds, and the first 40 characters of an error. Tool output is
-never written or printed. get_message runs only for the one ID given, because opening a
-message marks it as read. Every request goes through ReadOnlyGuard, which refuses any write
-before it is sent. The store is a temporary folder, so the owner's data folder is untouched.
-Each default call passes refresh=True, so its time is a fetch from the school, not a read of
-what get_context or get_overview already stored; the narrowing call is served from the store.
-"""
-
 import argparse
 import asyncio
 import logging
@@ -152,7 +138,7 @@ async def calls(today: date, message_id: str | None) -> list[Row]:
                 text = "\n".join(c.text for c in result.content if isinstance(c, TextContent))
                 images = sum(1 for c in result.content if not isinstance(c, TextContent))
                 failed = bool(result.is_error)
-            except Exception as error:  # a protocol error is a failed call, not a crashed run
+            except Exception as error:  # noqa: BLE001 - a protocol error is a failed call
                 text, failed, images = f"{type(error).__name__}: {error}", True, 0
             seconds = time.perf_counter() - start
             ok, note = judge(text, failed, images)

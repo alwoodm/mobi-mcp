@@ -583,7 +583,7 @@ def test_detail_uses_stored_link_parameters(store: Store, clock: Clock) -> None:
     assert not any(path == HW_DETAIL for path, _ in session.calls)
     service.homework(True)
     session.calls.clear()
-    (task, *_), answers, _, _ = service.homework_detail("10191")
+    _, answers, _, _ = service.homework_detail("10191")
     assert session.calls == [(HW_DETAIL, "id_zadania=10191&o=zadaniadomowe&strona=1&uczen=10083")]
     assert len(answers) == 1
     service.homework_detail("10191")

@@ -1,5 +1,3 @@
-"""Downloading and reading attachments."""
-
 import hashlib
 import mimetypes
 import re

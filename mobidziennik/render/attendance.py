@@ -1,5 +1,3 @@
-"""Attendance rows."""
-
 from datetime import date, datetime
 from typing import get_args
 
@@ -29,7 +27,7 @@ def attendance_line(record: AttendanceRecord) -> str:
     key = record.source_ref.source_key if record.source_ref else "-"
     clock = f"{start:%H:%M}" if isinstance(start, datetime) else "-"
     status = record.attendance_status
-    return " | ".join((key, clock, record.lesson.subject.name, status.kind, status.label))
+    return f"{key} | {clock} | {record.lesson.subject.name} | {status.kind} | {status.label}"
 
 
 _PERIODS = {"Cały rok": "whole year", "I okres": "term 1, I okres", "II okres": "term 2, II okres"}

@@ -9,7 +9,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --frozen
-      - run: ./check.sh
+      - run: scripts/check.sh
   docker:
     runs-on: ubuntu-latest
     steps:

@@ -1,5 +1,3 @@
-"""Draft contracts for additional documented modules; no collectors yet."""
-
 from datetime import date
 from typing import Literal
 

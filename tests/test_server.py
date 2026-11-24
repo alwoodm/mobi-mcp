@@ -268,7 +268,7 @@ def test_attendance_shows_at_most_20_rows_and_a_footer() -> None:
 
 def test_attendance_newest_first_with_status_and_label() -> None:
     _, text = attendance(SEPT)
-    first = [line for line in text.splitlines() if ROW_DATE.match(line)][0]
+    first = next(line for line in text.splitlines() if ROW_DATE.match(line))
     assert first.startswith("2026-09-17|")
     assert first.count(" | ") == 4 and first.endswith("| present | obecność")
 
@@ -676,7 +676,7 @@ def test_no_download_request_is_made_by_listing(session: FakeSession) -> None:
 def test_removed_library_file_disappears_on_refresh(session: FakeSession) -> None:
     key = ("/dziennik/bazaplikow", "")
     page = PAGES[key]
-    row = re.search(r'<tr[^>]*rel="10240".*?</tr>', page, re.S)
+    row = re.search(r'<tr[^>]*rel="10240".*?</tr>', page, re.DOTALL)
     assert row
     PAGES[key] = page.replace(row.group(0), "")
     try:

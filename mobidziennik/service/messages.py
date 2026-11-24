@@ -1,5 +1,3 @@
-"""Messages (wiadomości)."""
-
 import re
 from datetime import date
 from urllib.parse import parse_qsl, urlsplit
@@ -129,7 +127,7 @@ class MessagesMixin(ServiceCore):
             ]
             return [message]
 
-        result = self._cached(
+        return self._cached(
             "message",
             f"folder={folder};id={id}",
             TTL["message"],
@@ -138,7 +136,6 @@ class MessagesMixin(ServiceCore):
             lambda _: f"{folder}|{id}",
             refresh=refresh,
         )
-        return result
 
     @staticmethod
     def _next_message_page(

@@ -1,5 +1,3 @@
-"""Message rows."""
-
 from ..models import (
     Message,
     MessageSummary,

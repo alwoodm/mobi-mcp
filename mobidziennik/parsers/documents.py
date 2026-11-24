@@ -1,5 +1,3 @@
-"""Text of downloaded attachments: PDF, DOCX and plain text. Pure: bytes in, text out."""
-
 import io
 import zipfile
 import zlib
@@ -20,7 +18,7 @@ def pdf_text(data: bytes) -> str:
     try:
         reader = PdfReader(io.BytesIO(data))
         return "\n\n".join(page.extract_text() for page in reader.pages).strip()
-    except Exception:  # pypdf raises many types on damaged or encrypted input
+    except Exception:  # noqa: BLE001 - pypdf raises many types on damaged or encrypted input
         raise MobiError(_UNREADABLE.format(kind="PDF (or it is password-protected)")) from None
 
 
@@ -42,7 +40,8 @@ def docx_text(data: bytes) -> str:
     if len(xml) > MAX_DOCX_XML or b"<!DOCTYPE" in xml:  # Word never writes a DTD
         raise unreadable
     try:
-        root = ElementTree.fromstring(xml)
+        # Python builds expat with its own limits on entity expansion.
+        root = ElementTree.fromstring(xml)  # noqa: S314
     except ElementTree.ParseError:
         raise unreadable from None
     return "\n".join(

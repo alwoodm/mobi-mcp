@@ -63,7 +63,7 @@ def test_date_range_errors_say_what_to_change() -> None:
 
 def test_pick_matches_case_insensitively_and_lists_valid_values() -> None:
     assert pick("MATEMATYKA", ["fizyka", "matematyka"], "subject") == "matematyka"
-    with pytest.raises(ToolInputError, match='Unknown subject "matma".*fizyka, matematyka'):
+    with pytest.raises(ToolInputError, match=r'Unknown subject "matma".*fizyka, matematyka'):
         pick("matma", ["matematyka", "fizyka"], "subject")
 
 

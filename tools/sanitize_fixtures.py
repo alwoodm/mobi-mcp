@@ -1,14 +1,3 @@
-"""Write sanitized HTML fixtures from saved pages (private-export/pages/*.json).
-
-Not part of the package. Usage: uv run python tools/sanitize_fixtures.py
-
-Text is replaced unless it is on the keep list (UI labels, subject names, dates,
-numbers, grade marks). Replacements are deterministic and consistent: the same
-original always gets the same placeholder (Osoba7, Tekst12, plik3.pdf) and the
-same numeric ID always maps to the same new ID. A leak check runs before anything
-is written and never prints the leaked value.
-"""
-
 import argparse
 import json
 import re
@@ -180,7 +169,7 @@ LIGHT = set(" \t\r\n\xa0.,'’-–")
 IDENT = re.compile(r"(?!.*(?<![A-Za-z])[A-Z][a-z]{2})[A-Za-z0-9_\-.:\[\]#]*")
 LOWER_IDENT = re.compile(r"[a-z0-9_\-.:/]*")
 RANDOM_TOKEN = re.compile(r"(?=.*\d)(?=.*[A-Za-z])[A-Za-z0-9+/=_\-]{20,}")
-SECRET_ATTR = re.compile(r"token|csrf|nonce|hash|secret|session|signature", re.I)
+SECRET_ATTR = re.compile(r"token|csrf|nonce|hash|secret|session|signature", re.IGNORECASE)
 URL_ATTRS = {
     "href",
     "src",
@@ -301,7 +290,7 @@ class Sanitizer:
         self.tokens = re.compile(
             rf"(?P<email>{EMAIL})|(?P<url>{URL})|(?P<phone>{PHONE})|(?P<keep>{self.keep_re.pattern})"
             rf"|(?P<num>{NUMBER})|(?P<word>{WORD.pattern})|(?P<other>.)",
-            re.S,
+            re.DOTALL,
         )
         self.subjects = set(keep)
         self.reserved: set[str] = set()
@@ -361,8 +350,8 @@ class Sanitizer:
         return self._placeholder(self.emails, email.lower(), "osoba{}@example.invalid")
 
     def _hosts(self, value: str) -> str:
-        value = re.sub(re.escape(self.host), "school.example", value, flags=re.I)
-        return re.sub(re.escape(self.token), "school", value, flags=re.I)
+        value = re.sub(re.escape(self.host), "school.example", value, flags=re.IGNORECASE)
+        return re.sub(re.escape(self.token), "school", value, flags=re.IGNORECASE)
 
     # Text -------------------------------------------------------------------
 

@@ -1,5 +1,3 @@
-"""Normalize explicit source values; retain original strings in Grade.details."""
-
 import re
 from datetime import date, datetime
 from typing import Any

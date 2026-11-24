@@ -1,5 +1,3 @@
-"""Timetable and substitutions."""
-
 from datetime import date, timedelta
 
 from ..errors import MobiError

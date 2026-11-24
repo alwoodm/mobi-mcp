@@ -1,5 +1,3 @@
-"""Shared contracts. Unknown facts remain None; identities are scoped."""
-
 from datetime import date
 from decimal import Decimal
 from typing import Annotated, Literal

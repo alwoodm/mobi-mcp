@@ -148,7 +148,7 @@ Usunięcie: `docker compose down -v`.
 [decyzje](docs/adr/README.md) ·
 [plan rozwoju](docs/roadmap.md)
 
-Przed zmianą kodu: `uv sync && ./check.sh`.
+Przed zmianą kodu: `uv sync && scripts/check.sh`.
 
 ## Licencja
 

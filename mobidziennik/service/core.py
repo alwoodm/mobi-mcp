@@ -1,5 +1,3 @@
-"""Shared service core: the cache-or-fetch step, TTLs and helpers."""
-
 from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
@@ -42,7 +40,7 @@ def once[T](fetch: Callable[[], T]) -> Callable[[], T]:
         if not outcome:
             try:
                 outcome.append(fetch())
-            except Exception as error:
+            except Exception as error:  # noqa: BLE001 - kept and raised again by the caller
                 outcome.append(error)
         result = outcome[0]
         if isinstance(result, Exception):

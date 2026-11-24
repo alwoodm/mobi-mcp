@@ -1,5 +1,3 @@
-"""The student, school and current term."""
-
 from collections.abc import Callable
 from contextlib import suppress
 

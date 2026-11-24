@@ -1,5 +1,3 @@
-"""Exams (sprawdziany)."""
-
 from ..models import Assessment
 from ..parsers.exams import parse_exams
 from .core import TTL, Cached, ServiceCore

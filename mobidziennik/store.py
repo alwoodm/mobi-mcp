@@ -1,5 +1,3 @@
-"""Generic SQLite store: cached snapshots, first-seen records, small meta values (ADR-0002)."""
-
 import sqlite3
 import threading
 import time

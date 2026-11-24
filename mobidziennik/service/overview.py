@@ -1,5 +1,3 @@
-"""State the overview tool reads: the cut-off time and new grades."""
-
 from datetime import datetime, timedelta
 
 from ..models import Grade

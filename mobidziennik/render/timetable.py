@@ -1,5 +1,3 @@
-"""Timetable and substitution rows."""
-
 from collections.abc import Iterable
 from datetime import date, datetime
 

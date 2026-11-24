@@ -1,5 +1,3 @@
-"""Grade rows."""
-
 from datetime import date
 
 from ..models import (

@@ -1,5 +1,3 @@
-"""Announcements."""
-
 from ..models import Announcement
 from ..parsers.announcements import parse_announcements
 from .core import TTL, Cached, ServiceCore

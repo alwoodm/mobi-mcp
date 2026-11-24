@@ -1,5 +1,3 @@
-"""Exam rows."""
-
 from datetime import date, datetime
 
 from ..models import (

@@ -1,5 +1,3 @@
-"""Limits, the "N more" footer, input checks and text helpers shared by every section."""
-
 from collections.abc import Iterable
 from datetime import date, datetime
 
