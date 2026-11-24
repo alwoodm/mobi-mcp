@@ -119,6 +119,10 @@ claude mcp add mobi -- uv run --directory "$PWD" --env-file .env mobi-mcp --tran
 
 Filtry i format odpowiedzi: [docs/tools.md](docs/tools.md).
 
+`download_attachment` zwraca link do pobrania pliku. Link działa bez logowania
+przez 7 dni, więc traktuj go jak hasło do tego pliku. Zmiana `MOBI_API_KEY`
+unieważnia wszystkie linki.
+
 ## Dane
 
 Wyniki, tokeny klientów (zahaszowane) i pobrane załączniki leżą w wolumenie

@@ -38,6 +38,7 @@ from . import render
 from .auth import ApiKeyProvider
 from .config import Settings, validate_http_settings
 from .errors import MobiError
+from .links import file_link, file_route
 from .models import (
     Announcement,
     Assessment,
@@ -56,6 +57,8 @@ from .models import (
 from .service import Cached, NoSuchWeek, Service, open_service
 
 mcp = MCPServer("mobi-mcp")
+# Set by http_app: the download link line for a saved file. None over stdio.
+link_for: Callable[[Path], str] | None = None
 READ_ONLY = ToolAnnotations(read_only_hint=True)
 
 Subject = Annotated[
@@ -753,10 +756,12 @@ AttachmentId = Annotated[
 @mcp.tool(annotations=READ_ONLY, structured_output=False)
 @_school_errors
 def download_attachment(id: AttachmentId) -> str:
-    """Download one attachment (załącznik) into the local data folder and return its path,
-    size and content type. A file downloaded before is reused, not fetched again."""
+    """Download one attachment (załącznik) and return its size, content type and where to get
+    it: over HTTP a download link that works without sign-in for 7 days (give it to the user,
+    or fetch it yourself), over stdio the local path. A file downloaded before is reused."""
     path, file = service().attachment_bytes(id)
-    return f"{render.attachment_line(id, file)}\nSaved to {path.resolve()}"
+    where = link_for(path) if link_for else f"Saved to {path.resolve()}"
+    return f"{render.attachment_line(id, file)}\n{where}"
 
 
 @mcp.tool(annotations=READ_ONLY, structured_output=False)
@@ -773,7 +778,7 @@ def read_attachment(
     if isinstance(content, bytes):
         return [header, Image(data=content, format=(file.media_type or "").split("/")[-1])]
     if content is None:
-        return f"{header}\nThis file cannot be shown here. Use download_attachment to save it."
+        return f"{header}\nThis file cannot be shown here. Use download_attachment to get it."
     if not content.strip():
         scan = file.media_type == "application/pdf"
         return f"{header}\n" + (
@@ -789,6 +794,7 @@ def http_app(
     public_url: str,
     db: Path | str,
     clock: Callable[[], datetime] = lambda: datetime.now(UTC),
+    files_dir: Path | None = None,
 ) -> Starlette:
     """Streamable HTTP behind the SDK's OAuth endpoints; every /mcp and /api/v1 request needs
     a token."""
@@ -829,6 +835,19 @@ def http_app(
         Route("/mcp", RequireAuthMiddleware(inner, [], metadata)),
         Mount("/api/v1", RequireAuthMiddleware(api, [], metadata)),
     ]
+    if files_dir is not None:
+        folder = files_dir
+
+        def link_line(path: Path) -> str:
+            url, until = file_link(public_url, api_key, path.name, clock())
+            return (
+                f"Download link, no sign-in needed, valid until {until:%Y-%m-%d %H:%M} UTC: {url}"
+            )
+
+        global link_for
+        link_for = link_line
+        # No token on this route: the signature in the link is the permission.
+        routes.append(Route("/files/{name}", file_route(api_key, folder, clock)))
     backend = BearerAuthBackend(ProviderTokenVerifier(provider))
 
     @asynccontextmanager
@@ -869,7 +888,12 @@ def main() -> None:
         validate_http_settings(api_key, public_url)  # before the store creates any file
     except MobiError as error:
         raise SystemExit(str(error)) from None
-    app = http_app(api_key, public_url, settings.data_dir / "mobi.sqlite")
+    app = http_app(
+        api_key,
+        public_url,
+        settings.data_dir / "mobi.sqlite",
+        files_dir=settings.data_dir / "files",
+    )
     uvicorn.run(app, host=args.host, port=args.port)
 
 

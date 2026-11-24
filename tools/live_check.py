@@ -3,7 +3,7 @@
 Usage: uv run --env-file .env python tools/live_check.py [--message-id ID]
 
 Starts the server in-process with the MOBI_* settings, calls every tool once with default
-arguments and once with a narrowing filter, and writes plan/T21-result.md with counts only:
+arguments and once with a narrowing filter, and writes data/live-check.md with counts only:
 pass or fail, characters, seconds, and the first 40 characters of an error. Tool output is
 never written or printed. get_message runs only for the one ID given, because opening a
 message marks it as read. Every request goes through ReadOnlyGuard, which refuses any write
@@ -39,7 +39,7 @@ from mobidziennik.service import Service
 from mobidziennik.store import Store
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_LIMIT = 4000  # characters; a longer default output is a defect (task T21)
+DEFAULT_LIMIT = 4000  # characters; a longer default output is a defect
 ERROR_CHARS = 40
 NO_REFRESH = {"download_attachment", "read_attachment"}  # they keep the saved file
 TOOLS = (
@@ -239,7 +239,7 @@ def report(rows: list[Row], guard: ReadOnlyGuard) -> str:
         f"{detail} POST to /dziennik/ajaxkalendarzklasowy, no other write)"
     )
     lines = [
-        "# T21 live acceptance result",
+        "# Live acceptance result",
         "",
         f"Run {datetime.now(UTC):%Y-%m-%d %H:%M} UTC with mobi-mcp {version('mobi-mcp')}.",
         "Counts only: no tool output is stored here.",
@@ -271,11 +271,11 @@ def report(rows: list[Row], guard: ReadOnlyGuard) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Live acceptance run (task T21).")
+    parser = argparse.ArgumentParser(description="Live acceptance run against a real account.")
     parser.add_argument(
         "--message-id", help="The one message get_message opens; it becomes read on the server."
     )
-    parser.add_argument("--out", type=Path, default=ROOT / "plan" / "T21-result.md")
+    parser.add_argument("--out", type=Path, default=ROOT / "data" / "live-check.md")
     args = parser.parse_args(argv)
     logging.disable(logging.CRITICAL)  # library logs could quote page text
     try:
