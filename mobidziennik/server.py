@@ -6,15 +6,32 @@ from datetime import date, datetime, timedelta
 from functools import cache, wraps
 from importlib.metadata import version
 from typing import Annotated
+from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
+import uvicorn
 from mcp.server import MCPServer
+from mcp.server.auth.middleware.auth_context import AuthContextMiddleware
+from mcp.server.auth.middleware.bearer_auth import BearerAuthBackend, RequireAuthMiddleware
+from mcp.server.auth.provider import ProviderTokenVerifier
+from mcp.server.auth.routes import (
+    build_resource_metadata_url,
+    create_auth_routes,
+    create_protected_resource_routes,
+)
+from mcp.server.auth.settings import AuthSettings, ClientRegistrationOptions
 from mcp.server.mcpserver import Image
 from mcp.server.mcpserver.exceptions import ToolError
+from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import ToolAnnotations
 from pydantic import Field
+from starlette.applications import Starlette
+from starlette.middleware import Middleware
+from starlette.middleware.authentication import AuthenticationMiddleware
+from starlette.routing import Route
 
 from . import render
+from .auth import ApiKeyProvider
 from .config import Settings
 from .errors import MobiError
 from .service import NoSuchWeek, Service, open_service
@@ -654,6 +671,47 @@ def read_attachment(
     return f"{header}\n{render.cut(content, max_chars)}"
 
 
+def http_app(api_key: str, public_url: str) -> Starlette:
+    """Streamable HTTP behind the SDK's OAuth endpoints; every /mcp request needs a token."""
+    provider = ApiKeyProvider(api_key, public_url)
+    # AuthSettings keeps a path-less issuer without a trailing slash; clients compare it exactly.
+    urls = AuthSettings.model_validate(
+        {
+            "issuer_url": public_url,
+            "resource_server_url": f"{public_url}/mcp",
+            "validate_token_resource": False,  # this server issues tokens only for itself
+        }
+    )
+    issuer, resource = urls.issuer_url, urls.resource_server_url
+    assert resource is not None
+    local = ["127.0.0.1:*", "localhost:*", "[::1]:*"]
+    inner = mcp.streamable_http_app(
+        # The tunnel forwards the public Host header; claude.ai may send its Origin.
+        transport_security=TransportSecuritySettings(
+            enable_dns_rebinding_protection=True,
+            allowed_hosts=[*local, urlsplit(public_url).netloc],
+            allowed_origins=[*(f"http://{h}" for h in local), public_url, "https://claude.ai"],
+        )
+    )
+    routes = [
+        *create_auth_routes(
+            provider, issuer, client_registration_options=ClientRegistrationOptions(enabled=True)
+        ),
+        *create_protected_resource_routes(resource_url=resource, authorization_servers=[issuer]),
+        Route("/login", provider.login, methods=["GET", "POST"]),
+        Route("/mcp", RequireAuthMiddleware(inner, [], build_resource_metadata_url(resource))),
+    ]
+    backend = BearerAuthBackend(ProviderTokenVerifier(provider))
+    return Starlette(
+        routes=routes,
+        middleware=[
+            Middleware(AuthenticationMiddleware, backend=backend),
+            Middleware(AuthContextMiddleware),
+        ],
+        lifespan=inner.router.lifespan_context,  # bound to the manager `inner` was built with
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="mobiDziennik MCP server (read-only).")
     parser.add_argument("--transport", choices=["stdio", "http"], default="stdio")
@@ -662,8 +720,12 @@ def main() -> None:
     args = parser.parse_args()
     if args.transport == "stdio":
         mcp.run()
-    else:
-        mcp.run(transport="streamable-http", host=args.host, port=args.port)
+        return
+    settings = Settings.from_env()
+    if not settings.api_key or not settings.public_url:
+        raise SystemExit("For --transport http set MOBI_API_KEY and MOBI_PUBLIC_URL.")
+    app = http_app(settings.api_key, settings.public_url.rstrip("/"))
+    uvicorn.run(app, host=args.host, port=args.port)
 
 
 if __name__ == "__main__":

@@ -1,7 +1,8 @@
 # ADR-0004: stdio and HTTP; own OAuth with an API key as the login
 
-**Status:** accepted, 2026-11-23. The claude.ai connection is unproven until
-the spike in the build plan passes; the result is recorded here.
+**Status:** accepted, 2026-11-23. Spike, 2026-11-24: the SDK's OAuth endpoints
+with an API-key login page pass the full code flow with PKCE in automated tests,
+and claude.ai signed in and called tools through a Cloudflare tunnel.
 
 ## Decision
 
