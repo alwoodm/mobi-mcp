@@ -29,8 +29,8 @@ services:
     environment:
       MOBI_BASE_URL: https://twoja-szkola.mobidziennik.pl  # adres szkoły
       MOBI_LOGIN: twoj-login                               # konto ucznia
-      MOBI_PASSWORD: twoje-haslo
-      MOBI_API_KEY: wklej-wynik-openssl-rand-hex-32        # Twój klucz do serwera, min. 32 znaki
+      MOBI_PASSWORD: "twoje-haslo"
+      MOBI_API_KEY: "wklej-wynik-openssl-rand-hex-32"      # Twój klucz do serwera, min. 32 znaki
       MOBI_PUBLIC_URL: https://mobi.example                # publiczny adres HTTPS, bez ścieżki
     volumes:
       - mobi-data:/data

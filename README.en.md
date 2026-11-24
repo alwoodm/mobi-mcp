@@ -23,8 +23,8 @@ services:
     environment:
       MOBI_BASE_URL: https://your-school.mobidziennik.pl
       MOBI_LOGIN: your-login
-      MOBI_PASSWORD: your-password
-      MOBI_API_KEY: paste-the-output-of-openssl-rand-hex-32
+      MOBI_PASSWORD: "your-password"
+      MOBI_API_KEY: "paste-the-output-of-openssl-rand-hex-32"
       MOBI_PUBLIC_URL: https://mobi.example
     volumes:
       - mobi-data:/data
