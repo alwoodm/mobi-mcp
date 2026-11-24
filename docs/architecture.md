@@ -11,7 +11,7 @@ Decisions and their reasons are in [adr/](adr/). The tool contract is in
 ## Flow of one tool call
 
 ```
-MCP client (Claude Code, claude.ai)
+MCP client (Claude Code, claude.ai, …)
    │  stdio, or streamable HTTP with OAuth / API key
    ▼
 server.py     tool functions: validate filters, call the service, render rows
@@ -29,7 +29,7 @@ service/      one function per section: fresh snapshot in the store? use it.
 
 | Module | Responsibility | May import |
 |---|---|---|
-| `mobidziennik/models/` | Pydantic v2 models for every section (exists) | nothing internal |
+| `mobidziennik/models/` | Pydantic v2 models for every section | nothing internal |
 | `mobidziennik/parsers/` | Pure functions: HTML text to models, downloaded file bytes to text (`documents.py`, with `pypdf`). No network, no clock. | `models`, `normalization`, `errors` |
 | `mobidziennik/client.py` | `Session`: login, GET/POST, redirects locked to the school origin, re-login, request delay | `errors`, `config` |
 | `mobidziennik/store.py` | SQLite access through the standard library `sqlite3` | `models` |
@@ -51,11 +51,10 @@ created with mode `0600`.
 |---|---|---|
 | `snapshots` | section, scope key, fetch time, parsed result as JSON | cache with a time-to-live per section; stale fallback |
 | `records` | section, source ID, first seen, last seen, payload JSON | "what is new since…" in `get_overview`; history |
-| `oauth_clients`, `oauth_tokens` | registered MCP clients and issued tokens (hashed) | claude.ai stays connected across restarts |
+| `oauth_clients`, `oauth_tokens` | registered MCP clients and issued tokens (hashed) | clients stay signed in across restarts |
 
-This is a generic store, not the relational model in
-[sql-design.md](sql-design.md). That model stays the design for a later stage;
-see [ADR-0002](adr/0002-sqlite-store.md).
+This is a generic store, not a relational model of the school data; see
+[ADR-0002](adr/0002-sqlite-store.md).
 
 Downloaded attachments go to `$MOBI_DATA_DIR/files/`.
 

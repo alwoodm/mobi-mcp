@@ -20,8 +20,8 @@ the timetable, context and file list. `refresh=true` bypasses it.
 - First-seen times make "what is new" possible without a scheduler.
 - If the school server is down, the last result can still be served, marked
   as stale.
-- The full relational model in [sql-design.md](../sql-design.md) has about 30
-  tables. Building it before any tool exists would be design ahead of need.
+- A full relational model of the school data would need about 30 tables.
+  Building it before any tool exists would be design ahead of need.
 
 ## Cost
 

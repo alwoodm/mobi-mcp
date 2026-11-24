@@ -1,4 +1,4 @@
-# ADR-0007: Docker image, SemVer, private repository, disclaimer
+# ADR-0007: Docker image, SemVer, MIT licence, disclaimer
 
 **Status:** accepted, 2026-11-23
 
@@ -9,11 +9,9 @@
 - Versions follow SemVer, with a `CHANGELOG.md`. A changed tool name or
   removed filter is a breaking change.
 - Local stdio use runs from the repository with `uv`. No PyPI package yet.
-- The repository stays private until version 1 works.
+- The code is published under the MIT licence.
 - The README and the `get_context` tool carry a disclaimer: unofficial, not
   affiliated with WizjaNet, educational, for the user's own account only.
-- If the repository is published: MIT licence, and the fixtures are checked
-  again for personal data first.
 
 ## Why
 
@@ -26,5 +24,5 @@
 
 - The disclaimer does not change what the school's or the vendor's terms
   allow. Those terms have not been reviewed.
-- Fixtures stay in git history. Anything personal committed by mistake
-  requires a history rewrite before publication.
+- Test pages in `tests/fixtures/` come from a real account. A sanitizer
+  replaces every name, message and number before they are committed.

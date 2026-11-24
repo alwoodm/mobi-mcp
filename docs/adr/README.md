@@ -11,4 +11,4 @@ All were decided on 2026-11-23.
 | [0004](0004-transports-and-auth.md) | stdio and HTTP; own OAuth with an API key as the login |
 | [0005](0005-token-budget.md) | One tool per section, compact bounded output |
 | [0006](0006-python-and-tooling.md) | Python 3.14 and the tooling around it |
-| [0007](0007-distribution-and-legal.md) | Docker image, SemVer, private repository, disclaimer |
+| [0007](0007-distribution-and-legal.md) | Docker image, SemVer, MIT licence, disclaimer |

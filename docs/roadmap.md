@@ -1,11 +1,11 @@
 # Roadmap
 
-## Version 1 (in progress)
+## Version 1
 
 A read-only MCP server for one student account.
 
 1. Foundations: Python 3.14 project setup, checks in CI, a server that starts.
-2. Proof that claude.ai can connect through OAuth over a tunnel.
+2. Sign-in over HTTP: OAuth for remote clients, an API key for the rest.
 3. Sanitized test pages for every section.
 4. Session handling and the SQLite store.
 5. One tool per section, as listed in [tools.md](tools.md).
@@ -22,7 +22,7 @@ manual run against a real account from claude.ai.
 | Stage | What | Why it waits |
 |---|---|---|
 | REST API | Read-only JSON endpoints over the same service layer and models, with an OpenAPI description, so a website or app can use the parsers without MCP | Version 1 ships first; the service layer already returns typed models, so this is a thin layer |
-| History | Scheduled sync and the relational model from [sql-design.md](sql-design.md): grade changes over time, trends | Needs version 1 in use to see which questions matter |
+| History | Scheduled sync and a relational model: grade changes over time, trends | Needs version 1 in use to see which questions matter |
 | Parent accounts | Several children under one login | No test account yet |
 | Teacher accounts | Different pages and permissions | Needs a teacher willing to help |
 | Multi-account service | Many users, each with their own school login, and a web interface | Storing other people's school passwords is a separate security and legal project |

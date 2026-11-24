@@ -3,50 +3,50 @@
 [Polski](readme.md)
 
 A read-only [Model Context Protocol](https://modelcontextprotocol.io) server
-for mobiDziennik, a school register used in Poland. It lets an assistant such
-as Claude answer questions like "what are my grades in physics?" or "what
-changed in tomorrow's timetable?" from the user's own student account.
+for mobiDziennik, a school register used in Poland. It lets an AI assistant
+answer questions about grades, attendance, the timetable, messages and
+homework from **your own student account**.
 
-mobiDziennik has no public API. The server signs in like a browser, parses
-the HTML pages into validated models, saves the results in a local SQLite
-file, and exposes them as compact, filterable tools.
+> Unofficial and educational. Not affiliated with WizjaNet. Use it only with
+> your own account, and check your school's and the vendor's terms yourself.
 
-**Status:** version 0.1.0. The stdio and HTTP servers, all sections listed in
-[docs/tools.md](docs/tools.md), the Docker image and sign-in from claude.ai
-are built. It works with any MCP client: OAuth for clients that register
-themselves (such as claude.ai), or `MOBI_API_KEY` as a bearer header.
-Setup instructions are in the Polish [readme.md](readme.md). In short:
-download `compose.yaml` and `env.example` from the latest release (no clone
-needed; the image comes from `ghcr.io/alwoodm/mobi-mcp`), fill in `.env`, run
-`docker compose up -d`. Or, from a clone, `uv run mobi-mcp --transport stdio`.
-See the [roadmap](docs/roadmap.md) for what comes next.
+mobiDziennik has no public API. The server signs in like a browser, parses the
+HTML pages into typed models, caches them in a local SQLite file and exposes
+them as small, filterable tools.
 
-## Where to look
+## Quick start
+
+```sh
+mkdir mobi-mcp && cd mobi-mcp
+curl -fsSLO https://github.com/alwoodm/mobi-mcp/releases/latest/download/compose.yaml
+curl -fsSL -o .env https://github.com/alwoodm/mobi-mcp/releases/latest/download/env.example
+# fill in .env, then:
+docker compose up -d
+```
+
+The container publishes no port. Reach it at `http://mobi-mcp:8000` from a
+tunnel or reverse proxy on the same Docker network, then point any MCP client
+at `https://<your-address>/mcp`. Clients sign in through OAuth (the login page
+asks for `MOBI_API_KEY`) or send `Authorization: Bearer <MOBI_API_KEY>`.
+
+Full setup steps are in the Polish [readme.md](readme.md).
+
+## Limits
+
+- Read-only. One side effect: opening a message can mark it as read.
+- One student account per installation. No parent or teacher accounts.
+- No two-factor sign-in.
+
+## Documentation
 
 | Document | Content |
 |---|---|
-| [docs/architecture.md](docs/architecture.md) | Modules, data flow, storage, authentication |
-| [docs/tools.md](docs/tools.md) | The tools and the rules that keep their output small |
-| [docs/adr/](docs/adr/README.md) | Seven decisions with their reasons and costs |
-| [docs/roadmap.md](docs/roadmap.md) | Version 1 scope and what comes later |
+| [docs/tools.md](docs/tools.md) | The tools and their filters |
+| [docs/architecture.md](docs/architecture.md) | Modules, storage, authentication |
+| [docs/http-reference.md](docs/http-reference.md) | School pages the server reads, and what it never calls |
+| [docs/adr/](docs/adr/README.md) | Decisions with their reasons |
+| [docs/roadmap.md](docs/roadmap.md) | What comes later |
 
-The research notes on the school system's pages (`docs/http-reference.md`,
-`docs/extraction-recipes.md`, `docs/sql-design.md`) are in Polish.
+## Licence
 
-## Design choices in short
-
-- **Read-only.** No tool can change anything on the school account.
-- **Small answers.** Lists return 20 short rows by default; details are
-  fetched one record at a time.
-- **Saved locally.** Results are cached in SQLite, which also records when
-  each item was first seen, so "what is new" needs no scheduler.
-- **Two transports.** stdio for local use; HTTP with OAuth or a bearer key
-  for a home server reached by any remote MCP client.
-- **Tested without an account.** Parsers run against sanitized saved pages.
-
-## Disclaimer
-
-This is an unofficial, educational project. It is not affiliated with or
-endorsed by WizjaNet. Use it only with your own account. It makes no claim
-that this use is allowed by your school's or the vendor's terms; check that
-yourself.
+[MIT](LICENSE)
