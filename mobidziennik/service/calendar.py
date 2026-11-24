@@ -1,6 +1,6 @@
 """Calendar."""
 
-from ..errors import MobiError
+from ..errors import UnknownId
 from ..models import CalendarEvent
 from ..parsers.calendar import parse_calendar, parse_calendar_array, parse_calendar_event
 from .core import TTL, Cached, ServiceCore
@@ -46,7 +46,7 @@ class CalendarMixin(ServiceCore):
         """One event with its detail text; a form POST, because a GET returns an empty body."""
         payload = self._store.record("calendar", id)
         if payload is None:
-            raise MobiError(
+            raise UnknownId(
                 f"No calendar event {id!r} is known. Use list_calendar to find a valid ID."
             )
         listed = CalendarEvent.model_validate_json(payload)

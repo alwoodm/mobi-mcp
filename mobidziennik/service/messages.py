@@ -6,7 +6,7 @@ from urllib.parse import parse_qsl, urlsplit
 
 import httpx
 
-from ..errors import MobiError
+from ..errors import MobiError, UnknownId
 from ..models import (
     Message,
     MessageSummary,
@@ -97,7 +97,7 @@ class MessagesMixin(ServiceCore):
 
     def message(self, id: str, folder: str, refresh: bool = False) -> Cached[Message]:
         """One message with its body (treść); registers its attachments as `att:` IDs."""
-        not_found = MobiError(
+        not_found = UnknownId(
             f"No {folder} message {id!r}. Use list_messages to find a valid ID and folder."
         )
         if not id.isascii() or not id.isdigit():

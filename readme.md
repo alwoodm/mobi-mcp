@@ -83,6 +83,12 @@ claude mcp add --transport http mobi https://<twoj-adres>/mcp \
 
 Nazwy pól w pliku konfiguracyjnym różnią się między klientami.
 
+## REST API
+
+Te same dane jako JSON, tylko do odczytu, pod `https://<twoj-adres>/api/v1`
+(np. `/api/v1/grades`). Każde zapytanie wymaga nagłówka
+`Authorization: Bearer <MOBI_API_KEY>`. Endpointy: [docs/api.md](docs/api.md).
+
 ## Bez Dockera (stdio)
 
 Lokalnie, bez tunelu i bez klucza. Wymaga [uv](https://docs.astral.sh/uv/)
@@ -132,6 +138,7 @@ Usunięcie: `docker compose down -v`.
 
 [Architektura](docs/architecture.md) ·
 [narzędzia](docs/tools.md) ·
+[REST API](docs/api.md) ·
 [strony dziennika](docs/http-reference.md) ·
 [decyzje](docs/adr/README.md) ·
 [plan rozwoju](docs/roadmap.md)

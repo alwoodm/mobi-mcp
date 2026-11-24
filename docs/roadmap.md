@@ -13,6 +13,8 @@ A read-only MCP server for one student account.
 7. `get_overview` built on first-seen dates.
 8. Production authentication, Docker image, Compose file, versioned releases.
 9. Polish setup guide and a short English overview.
+10. A read-only REST API at `/api/v1` over the same service layer and models,
+    with an OpenAPI description ([api.md](api.md)).
 
 Version 1 is done when every tool passes its tests on sanitized pages and a
 manual run against a real account from claude.ai.
@@ -21,7 +23,6 @@ manual run against a real account from claude.ai.
 
 | Stage | What | Why it waits |
 |---|---|---|
-| REST API | Read-only JSON endpoints over the same service layer and models, with an OpenAPI description, so a website or app can use the parsers without MCP | Version 1 ships first; the service layer already returns typed models, so this is a thin layer |
 | History | Scheduled sync and a relational model: grade changes over time, trends | Needs version 1 in use to see which questions matter |
 | Parent accounts | Several children under one login | No test account yet |
 | Teacher accounts | Different pages and permissions | Needs a teacher willing to help |

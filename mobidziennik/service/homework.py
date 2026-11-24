@@ -3,7 +3,7 @@
 from datetime import datetime
 from urllib.parse import parse_qsl, urlsplit
 
-from ..errors import MobiError
+from ..errors import UnknownId
 from ..models import (
     Assignment,
     Attachment,
@@ -57,7 +57,7 @@ class HomeworkMixin(ServiceCore):
     ) -> tuple[list[Assignment], list[Submission], datetime, bool]:
         """One task with its answers; the request parameters come from the listed row's link."""
         payload = self._store.record("homework", id)
-        not_listed = MobiError(
+        not_listed = UnknownId(
             f"No homework {id!r} is known. Use list_homework (with include_archived for "
             "old tasks) to find a valid ID."
         )

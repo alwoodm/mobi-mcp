@@ -29,6 +29,9 @@ tunnel or reverse proxy on the same Docker network, then point any MCP client
 at `https://<your-address>/mcp`. Clients sign in through OAuth (the login page
 asks for `MOBI_API_KEY`) or send `Authorization: Bearer <MOBI_API_KEY>`.
 
+The same data is available as read-only JSON at `https://<your-address>/api/v1`
+with the same bearer token; see [docs/api.md](docs/api.md).
+
 Full setup steps are in the Polish [readme.md](readme.md).
 
 ## Limits
@@ -42,6 +45,7 @@ Full setup steps are in the Polish [readme.md](readme.md).
 | Document | Content |
 |---|---|
 | [docs/tools.md](docs/tools.md) | The tools and their filters |
+| [docs/api.md](docs/api.md) | The REST API endpoints |
 | [docs/architecture.md](docs/architecture.md) | Modules, storage, authentication |
 | [docs/http-reference.md](docs/http-reference.md) | School pages the server reads, and what it never calls |
 | [docs/adr/](docs/adr/README.md) | Decisions with their reasons |

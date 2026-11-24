@@ -5,7 +5,7 @@ mobi-mcp is a read-only MCP server for one student account on mobiDziennik
 read in a local SQLite file, and answers questions through MCP tools.
 
 Decisions and their reasons are in [adr/](adr/). The tool contract is in
-[tools.md](tools.md). What is planned and what is not is in
+[tools.md](tools.md), the REST API in [api.md](api.md). What is planned and what is not is in
 [roadmap.md](roadmap.md).
 
 ## Flow of one tool call
@@ -35,7 +35,8 @@ service/      one function per section: fresh snapshot in the store? use it.
 | `mobidziennik/store.py` | SQLite access through the standard library `sqlite3` | `models` |
 | `mobidziennik/service/` | `core.py` (cache-or-fetch, TTLs) plus one module per section; the only place that joins client, parsers and store | all of the above |
 | `mobidziennik/render/` | `common.py` (limits, the "N more" footer, input checks) plus one module per section for its rows; `render/__init__.py` re-exports all | `models` |
-| `mobidziennik/server.py` | `MCPServer`, tool definitions, transports | `service`, `render`, `auth`, `config`, `errors` |
+| `mobidziennik/server.py` | `MCPServer`, tool definitions with their `find_*` filter functions, transports | `service`, `render`, `models`, `auth`, `config`, `errors`, `api` (inside `http_app` only) |
+| `mobidziennik/api.py` | FastAPI app for `/api/v1`: GET endpoints over the `find_*` functions | `server`, `render`, `models`, `service`, `errors` |
 | `mobidziennik/auth.py` | OAuth provider and API-key check for HTTP | `store`, `config` |
 | `mobidziennik/config.py` | Settings read from environment variables | nothing internal |
 
@@ -78,6 +79,15 @@ Downloaded attachments go to `$MOBI_DATA_DIR/files/`.
   endpoints; the login page asks for `MOBI_API_KEY`. Any other client may
   send `MOBI_API_KEY` directly as the bearer token.
 
+## REST API
+
+The HTTP transport also mounts a FastAPI app at `/api/v1`
+([api.md](api.md), [ADR-0008](adr/0008-rest-api.md)). It sits behind the same
+bearer check as `/mcp`, answers GET only, and returns the service models as
+JSON with `as_of` and `stale`. Each endpoint calls the same `find_*` function
+as its tool, on the same `Service`, in a worker thread as the tools run.
+Source errors become `502`, unknown IDs `404`, bad filters `400`.
+
 ## Rules that hold everywhere
 
 1. Read-only. No tool sends a form that changes anything, and the operations
@@ -90,5 +100,5 @@ Downloaded attachments go to `$MOBI_DATA_DIR/files/`.
 
 ## Stack
 
-Python 3.14, the official `mcp` SDK v2, HTTPX, Beautiful Soup, Pydantic v2, pypdf,
+Python 3.14, the official `mcp` SDK v2, FastAPI (REST API), HTTPX, Beautiful Soup, Pydantic v2, pypdf,
 `sqlite3`, `uv`, `ruff`, strict type checking, `pytest`, Docker.
