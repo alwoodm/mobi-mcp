@@ -1,0 +1,5 @@
+*
+!pyproject.toml
+!uv.lock
+!mobidziennik/
+**/__pycache__

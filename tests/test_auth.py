@@ -8,6 +8,7 @@ import sys
 from collections.abc import Awaitable, Callable, Iterator
 from contextlib import closing
 from datetime import UTC, datetime, timedelta
+from importlib.metadata import version
 from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlsplit
@@ -539,3 +540,12 @@ def test_http_startup_refuses_short_or_missing_api_key(
 @pytest.mark.parametrize("public", ["http://127.0.0.1:8000", "http://localhost:8000"])
 def test_http_allows_plain_http_only_on_this_machine(public: str) -> None:
     server.http_app(KEY, public, ":memory:")
+
+
+def test_health_is_public_and_shows_only_ok_and_version() -> None:
+    async def check(http: httpx2.AsyncClient) -> None:
+        response = await http.get("/health")
+        assert response.status_code == 200
+        assert response.json() == {"status": "ok", "version": version("mobi-mcp")}
+
+    run(check)

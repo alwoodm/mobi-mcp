@@ -30,6 +30,8 @@ from pydantic import Field
 from starlette.applications import Starlette
 from starlette.middleware import Middleware
 from starlette.middleware.authentication import AuthenticationMiddleware
+from starlette.requests import Request
+from starlette.responses import JSONResponse
 from starlette.routing import Route
 
 from . import render
@@ -709,6 +711,7 @@ def http_app(
             revocation_options=RevocationOptions(enabled=True),
         ),
         *create_protected_resource_routes(resource_url=resource, authorization_servers=[issuer]),
+        Route("/health", health),
         Route("/login", provider.login, methods=["GET", "POST"]),
         Route("/mcp", RequireAuthMiddleware(inner, [], build_resource_metadata_url(resource))),
     ]
@@ -730,6 +733,11 @@ def http_app(
         ],
         lifespan=lifespan,
     )
+
+
+async def health(_: Request) -> JSONResponse:
+    """Unauthenticated liveness probe for Docker: no account data."""
+    return JSONResponse({"status": "ok", "version": version("mobi-mcp")})
 
 
 def main() -> None:
