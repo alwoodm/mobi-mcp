@@ -3,6 +3,13 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.2.2] - 2026-11-25
+
+### Added
+- `list_grades` shows the numeric value of marks like `5-` and a weighted average per subject.
+- The server sends instructions that tell the assistant to pass on page links and to use the
+  register's values.
+
 ## [0.2.1] - 2026-11-25
 
 ### Added
