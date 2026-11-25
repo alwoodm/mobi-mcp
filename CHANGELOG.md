@@ -3,6 +3,19 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.2.1] - 2026-11-25
+
+### Added
+- `list_grades` shows what each grade is for and links the grades page; `get_message` links
+  the message.
+
+### Fixed
+- Attendance left out every Friday: the page keeps it in a second table.
+- A week with a day without lessons no longer fails with "unknown layout".
+
+### Changed
+- `get_attendance` reads up to 26 weeks in one call, up from 8.
+
 ## [0.2.0] - 2026-11-24
 
 ### Added
