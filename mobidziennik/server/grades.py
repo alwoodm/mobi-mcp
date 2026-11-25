@@ -10,6 +10,10 @@ from . import core
 from .core import READ_ONLY, From, Limit, Refresh, Subject, Term, To, mcp, school_errors
 
 GRADES_PAGE = "/dziennik/oceny"
+AVERAGE_NOTE = (
+    "Averages computed here from the register's values and weights; "
+    "marks without a value are skipped."
+)
 
 
 @mcp.tool(annotations=READ_ONLY, structured_output=False)
@@ -26,7 +30,9 @@ def list_grades(
     refresh: Refresh = False,
 ) -> str:
     """List grades (oceny), newest first: ID, date, subject, grade, weight, category,
-    what the grade is for (opis), teacher.
+    what the grade is for (opis), teacher. A mark like 5- also shows the register's numeric
+    value (wartość oceny), as (= 4.75).
+    Without from_ and to, a weighted average per subject follows the rows.
     With final_only, list the term's final grades (oceny klasyfikacyjne) instead."""
     limit = render.clamp_limit(limit)
     if final_only:
@@ -35,7 +41,10 @@ def list_grades(
         return render.rows(lines, len(lines), limit, fetched_at, stale, core.page(GRADES_PAGE))
     matching, fetched_at, stale = find_grades(subject, term, from_, to, refresh)
     lines = [render.grade_line(g) for g in matching[:limit]]
-    return render.rows(lines, len(matching), limit, fetched_at, stale, core.page(GRADES_PAGE))
+    notes = [core.page(GRADES_PAGE)]
+    if not (from_ or to):  # an average of part of a term would mislead
+        notes = [*render.average_lines(matching), AVERAGE_NOTE, *notes]
+    return render.rows(lines, len(matching), limit, fetched_at, stale, "\n".join(notes))
 
 
 # The find_* functions hold each tool's filters and order; the REST API (api.py) reuses them.

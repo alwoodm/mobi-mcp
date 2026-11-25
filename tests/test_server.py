@@ -10,7 +10,8 @@ import httpx
 import pytest
 from mcp import Client
 
-from mobidziennik import server
+from mobidziennik import render, server
+from mobidziennik.models import Grade
 from mobidziennik.server import core
 from mobidziennik.service import Service
 from mobidziennik.store import Store
@@ -175,7 +176,7 @@ def test_default_call_returns_at_most_20_rows() -> None:
 
 
 def test_default_call_fits_token_budget() -> None:
-    assert len(call({})[1]) < 2500
+    assert len(call({})[1]) < 3000
 
 
 def test_subject_filter_narrows_case_insensitively() -> None:
@@ -705,3 +706,31 @@ def test_grades_say_what_each_grade_is_for_and_link_the_page() -> None:
     assert not error and all(row.count(" | ") == 7 for row in rows)
     assert any(row.split(" | ")[6] != "-" for row in rows)
     assert text.splitlines()[-2].endswith(": https://school.example/dziennik/oceny")
+
+
+def test_grades_show_the_numeric_value_and_a_weighted_average() -> None:
+    _, text = call({"limit": 100})
+    rows = [line for line in text.splitlines() if ROW.match(line)]
+    assert any(re.search(r"\(= \d+(\.\d+)?\)", row.split(" | ")[3]) for row in rows)
+    assert re.search(
+        r"^Weighted averages \(grades counted\): .+ \d\.\d\d \(\d+\)", text, re.MULTILINE
+    )
+    _, dated = call({"from_": "2026-09-01"})
+    assert "Weighted average" not in dated
+
+
+def test_average_weighs_values_and_skips_grades_not_counted() -> None:
+    def grade(value: str, weight: str, **extra: Any) -> Grade:
+        fields = {"source_id": value + weight, "subject": "fizyka", "display_value": value}
+        fields |= {"numeric_value": value, "weight": weight, "is_struck_through": False}
+        return Grade(**{**fields, "context": "", **extra})
+
+    grades = [
+        grade("5", "3"),
+        grade("2", "1"),
+        grade("1", "9", counts_toward_average=False),
+        grade("1", "8", is_struck_through=True),
+        grade("1", "0"),
+        grade("0", "5"),
+    ]
+    assert render.average_lines(grades) == ["Weighted averages (grades counted): fizyka 4.25 (2)"]

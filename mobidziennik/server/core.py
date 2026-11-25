@@ -12,7 +12,15 @@ from ..config import Settings
 from ..errors import MobiError
 from ..service import Service, open_service
 
-mcp = MCPServer("mobi-mcp")
+mcp = MCPServer(
+    "mobi-mcp",
+    instructions=(
+        "Read-only access to one student's mobiDziennik school register. Some results end "
+        'with a "Page in mobiDziennik" line: give that link to the user when they ask where '
+        "to see something. Grades carry the numeric value and weight the register uses; "
+        "use them, and the weighted averages in list_grades, instead of guessing."
+    ),
+)
 # Set by http_app: the download link line for a saved file. None over stdio.
 link_for: Callable[[Path], str] | None = None
 READ_ONLY = ToolAnnotations(read_only_hint=True)

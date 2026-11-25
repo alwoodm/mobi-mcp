@@ -27,7 +27,7 @@ from .common import (
 )
 from .exams import exam_day, exam_line
 from .files import attachment_line, file_line
-from .grades import final_grade_line, grade_day, grade_line
+from .grades import average_lines, final_grade_line, grade_day, grade_line
 from .homework import homework, homework_day, homework_line, homework_sort_key
 from .messages import message, message_line
 from .timetable import (
@@ -53,6 +53,7 @@ __all__ = [
     "attendance_line",
     "attendance_sort_key",
     "attendance_summary_line",
+    "average_lines",
     "behavior_day",
     "behavior_line",
     "calendar_event",
