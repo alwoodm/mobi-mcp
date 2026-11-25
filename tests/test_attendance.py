@@ -50,7 +50,9 @@ def test_summary_of_one_subject_keeps_the_reported_percentage() -> None:
 
 def test_full_week_records() -> None:
     records = parse_attendance_week(page("tydzien-2026-09-14.html"))
-    assert len(records) == 28
+    assert len(records) == 34
+    # Friday sits in a second table on the page.
+    assert sum(r.lesson.period.start.weekday() == 4 for r in records) == 6
     first = records[0]
     assert first.source_ref is not None
     assert first.source_ref.source_key == "2026-09-14|0"
@@ -133,3 +135,17 @@ def test_live_attendance_summary_with_abbreviated_headers_parses() -> None:
     assert first.reported_percentage == Decimal("72.63") and first.reported_denominator == 369
     second = totals["II okres"]  # not started: the page reports 0 and no counts
     assert second.counts == [] and second.reported_denominator is None
+
+
+def test_day_without_lessons_is_one_wide_cell() -> None:
+    lesson = '<td><a class="info">1<span><strong>fizyka</strong> 08:00 - 08:45</span></a></td>'
+    html = (
+        '<div class="okienko_informacyjne">Legenda: <span>. obecność,</span></div>'
+        '<table id="obecnosci_tabela">'
+        '<tr><td></td><td rel="2026-08-31" colspan="2"></td><td rel="2026-09-01" colspan="2">'
+        f'</td></tr><tr><td></td><td colspan="2"></td>{lesson}{lesson}</tr>'
+        '<tr><td></td><td colspan="2"></td><td>.</td><td></td></tr></table>'
+    )
+    [record] = parse_attendance_week(html)
+    assert record.lesson.period.start.date() == date(2026, 9, 1)
+    assert record.lesson.subject.name == "fizyka"

@@ -26,11 +26,11 @@ descriptions are English with the Polish term beside it, for example
 |---|---|---|
 | `get_context` | none | Student, class, current term, subjects, teachers, available sections, disclaimer |
 | `get_overview` | `since` (default: last call or 7 days) | New grades, unread messages, upcoming exams and homework, today's substitutions |
-| `list_grades` (oceny) | `subject`, `term`, `from`, `to`, `final_only`, `limit` | Subject, grade, weight, category, date, teacher |
+| `list_grades` (oceny) | `subject`, `term`, `from`, `to`, `final_only`, `limit` | ID, date, subject, grade, weight, category, what the grade is for, teacher, page link |
 | `get_attendance` (frekwencja) | `from`, `to`, `subject`, `status`, `limit` | Summary percentages, then matching records |
 | `get_timetable` (plan lekcji) | `date` or `week`, `include_substitutions` (default true) | Lessons per day with substitutions marked |
 | `list_messages` (wiadomości) | `folder` (inbox, sent), `unread_only`, `sender`, `query`, `from`, `to`, `limit` | ID, date, sender, subject, unread flag, attachment count |
-| `get_message` | `id` | Full body and attachment IDs. Marks the message as read on the server. |
+| `get_message` | `id` | Full body, attachment IDs and a link to the message. Marks the message as read on the server. |
 | `list_homework` (zadania domowe) | `subject`, `due_from`, `due_to`, `include_archived`, `limit` | ID, subject, title, due date, status |
 | `get_homework` | `id` | Full task text, existing answers, attachment IDs |
 | `list_exams` (sprawdziany) | `subject`, `from`, `to`, `include_archived`, `limit` | Date, subject, kind, topic |

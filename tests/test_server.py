@@ -94,6 +94,8 @@ ROW_DATE = re.compile(r"^\d{4}-\d\d-\d\d\|")
 
 
 class FakeSession:
+    base_url = "https://school.example"
+
     def __init__(self) -> None:
         self.calls: list[tuple[str, str]] = []
 
@@ -262,7 +264,7 @@ def test_attendance_shows_at_most_20_rows_and_a_footer() -> None:
     lines = text.splitlines()
     assert not error and lines[0] == SUMMARY
     assert len([line for line in lines if ROW_DATE.match(line)]) == 20
-    assert "… 8 more. Narrow the filter or raise limit." in text
+    assert "… 14 more. Narrow the filter or raise limit." in text
     assert lines[-1].startswith("as of ")
     assert len(text) < 2500
 
@@ -270,14 +272,14 @@ def test_attendance_shows_at_most_20_rows_and_a_footer() -> None:
 def test_attendance_newest_first_with_status_and_label() -> None:
     _, text = attendance(SEPT)
     first = next(line for line in text.splitlines() if ROW_DATE.match(line))
-    assert first.startswith("2026-09-17|")
+    assert first.startswith("2026-09-18|")  # Friday, from the second table
     assert first.count(" | ") == 4 and first.endswith("| present | obecność")
 
 
 def test_attendance_status_filter_narrows_and_unknown_lists_valid() -> None:
     error, text = attendance({**SEPT, "status": "PRESENT"})
     rows = [line for line in text.splitlines() if ROW_DATE.match(line)]
-    assert not error and len(rows) == 7 and all("| present |" in r for r in rows)
+    assert not error and len(rows) == 13 and all("| present |" in r for r in rows)
     error, text = attendance({**SEPT, "status": "late"})
     assert not error and text.splitlines()[3] == "Nothing matches the filters."
     error, text = attendance({"status": "sick"})
@@ -300,9 +302,9 @@ def test_attendance_date_filter_is_inclusive_within_the_week() -> None:
     assert rows == [] or all(r.startswith("2026-09-15|") for r in rows)
 
 
-def test_range_over_8_weeks_is_rejected_with_hint_through_the_tool(session: FakeSession) -> None:
-    error, text = attendance({"from_": "2026-09-14", "to": "2026-12-31"})
-    assert error and "at most 8" in text and "Narrow from_ and to" in text
+def test_range_over_26_weeks_is_rejected_with_hint_through_the_tool(session: FakeSession) -> None:
+    error, text = attendance({"from_": "2026-09-14", "to": "2027-04-30"})
+    assert error and "at most 26" in text and "Narrow from_ and to" in text
     assert session.calls == []
 
 
@@ -497,10 +499,12 @@ def test_body_is_truncated_with_notice() -> None:
     assert f"… truncated, {full} more characters." in text
 
 
-def test_get_message_lists_attachment_ids_and_no_links() -> None:
+def test_get_message_lists_attachment_ids_and_only_the_page_link() -> None:
     error, text = call({"id": "10148"}, "get_message")
     assert not error and "att:message:inbox-10148:0" in text and "att:message:inbox-10148:3" in text
-    assert "zalacznik" not in text and "http://" not in text and "school.example" not in text
+    assert "zalacznik" not in text and "http://" not in text
+    page = "Page in mobiDziennik (sign-in needed): https://school.example/dziennik/wiadodebrana"
+    assert text.count("school.example") == 1 and f"{page}?id=10148" in text
     assert "truncated" not in text
 
 
@@ -693,3 +697,11 @@ def test_message_attachments_come_before_library(session: FakeSession) -> None:
     core.service().register_attachments("message", "z", [Attachment(filename="Note.pdf")])
     _, text = call({}, "list_files")
     assert text.index("att:message:z:0") < text.index("att:library:")
+
+
+def test_grades_say_what_each_grade_is_for_and_link_the_page() -> None:
+    error, text = call({"limit": 100})
+    rows = [line for line in text.splitlines() if ROW.match(line)]
+    assert not error and all(row.count(" | ") == 7 for row in rows)
+    assert any(row.split(" | ")[6] != "-" for row in rows)
+    assert text.splitlines()[-2].endswith(": https://school.example/dziennik/oceny")

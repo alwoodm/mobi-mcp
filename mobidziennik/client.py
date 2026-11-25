@@ -135,6 +135,10 @@ class Session:
     def close(self) -> None:
         self._client.close()
 
+    @property
+    def base_url(self) -> str:
+        return self._settings.base_url
+
     def get(self, path: str, params: Mapping[str, str] | None = None) -> str:
         return self._fetch("GET", path, params=params).text
 

@@ -25,7 +25,7 @@ def get_attendance(
 ) -> str:
     """Show attendance (frekwencja): first the summaries the school reports (whole year, then
     each term, okres), then lessons with a status mark, newest first. Without dates: the
-    current week, at most 8 weeks."""
+    current week, at most 26 weeks."""
     limit = render.clamp_limit(limit)
     chosen, (matching, fetched_at, stale) = find_attendance(subject, from_, to, status, refresh)
     lines = [render.attendance_line(r) for r in matching[:limit]]

@@ -140,20 +140,28 @@ def _legend(soup: BeautifulSoup) -> dict[str, str]:
 def parse_attendance_week(html: str) -> list[AttendanceRecord]:
     """Lessons of one week that carry a status mark; empty slots and future lessons are skipped."""
     soup = _soup(html)
-    table = soup.select_one("table#obecnosci_tabela")
-    rows = table.select("tr") if table else None
-    if rows is None or len(rows) != 3:
+    # The page splits the week into several tables with the same id (Monday to Thursday, then
+    # the rest), so every one of them is read.
+    tables = soup.select("table#obecnosci_tabela")
+    if not tables:
         raise MobiError(_LAYOUT.format("attendance"))
     legend = _legend(soup)
     days: list[date] = []
-    for head in rows[0].select(":scope > td")[1:]:
-        try:
-            day = date.fromisoformat(str(head.get("rel")))
-        except ValueError:
-            raise MobiError(_LAYOUT.format("attendance")) from None
-        days += [day] * _span(head)
-    slots = rows[1].select(":scope > td")[1:]
-    marks = rows[2].select(":scope > td")[1:]
+    slots: list[Tag] = []
+    marks: list[Tag] = []
+    for table in tables:
+        rows = table.select("tr")
+        if len(rows) != 3:
+            raise MobiError(_LAYOUT.format("attendance"))
+        for head in rows[0].select(":scope > td")[1:]:
+            try:
+                day = date.fromisoformat(str(head.get("rel")))
+            except ValueError:
+                raise MobiError(_LAYOUT.format("attendance")) from None
+            days += [day] * _span(head)
+        # A day without lessons is one wide cell: repeat it so the columns still line up.
+        slots += [cell for cell in rows[1].select(":scope > td")[1:] for _ in range(_span(cell))]
+        marks += [cell for cell in rows[2].select(":scope > td")[1:] for _ in range(_span(cell))]
     if not (len(days) == len(slots) == len(marks)):
         raise MobiError(_LAYOUT.format("attendance"))
     records: list[AttendanceRecord] = []

@@ -5,6 +5,7 @@ from pydantic import Field
 from .. import render
 from ..models import MessageSummary
 from ..service import Cached
+from ..service.messages import MESSAGE_BODY_PATHS
 from . import core
 from .core import READ_ONLY, From, Limit, Refresh, To, mcp, school_errors
 
@@ -86,5 +87,6 @@ def get_message(
     folder = render.pick(folder, ("inbox", "sent"), "folder")
     (message, *_), fetched_at, stale = core.service().message(id, folder, refresh)
     lines = render.message(id, message, max_chars)
+    lines.append(core.page(f"{MESSAGE_BODY_PATHS[folder]}?id={id}"))
     lines.append(render.freshness(fetched_at, stale))
     return "\n".join(lines)

@@ -157,7 +157,7 @@ def attendance(
     refresh: Refresh = False,
 ) -> AttendancePage:
     """Attendance (frekwencja): the school's summaries and the records, newest first.
-    Without dates: the current week, at most 8 weeks."""
+    Without dates: the current week, at most 26 weeks."""
     limit = render.clamp_limit(limit)
     chosen, found = find_attendance(subject, from_, to, status, refresh)
     return page(AttendancePage, found, limit, summaries=chosen)

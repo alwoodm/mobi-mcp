@@ -12,7 +12,7 @@ from ..parsers.attendance import (
 )
 from .core import TTL, Cached, ServiceCore
 
-MAX_ATTENDANCE_WEEKS = 8
+MAX_ATTENDANCE_WEEKS = 26  # one request per week not yet stored; a term is about 20
 
 
 class AttendanceMixin(ServiceCore):

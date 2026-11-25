@@ -21,6 +21,8 @@ GRADES = parse_grades((FIXTURES / "grades" / "mobile-oceny.html").read_text())
 
 
 class FakeSession:
+    base_url = "https://school.example"
+
     """Serves saved pages by path and query; counts requests."""
 
     def __init__(self, pages: Mapping[tuple[str, str], str]) -> None:
@@ -265,7 +267,7 @@ def test_attendance_fetches_pages_per_week(store: Store, clock: Clock) -> None:
     assert len(service.attendance_summary()[0]) == 3 * 21  # I okres, II okres, Cały rok
     assert len(store.records("attendance_summary")) == 3 * 21
     sept, _, _ = service.attendance_range(date(2026, 9, 16), date(2026, 9, 16))
-    assert len(sept) == 28
+    assert len(sept) == 34
     nov, _, _ = service.attendance_range(date(2026, 11, 9), date(2026, 11, 15))
     assert len(nov) == 13
     assert service.attendance_range(date(2026, 9, 14), date(2026, 9, 20))[0] == sept  # cached
@@ -276,17 +278,17 @@ def test_attendance_fetches_pages_per_week(store: Store, clock: Clock) -> None:
     ]
 
 
-def test_range_over_8_weeks_is_rejected_with_hint(store: Store, clock: Clock) -> None:
-    mondays = [date(2026, 9, 14) + timedelta(weeks=n) for n in range(9)]
+def test_range_over_26_weeks_is_rejected_with_hint(store: Store, clock: Clock) -> None:
+    mondays = [date(2026, 9, 14) + timedelta(weeks=n) for n in range(27)]
     session = FakeSession(
         {("/dziennik/frekwencja", f"data_poniedzialek={m}"): week_page(m) for m in mondays}
     )
     service = Service(session, store, clock)
-    with pytest.raises(MobiError, match=r"9 weeks.*at most 8.*Narrow from_ and to"):
+    with pytest.raises(MobiError, match=r"27 weeks.*at most 26.*Narrow from_ and to"):
         service.attendance_range(mondays[0], mondays[-1] + timedelta(days=6))
     assert session.calls == []
     assert service.attendance_range(mondays[0], mondays[-2] + timedelta(days=6))[0] == []
-    assert len(session.calls) == 8
+    assert len(session.calls) == 26
 
 
 def test_page_of_another_week_is_an_error(store: Store, clock: Clock) -> None:

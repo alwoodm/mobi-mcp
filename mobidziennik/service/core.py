@@ -64,6 +64,10 @@ class ServiceCore:
         self._clock = clock
         self._files = files_dir
 
+    def page_url(self, path: str) -> str:
+        """The address of a school page, for a person to open in a browser."""
+        return self._session.base_url + path
+
     def _cached[T: BaseModel](
         self,
         section: str,

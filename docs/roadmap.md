@@ -7,6 +7,8 @@
   over HTTP, Docker image, and a read-only REST API ([api.md](api.md)).
 - **0.2**: `download_attachment` returns a download link, so a remote
   assistant and the user can get the file itself.
+- **0.2.1**: attendance includes Fridays and days without lessons; grades say
+  what they are for; grades and messages link back to the register.
 
 ## Next
 
@@ -16,7 +18,7 @@ Problems seen in real use, most painful first:
 |---|---|
 | The first request after a long pause sometimes fails with "unknown layout" and works when repeated | Retry once, and save the unrecognized page for diagnosis |
 | Tasks inside a PDF as pictures are invisible; old `.doc` files cannot be read | Return PDF pages as images |
-| Answers carry no link back to the register | Add the record's address to messages, homework and events |
+| Only grades and messages link back to the register | Add the record's address to homework, exams and events |
 | Long lists are cut off by the client; averages must be worked out by hand | A per-subject grade summary and shorter rows |
 | Teachers appear twice, as "first last" and "last first" | One name form |
 | A substituted lesson does not show the original subject and teacher | Join the substitution into the timetable row |

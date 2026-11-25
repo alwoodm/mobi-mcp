@@ -34,6 +34,11 @@ def service() -> Service:
     return open_service(Settings.from_env())
 
 
+def page(path: str) -> str:
+    """The line that tells where a result can be seen in mobiDziennik."""
+    return f"Page in mobiDziennik (sign-in needed): {service().page_url(path)}"
+
+
 def school_errors[**P, R](call: Callable[P, R]) -> Callable[P, R]:
     """Turn source errors into tool errors the model can read."""
 
