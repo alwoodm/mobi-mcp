@@ -110,3 +110,19 @@ def test_sort_key_puts_upcoming_first_then_past_newest_first_then_undated() -> N
         date(2026, 11, 1),
         None,
     ]
+
+
+def test_file_sent_with_an_answer_is_an_attachment() -> None:
+    link = (
+        '<a class="link1" href="https://school.example/dziennik/wyslijzadanie/'
+        '?id_rozwiazania=10300&amp;uczen=10083&amp;zalacznik_rozwiazania=10400">a.py</a>'
+    )
+    html = page("zadanie.html")
+    marker = "<td>Załączniki:</td>\n<td>"
+    assert html.count(marker) == 2
+    head, _, tail = html.rpartition(marker)  # the last one belongs to the answer
+    _, answers = parse_homework_detail(head + marker + link + tail)
+    [file] = answers[-1].attachments or []
+    assert file.source_ref is not None and file.source_ref.source_key == (
+        "/dziennik/wyslijzadanie/?id_rozwiazania=10300&uczen=10083&zalacznik_rozwiazania=10400"
+    )

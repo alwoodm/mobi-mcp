@@ -4,7 +4,7 @@ from urllib.parse import parse_qsl, urlsplit
 from bs4 import BeautifulSoup, Tag
 from bs4.element import NavigableString
 
-from ..errors import MobiError
+from ..errors import MobiError, UnknownId
 from ..models import (
     Attachment,
     Message,
@@ -137,6 +137,12 @@ def parse_message(html: str) -> Message:
     logged_in(soup)
     body = soup.select_one("#content .wiadomosc_tresc")
     heading = soup.select_one("#content h1")
+    if body is None and soup.select_one("#content .stronnicowanie"):
+        # An ID the folder does not hold gets the message list back, with HTTP 200.
+        raise UnknownId(
+            "The school has no such message in this folder. "
+            "Use list_messages to find a valid ID and folder."
+        )
     if body is None or heading is None:
         raise MobiError(_BODY_LAYOUT)
     for icon in heading.select("a.info"):

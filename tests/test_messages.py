@@ -131,3 +131,8 @@ def test_recipients_table_with_a_changed_row_is_an_error() -> None:
     end = html.index("</td>", start) + 5
     with pytest.raises(MobiError, match="parser needs an update"):
         parse_message(html[:start] + html[end:])
+
+
+def test_list_page_instead_of_a_message_means_an_unknown_id() -> None:
+    with pytest.raises(MobiError, match="no such message in this folder"):
+        parse_message(page("odebrane-strona-1.html"))

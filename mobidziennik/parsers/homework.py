@@ -27,6 +27,10 @@ _SIZE = re.compile(r"\(([\d.]+) (B|KB|MB|GB)\)")
 _UNITS = {"B": 1, "KB": 1024, "MB": 1024**2, "GB": 1024**3}
 _DETAIL_PATH = "/dziennik/wyslijzadanie/"
 _ZONE = ZoneInfo("Europe/Warsaw")
+_ATTACHMENT_KEYS = (
+    ["id_zadania", "uczen", "zalacznik"],
+    ["id_rozwiazania", "uczen", "zalacznik_rozwiazania"],
+)
 
 
 def _day(value: str) -> date | None:
@@ -115,9 +119,10 @@ def _attachment(link: Tag) -> Attachment:
     parts = urlsplit(str(link.get("href", "")))
     query = parse_qsl(parts.query, keep_blank_values=True)
     # Exactly these keys, digits only: any other key may be a write variant.
+    # A file of the task, or a file the student sent with an answer.
     if (
         parts.path != _DETAIL_PATH
-        or sorted(k for k, _ in query) != ["id_zadania", "uczen", "zalacznik"]
+        or sorted(k for k, _ in query) not in _ATTACHMENT_KEYS
         or not all(_digits(v) for _, v in query)
     ):
         raise MobiError(_DETAIL_LAYOUT)
