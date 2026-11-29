@@ -204,3 +204,15 @@ def test_stores_opening_a_new_file_at_once_all_start(tmp_path) -> None:
     for thread in threads:
         thread.join()
     assert errors == []
+
+
+def test_old_clients_without_a_token_are_dropped_past_the_cap(
+    store: Store, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("mobidziennik.store.MAX_OAUTH_CLIENTS", 2)
+    store.save_oauth_client("signed-in", "{}", T0)
+    store.save_oauth_token("h", TokenRow("access", "signed-in", "", T0 + timedelta(hours=1)))
+    for n in range(4):
+        store.save_oauth_client(f"c{n}", "{}", T0 + timedelta(minutes=n + 1))
+    kept = [c for c in ("signed-in", "c0", "c1", "c2", "c3") if store.oauth_client(c)]
+    assert kept == ["signed-in", "c2", "c3"]

@@ -31,6 +31,7 @@ MIGRATIONS: tuple[tuple[str, ...], ...] = (
     ),
 )
 SCHEMA_VERSION = len(MIGRATIONS)
+MAX_OAUTH_CLIENTS = 100
 
 
 @dataclass(frozen=True)
@@ -166,6 +167,16 @@ class Store:
             self._conn.execute(
                 "INSERT OR REPLACE INTO oauth_clients VALUES (?, ?, ?)",
                 (client_id, metadata_json, _iso(now)),
+            )
+            # Registration needs no sign-in, so the table must not grow without bound:
+            # beyond the newest MAX_OAUTH_CLIENTS, a client without a token is dropped.
+            self._conn.execute(
+                """DELETE FROM oauth_clients
+                WHERE client_id NOT IN (SELECT client_id FROM oauth_tokens)
+                AND client_id NOT IN (
+                    SELECT client_id FROM oauth_clients
+                    ORDER BY created DESC, rowid DESC LIMIT ?)""",
+                (MAX_OAUTH_CLIENTS,),
             )
 
     def oauth_client(self, client_id: str) -> str | None:
