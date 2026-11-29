@@ -25,6 +25,32 @@ filterable tools.
 > Unofficial and educational. Not affiliated with WizjaNet. Use it only with
 > your own account, and check your school's and the vendor's terms yourself.
 
+## What is under the hood
+
+mobiDziennik offers no API, so this project reads a website built for people
+and turns it into something a program can rely on.
+
+- **Parsers that refuse to guess.** Each page has a pure parser, tested
+  against a saved and anonymised copy of the real page. A page that does not
+  look as expected is an error, never an empty list, so the assistant cannot
+  tell a student "no homework" by mistake.
+- **Read-only by construction.** The HTTP client sends requests only to the
+  school's address, refuses redirects elsewhere and allows a short, explicit
+  list of form posts. Tests cover each of these rules.
+- **Its own sign-in.** An OAuth 2.1 flow with PKCE for clients such as
+  claude.ai, hashed tokens, single-use codes, and signed, expiring download
+  links for attachments.
+- **Two interfaces, one core.** 17 MCP tools and a 14-endpoint REST API with
+  an OpenAPI description share the same filters and the same local SQLite
+  cache, which also serves the last known data when the school is down.
+- **Built to be maintained.** Python 3.14 with strict type checking, 400+
+  tests, linting, a CI pipeline, and a multi-architecture Docker image
+  published on every tagged release. Design choices are recorded as short
+  [decision records](docs/adr/README.md).
+
+It is in daily use on a real account. The [changelog](CHANGELOG.md) shows the
+bugs that real use found and how they were fixed.
+
 ## Good to know
 
 - **It changes nothing.** The server only reads. It sends no messages, hands
