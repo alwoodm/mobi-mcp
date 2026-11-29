@@ -78,6 +78,12 @@ Downloaded attachments go to `$MOBI_DATA_DIR/files/`.
   obtain one through the OAuth flow served by the MCP SDK's built-in
   endpoints; the login page asks for `MOBI_API_KEY`. Any other client may
   send `MOBI_API_KEY` directly as the bearer token.
+- **Limits on what needs no sign-in**: after 5 wrong keys the login page
+  refuses every attempt for 15 minutes. The count is shared, because there is
+  one user, so anyone who can reach the page can pause OAuth sign-in; issued
+  tokens and the direct key keep working. Client registration is open, as
+  OAuth clients need it; the store keeps the newest 100 clients plus every
+  client that holds a token.
 - **Download links**: `/files/<name>?exp=…&sig=…` needs no token. The link is
   signed with `MOBI_API_KEY` (HMAC-SHA256 over the file name and expiry) and
   works for 7 days; changing the key cancels every link. Files are always

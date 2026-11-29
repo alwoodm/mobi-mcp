@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 - `get_homework` failed with "unknown layout" on a task whose answer carries a file.
 - `get_message` with an ID the folder does not hold now says so, instead of "unknown layout".
+- Open client registration can no longer grow the database without bound: beyond the newest
+  100 clients, one that never signed in is dropped.
+
+### Changed
+- The English readme is a full translation; `SECURITY.md` describes reporting and known limits.
+- A release runs the checks before it publishes the image.
 
 ## [0.2.2] - 2026-11-25
 

@@ -102,7 +102,8 @@ def _is_login_page(response: httpx.Response, body: bytes | None = None) -> bool:
 class Session:
     """The one way to fetch from the school: lazy login, re-login on expiry, throttle."""
 
-    # shortcut: synchronous and serialized, one account; switch to an async client per account for multi-user.  # noqa: E501
+    # Limitation: synchronous and serialized, for one account. Several accounts would need
+    # an async client per account.
     def __init__(
         self,
         settings: Settings,

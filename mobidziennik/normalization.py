@@ -84,7 +84,7 @@ def normalize_details(details: list[str]) -> dict[str, Any]:
 
 _DATE = re.compile(r"(\d{1,2}) (\w+) (\d{4})")
 # Exam and message lists write "26 lis": the first three letters of the genitive.
-# shortcut: only lis, paź, wrz and gru were seen live; check others when a page shows them.
+# Limitation: only lis, paź, wrz and gru were seen live; check others when a page shows them.
 ANY_MONTHS = MONTHS | {name[:3]: number for name, number in MONTHS.items()}
 _CLOCK = re.compile(r"(\d{1,2}):(\d{2})(?::(\d{2}))?")
 _ZONE = ZoneInfo("Europe/Warsaw")

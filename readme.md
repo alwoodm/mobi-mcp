@@ -1,5 +1,7 @@
 # mobi-mcp
 
+[![Verify](https://github.com/alwoodm/mobi-mcp/actions/workflows/verify.yml/badge.svg)](https://github.com/alwoodm/mobi-mcp/actions/workflows/verify.yml)
+
 [English](README.en.md)
 
 Zapytaj swojego asystenta AI o szkołę, a on sam sprawdzi to w mobiDzienniku:
@@ -125,7 +127,7 @@ Nie musisz znać tych nazw: asystent sam wybiera właściwe narzędzie.
 |---|---|
 | `get_context` | uczeń, klasa, okres, przedmioty |
 | `get_overview` | co nowego od ostatniego razu |
-| `list_grades` | oceny |
+| `list_grades` | oceny i średnie ważone |
 | `get_attendance` | frekwencja |
 | `get_timetable` | plan lekcji i zastępstwa |
 | `list_messages`, `get_message` | wiadomości |
@@ -154,7 +156,8 @@ Usunięcie: `docker compose down -v`.
 | Objaw | Co zrobić |
 |---|---|
 | Błędne hasło | Popraw `.env` i uruchom ponownie. Serwer nie ponawia logowania, żeby nie zablokować konta. |
-| Błąd „unknown layout” | Dziennik zmienił wygląd strony. Zgłoś to w repozytorium, bez danych osobowych. |
+| Błąd „unknown layout” | Dziennik zmienił wygląd strony. [Zgłoś to](https://github.com/alwoodm/mobi-mcp/issues), bez danych osobowych. |
+| Strona logowania odrzuca dobry klucz | Po 5 błędnych kluczach logowanie przez OAuth jest wstrzymane na 15 minut dla wszystkich. Poczekaj. Nagłówek `Authorization` działa dalej. |
 | Napis `STALE` | Serwer szkoły nie odpowiada; widzisz ostatni zapis. Spróbuj później. |
 | Stare dane | Poproś asystenta o odświeżenie (`refresh=true`). |
 | Odpowiedź 421 | Nagłówek Host nie zgadza się z `MOBI_PUBLIC_URL`. |
@@ -169,6 +172,8 @@ Usunięcie: `docker compose down -v`.
 [plan rozwoju](docs/roadmap.md)
 
 Przed zmianą kodu: `uv sync && scripts/check.sh`.
+
+Błąd bezpieczeństwa zgłoś prywatnie: [SECURITY.md](SECURITY.md).
 
 ## Licencja
 

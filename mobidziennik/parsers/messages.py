@@ -126,7 +126,7 @@ def _attachment(link: Tag) -> Attachment:
             source_key=f"{parts.path}?{parts.query}",
         ),
         filename=text(link),
-        # shortcut: the page rounds sizes ("2.10 MB"), so the byte count is approximate.
+        # Limitation: the page rounds sizes ("2.10 MB"), so the byte count is approximate.
         size_bytes=round(float(shown[1]) * _UNITS[shown[2]]) if shown else None,
     )
 
