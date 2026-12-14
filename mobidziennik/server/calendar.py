@@ -6,6 +6,7 @@ from pydantic import Field
 from .. import render
 from ..models import CalendarEvent
 from ..service import Cached
+from ..service.calendar import CALENDAR_PATH
 from . import core
 from .core import READ_ONLY, From, Limit, Refresh, To, mcp, school_errors
 
@@ -24,7 +25,8 @@ def list_calendar(
     limit = render.clamp_limit(limit)
     matching, fetched_at, stale = find_calendar(from_, to, kind, refresh)
     lines = [render.calendar_line(e) for e in matching[:limit]]
-    return render.rows(lines, len(matching), limit, fetched_at, stale)
+    page = core.page(CALENDAR_PATH)
+    return render.rows(lines, len(matching), limit, fetched_at, stale, page)
 
 
 def find_calendar(
@@ -57,4 +59,5 @@ def get_calendar_event(
 ) -> str:
     """Show one calendar event (wydarzenie z kalendarza) with its full detail text."""
     (event, *_), fetched_at, stale = core.service().calendar_event(id, refresh)
-    return "\n".join([*render.calendar_event(event), render.freshness(fetched_at, stale)])
+    lines = [*render.calendar_event(event), core.page(CALENDAR_PATH)]
+    return "\n".join([*lines, render.freshness(fetched_at, stale)])

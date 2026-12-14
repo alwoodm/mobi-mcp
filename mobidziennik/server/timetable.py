@@ -25,7 +25,8 @@ def get_timetable(
     refresh: Refresh = False,
 ) -> str:
     """Show the timetable (plan lekcji): one row per lesson with number, time, subject, teacher,
-    room and a mark for a cancelled or substituted lesson (zastępstwo). Without arguments:
+    room and a mark for a cancelled or substituted lesson (zastępstwo), with the new teacher
+    and the lesson it replaces. Without arguments:
     today, or the next school day when today has no lessons."""
     (shown, fetched_at, stale), subs = find_timetable(date, week, include_substitutions, refresh)
     lines = [render.timetable_line(e, subs) for e in shown]

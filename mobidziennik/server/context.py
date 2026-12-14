@@ -54,7 +54,9 @@ def get_context(refresh: Refresh = False) -> str:
     except MobiError:
         pass  # the grades already name most teachers; the timetable only adds some
     if teachers:
-        lines.append("Teachers: " + ", ".join(sorted(teachers)))
+        # Grades say "first last", the timetable "last first": one person, one entry.
+        people = {frozenset(name.casefold().split()): name for name in sorted(teachers)}
+        lines.append("Teachers: " + ", ".join(sorted(people.values())))
     lines += ["Sections: " + "; ".join(SECTIONS), DISCLAIMER]
     if fetched_at:
         lines.append(render.freshness(fetched_at, stale))

@@ -197,6 +197,10 @@ def test_live_substitutions_rows_parse() -> None:
     marked = [e for e in entries if timetable_line(e, subs).split(" | ")[-1].startswith("subst")]
     assert [e.status_raw for e in marked] == ["zastępstwo"] * 4
     assert all(" | substitution: " in timetable_line(e, subs) for e in marked)
+    assert timetable_line(marked[0], subs).endswith(
+        " | substitution: Osoba53 J., instead of 4 Osoba18 - matematyka"
+    )
+    assert {e.status for e in marked} == {"substituted"}
 
 
 def test_substitution_rows_with_unknown_columns_raise() -> None:

@@ -17,10 +17,12 @@ _TIMES = re.compile(r"(\d\d):(\d\d) - (\d\d):(\d\d)")
 # "<class> - <teacher> (<room>)"; a cancelled lesson has only the class.
 _WHO = re.compile(r"^(?P<group>.+?)(?: - (?P<teacher>.+?))?(?: \((?P<room>[^)]*)\))?$")
 # Box class -> (raw status, model status). Unknown classes stay "unknown" with the class kept.
-_STATUS: dict[str, tuple[str, Literal["planned", "held", "cancelled", "unknown"]]] = {
+_STATUS: dict[
+    str, tuple[str, Literal["planned", "held", "cancelled", "substituted", "unknown"]]
+] = {
     "pz": ("plan", "planned"),
     "lo": ("odwołana", "cancelled"),
-    "lz": ("zastępstwo", "unknown"),
+    "lz": ("zastępstwo", "substituted"),
 }
 
 
@@ -185,6 +187,7 @@ def parse_substitutions(html: str) -> list[Substitution]:
                 period=TimedPeriod(
                     start=_clock(day, times[1], times[2]), end=_clock(day, times[3], times[4])
                 ),
+                planned_lesson=cells[1] or None,
                 replacement_teacher=NamedRef(name=teacher) if teacher else None,
                 replacement_room=cells[3] or None,
                 description=f"{cells[1]} ({cells[0]}) -> {subject}",
