@@ -8,12 +8,14 @@ from ..models import (
 
 
 def timetable_mark(entry: TimetableEntry, substitutions: Iterable[Substitution] = ()) -> str:
-    """cancelled, substitution (with the replacement when known) or - for a normal lesson."""
+    """cancelled, substitution (with the replacement and the planned lesson when known) or -
+    for a normal lesson."""
     key = entry.source_ref.source_key if entry.source_ref else None
     for sub in substitutions:
         if key and sub.lesson and sub.lesson.source_key == key:
             who = sub.replacement_teacher.name if sub.replacement_teacher else None
-            return f"substitution: {who}" if who else "substitution"
+            mark = f"substitution: {who}" if who else "substitution"
+            return f"{mark}, instead of {sub.planned_lesson}" if sub.planned_lesson else mark
     if entry.status == "cancelled":
         return "cancelled"
     return "substitution" if entry.status_raw == "zastępstwo" else "-"

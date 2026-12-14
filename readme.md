@@ -156,7 +156,7 @@ Usunięcie: `docker compose down -v`.
 | Objaw | Co zrobić |
 |---|---|
 | Błędne hasło | Popraw `.env` i uruchom ponownie. Serwer nie ponawia logowania, żeby nie zablokować konta. |
-| Błąd „unknown layout” | Dziennik zmienił wygląd strony. [Zgłoś to](https://github.com/alwoodm/mobi-mcp/issues), bez danych osobowych. |
+| Błąd „unknown layout” | Dziennik zmienił wygląd strony. [Zgłoś to](https://github.com/alwoodm/mobi-mcp/issues), bez danych osobowych. Serwer zapisuje taką stronę w folderze `unrecognized` w wolumenie danych; zawiera ona Twoje dane, więc nie wklejaj jej publicznie. |
 | Strona logowania odrzuca dobry klucz | Po 5 błędnych kluczach logowanie przez OAuth jest wstrzymane na 15 minut dla wszystkich. Poczekaj. Nagłówek `Authorization` działa dalej. |
 | Napis `STALE` | Serwer szkoły nie odpowiada; widzisz ostatni zapis. Spróbuj później. |
 | Stare dane | Poproś asystenta o odświeżenie (`refresh=true`). |

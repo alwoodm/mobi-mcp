@@ -556,7 +556,8 @@ def test_get_homework_shows_text_answers_and_attachment_ids() -> None:
     assert text.splitlines()[1].count(" | ") == 3 and "10191" not in text.splitlines()[1]
     error, text = call({"id": "10189", "max_chars": 5}, "get_homework")
     assert "Attachment att:homework:10189:0 | " in text
-    assert "truncated" in text and "https://" not in text
+    assert "truncated" in text and text.count("https://") == 1  # only the page link
+    assert "https://school.example/dziennik/wyslijzadanie/?id_zadania=10189" in text
     error, text = call({"id": "1"}, "get_homework")
     assert error and "list_homework" in text
 
@@ -608,7 +609,9 @@ def test_default_range_is_next_14_days(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_calendar_filters_and_size() -> None:
     _, text = call({"from_": "2026-09-01", "to": "2027-12-31", "limit": 100}, "list_calendar")
-    assert len(calendar_rows(text)) == 26 and "https://" not in text
+    assert len(calendar_rows(text)) == 26
+    assert text.count("https://") == 1
+    assert "https://school.example/dziennik/kalendarz" in text
     _, text = call({"from_": "2026-09-01", "to": "2027-12-31"}, "list_calendar")
     assert len(calendar_rows(text)) == 20 and "more" in text and len(text) < 2500
     _, text = call({}, "list_calendar")
@@ -734,3 +737,57 @@ def test_average_weighs_values_and_skips_grades_not_counted() -> None:
         grade("0", "5"),
     ]
     assert render.average_lines(grades) == ["Weighted averages (grades counted): fizyka 4.25 (2)"]
+
+
+def test_unknown_layout_is_asked_again_once(session: FakeSession) -> None:
+    good = PAGES[("/mobile/oceny", "")]
+    answers = iter(["<html><body>try later</body></html>", good])
+    session.get = lambda path, params=None: next(answers)  # type: ignore[method-assign]
+    error, text = call({})
+    assert not error and ROW.match(text)
+
+
+def test_page_unknown_twice_is_saved_for_diagnosis(session: FakeSession, tmp_path: Path) -> None:
+    session.last_page = "<html><body>odd page</body></html>"  # type: ignore[attr-defined]
+    session.get = lambda path, params=None: session.last_page  # type: ignore[method-assign]
+    core.service()._files = tmp_path / "files"
+    error, text = call({})
+    saved = tmp_path / "unrecognized" / "list_grades.html"
+    assert error and "unknown layout" in text and str(saved) in text
+    assert saved.read_text() == "<html><body>odd page</body></html>"
+
+
+def test_exams_show_the_whole_topic_and_link_the_page() -> None:
+    arguments = {"from_": "2026-01-01", "include_archived": True, "limit": 100}
+    error, text = call(arguments, "list_exams")
+    rows = [line for line in text.splitlines() if ROW_DATE.match(line) or " | " in line]
+    assert not error and rows and not any(row.split(" | ")[4].endswith("…") for row in rows)
+    assert text.splitlines()[-2].endswith(": https://school.example/dziennik/sprawdziany")
+
+
+def test_homework_list_links_the_page() -> None:
+    _, text = call({}, "list_homework")
+    assert text.splitlines()[-2].endswith(": https://school.example/dziennik/zadaniadomowe")
+
+
+def test_context_lists_a_teacher_once_under_two_name_orders(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    svc = core.service()
+    (grades, fetched, stale), subjects = svc.grades(None)
+    teacher = next(g.teacher for g in grades if g.teacher and " " in g.teacher)
+    swapped = " ".join(reversed(teacher.split()))
+    twin = grades[0].model_copy(update={"teacher": swapped})
+    monkeypatch.setattr(svc, "grades", lambda *_: (([*grades, twin], fetched, stale), subjects))
+    _, text = call({}, "get_context")
+    line = next(row for row in text.splitlines() if row.startswith("Teachers: "))
+    assert (teacher in line) != (swapped in line)
+
+
+def test_grade_summary_has_one_short_line_per_subject() -> None:
+    error, text = call({"summary": True})
+    lines = text.splitlines()
+    subjects = [line for line in lines if ": " in line and " | " not in line][:-3]
+    assert not error and len(subjects) > 3 and not any(ROW.match(line) for line in lines)
+    assert any(line.startswith("j. polski: ") and ", " in line for line in lines)
+    assert "more." not in text and len(text) < 2500

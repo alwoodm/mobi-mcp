@@ -5,6 +5,7 @@ from pydantic import Field
 from .. import render
 from ..models import Assessment
 from ..service import Cached
+from ..service.exams import EXAM_PATHS
 from . import core
 from .core import READ_ONLY, From, Limit, Refresh, Subject, To, mcp, school_errors
 
@@ -26,11 +27,12 @@ def list_exams(
     refresh: Refresh = False,
 ) -> str:
     """List tests and quizzes (sprawdziany i kartkówki), soonest first: date, time, subject,
-    kind, topic start, teacher. Without dates only today and later are listed."""
+    kind, full topic, teacher. Without dates only today and later are listed."""
     limit = render.clamp_limit(limit)
     matching, fetched_at, stale = find_exams(subject, from_, to, include_archived, refresh)
     lines = [render.exam_line(e) for e in matching[:limit]]
-    return render.rows(lines, len(matching), limit, fetched_at, stale)
+    page = core.page(EXAM_PATHS["current"])
+    return render.rows(lines, len(matching), limit, fetched_at, stale, page)
 
 
 def find_exams(

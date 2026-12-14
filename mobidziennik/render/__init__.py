@@ -27,7 +27,13 @@ from .common import (
 )
 from .exams import exam_day, exam_line
 from .files import attachment_line, file_line
-from .grades import average_lines, final_grade_line, grade_day, grade_line
+from .grades import (
+    average_lines,
+    final_grade_line,
+    grade_day,
+    grade_line,
+    summary_lines,
+)
 from .homework import homework, homework_day, homework_line, homework_sort_key
 from .messages import message, message_line
 from .timetable import (
@@ -82,6 +88,7 @@ __all__ = [
     "section",
     "substitution_day",
     "substitution_line",
+    "summary_lines",
     "timetable_day",
     "timetable_line",
     "timetable_mark",

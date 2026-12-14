@@ -8,7 +8,14 @@ import httpx
 
 from ..errors import MobiError
 from ..models import Attachment
-from ..parsers.documents import docx_text, pdf_text, plain_text
+from ..parsers.documents import (
+    doc_text,
+    docx_text,
+    pdf_page_count,
+    pdf_page_images,
+    pdf_text,
+    plain_text,
+)
 from .core import ServiceCore
 
 MB = 1024 * 1024
@@ -17,6 +24,8 @@ MAX_IMAGE_BYTES = 5 * MB  # larger images return metadata only
 IMAGE_TYPES = frozenset({"image/png", "image/jpeg", "image/gif", "image/webp"})
 TEXT_TYPES = frozenset({"text/plain", "text/csv", "text/markdown"})
 DOCX_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+DOC_TYPE = "application/msword"
+MAX_PAGE_IMAGES = 5  # pages drawn per call; each is one image for the model to read
 NOT_A_FILE = (
     "The school sent a web page instead of the file (a login or error page); nothing was "
     "saved. Open the message or task again with refresh=true, then retry."
@@ -99,6 +108,18 @@ class AttachmentsMixin(ServiceCore):
         self._store.upsert_records("attachments", {id: file.model_dump_json()}, self._clock())
         return path, file
 
+    def attachment_pages(self, id: str, first: int) -> tuple[list[bytes], int]:
+        """Up to MAX_PAGE_IMAGES pages of a PDF from page `first`, as images, and the page count."""
+        path, file = self.attachment_bytes(id)
+        if file.media_type != "application/pdf":
+            raise MobiError("Only a PDF has pages to show as images. Remove page.")
+        data = path.read_bytes()
+        total = pdf_page_count(data)
+        if not 1 <= first <= total:
+            raise MobiError(f"The PDF has {total} pages; page must be from 1 to {total}.")
+        numbers = list(range(first, min(first + MAX_PAGE_IMAGES, total + 1)))
+        return pdf_page_images(data, numbers), total
+
     def attachment_content(self, id: str) -> tuple[Path, Attachment, str | bytes | None]:
         """The saved file, its record and what can be shown of it: the text of a PDF, DOCX or
         plain text file, the bytes of an image up to 5 MB, otherwise None."""
@@ -108,6 +129,8 @@ class AttachmentsMixin(ServiceCore):
             return path, file, pdf_text(path.read_bytes())
         if kind == DOCX_TYPE:
             return path, file, docx_text(path.read_bytes())
+        if kind == DOC_TYPE:
+            return path, file, doc_text(path.read_bytes())
         if kind in TEXT_TYPES:
             return path, file, plain_text(path.read_bytes())
         if kind in IMAGE_TYPES and (file.size_bytes or 0) <= MAX_IMAGE_BYTES:

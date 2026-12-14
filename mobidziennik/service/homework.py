@@ -50,6 +50,11 @@ class HomeworkMixin(ServiceCore):
             refresh=refresh,
         )
 
+    def homework_href(self, id: str) -> str | None:
+        """The address of a listed task's own page."""
+        payload = self._store.record("homework", id)
+        return Assignment.model_validate_json(payload).detail_href if payload else None
+
     def homework_detail(
         self, id: str, refresh: bool = False
     ) -> tuple[list[Assignment], list[Submission], datetime, bool]:

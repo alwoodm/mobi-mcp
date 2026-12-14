@@ -30,7 +30,7 @@ service/      one function per section: fresh snapshot in the store? use it.
 | Module | Responsibility | May import |
 |---|---|---|
 | `mobidziennik/models/` | Pydantic v2 models for every section | nothing internal |
-| `mobidziennik/parsers/` | Pure functions: HTML text to models, downloaded file bytes to text (`documents.py`, with `pypdf`). No network, no clock. | `models`, `normalization`, `errors` |
+| `mobidziennik/parsers/` | Pure functions: HTML text to models, downloaded file bytes to text and page images (`documents.py`, with `pypdf`, `pypdfium2` and `olefile`). No network, no clock. | `models`, `normalization`, `errors` |
 | `mobidziennik/client.py` | `Session`: login, GET/POST, redirects locked to the school origin, re-login, request delay | `errors`, `config` |
 | `mobidziennik/store.py` | SQLite access through the standard library `sqlite3` | `models` |
 | `mobidziennik/service/` | `core.py` (cache-or-fetch, TTLs) plus one module per section; the only place that joins client, parsers and store | all of the above |
@@ -105,10 +105,12 @@ Source errors become `502`, unknown IDs `404`, bad filters `400`.
    One accepted side effect: opening a message body can mark it as read.
 2. Requests never leave the configured school origin.
 3. One login per process, no automatic password retries, a delay between requests.
-4. An unknown page layout is an error, never an empty list.
+4. An unknown page layout is an error, never an empty list. A tool asks for the page once
+   more; if it is still unknown, the page is saved under `unrecognized/` in the data folder.
 5. No real account data in git: fixtures are sanitized, the data folder is ignored.
 
 ## Stack
 
 Python 3.14, the official `mcp` SDK v2, FastAPI (REST API), HTTPX, Beautiful Soup, Pydantic v2, pypdf,
+pypdfium2 and Pillow (PDF pages as images), olefile (old Word files),
 `sqlite3`, `uv`, `ruff`, strict type checking, `pytest`, Docker.

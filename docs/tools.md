@@ -26,21 +26,21 @@ descriptions are English with the Polish term beside it, for example
 |---|---|---|
 | `get_context` | none | Student, class, current term, subjects, teachers, available sections, disclaimer |
 | `get_overview` | `since` (default: last call or 7 days) | New grades, unread messages, upcoming exams and homework, today's substitutions |
-| `list_grades` (oceny) | `subject`, `term`, `from`, `to`, `final_only`, `limit` | ID, date, subject, grade with its numeric value, weight, category, what the grade is for, teacher; weighted average per subject, page link |
-| `get_attendance` (frekwencja) | `from`, `to`, `subject`, `status`, `limit` | Summary percentages, then matching records |
-| `get_timetable` (plan lekcji) | `date` or `week`, `include_substitutions` (default true) | Lessons per day with substitutions marked |
+| `list_grades` (oceny) | `subject`, `term`, `from`, `to`, `final_only`, `summary`, `limit` | ID, date, subject, grade with its numeric value, weight, category, what the grade is for, teacher; weighted average per subject, page link. With `summary`: one line per subject with all its marks |
+| `get_attendance` (frekwencja) | `from`, `to`, `subject`, `status`, `limit` | Summary percentages, then matching records. A week outside the school year has no records |
+| `get_timetable` (plan lekcji) | `date` or `week`, `include_substitutions` (default true) | Lessons per day; a substituted lesson names the new teacher and the lesson it replaces |
 | `list_messages` (wiadomości) | `folder` (inbox, sent), `unread_only`, `sender`, `query`, `from`, `to`, `limit` | ID, date, sender, subject, unread flag, attachment count |
 | `get_message` | `id` | Full body, attachment IDs and a link to the message. Marks the message as read on the server. |
-| `list_homework` (zadania domowe) | `subject`, `due_from`, `due_to`, `include_archived`, `limit` | ID, subject, title, due date, status |
-| `get_homework` | `id` | Full task text, existing answers, attachment IDs |
-| `list_exams` (sprawdziany) | `subject`, `from`, `to`, `include_archived`, `limit` | Date, subject, kind, topic |
-| `list_calendar` (kalendarz) | `from`, `to`, `kind`, `limit` | ID, date, kind, title |
-| `get_calendar_event` | `id` | Full event details |
+| `list_homework` (zadania domowe) | `subject`, `due_from`, `due_to`, `include_archived`, `limit` | ID, subject, title, due date, status, page link |
+| `get_homework` | `id` | Full task text, existing answers, attachment IDs, a link to the task |
+| `list_exams` (sprawdziany) | `subject`, `from`, `to`, `include_archived`, `limit` | Date, subject, kind, full topic, page link |
+| `list_calendar` (kalendarz) | `from`, `to`, `kind`, `limit` | ID, date, kind, title, page link |
+| `get_calendar_event` | `id` | Full event details, page link |
 | `list_announcements` (komunikaty) | `from`, `to`, `limit` | Date, author, title, first line |
 | `list_behavior` (zachowanie) | `from`, `to`, `kind`, `limit` | Date, kind, points, teacher, note |
 | `list_files` (baza plików) | `query`, `limit` | ID, name, size, where it is attached |
 | `download_attachment` | `id` | Saves one file under the data folder (once, at most 25 MB); returns its size, content type and, over HTTP, a download link that works without sign-in for 7 days (over stdio: the local path) |
-| `read_attachment` | `id`, `max_chars` (default 8000) | Extracted text for PDF, DOCX, plain text, CSV and Markdown; the image for PNG, JPEG, GIF and WebP up to 5 MB; other types return metadata only |
+| `read_attachment` | `id`, `max_chars` (default 8000), `page` | Extracted text for PDF, DOCX, DOC, plain text, CSV and Markdown; the image for PNG, JPEG, GIF and WebP up to 5 MB. With `page`, or for a PDF without a text layer: up to 5 PDF pages as images. Other types return metadata only |
 
 A message or task can have several files; each has its own ID and is read or
 downloaded one at a time.

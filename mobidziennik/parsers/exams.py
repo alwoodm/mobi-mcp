@@ -2,7 +2,7 @@ from typing import Literal
 
 from bs4 import BeautifulSoup, Tag
 
-from ..errors import MobiError
+from ..errors import LayoutError
 from ..models import Assessment, NamedRef, TimedPeriod
 from ..normalization import moment
 from .grades import logged_in, text
@@ -19,12 +19,12 @@ def parse_exams(html: str) -> tuple[list[Assessment], str | None]:
     table = soup.select_one("#content table.spis")
     header = text(table.select_one("tr.naglowek")) if table else ""
     if table is None or "Termin" not in header or "Rodzaj" not in header:
-        raise MobiError(_LAYOUT)
+        raise LayoutError(_LAYOUT)
     rows: list[Assessment] = []
     for row in table.select("tr.komorka_biala, tr.komorka_kolor"):
         cells = row.find_all("td", recursive=False)
         if len(cells) != 6:
-            raise MobiError(_LAYOUT)
+            raise LayoutError(_LAYOUT)
         when = moment(text(cells[0]), _LAYOUT)
         kind_tip = cells[3].find("span")
         kind = str(kind_tip.get("title", "")) if isinstance(kind_tip, Tag) else ""
@@ -32,7 +32,7 @@ def parse_exams(html: str) -> tuple[list[Assessment], str | None]:
         subject = str(subject_tip.get("title", "")) if isinstance(subject_tip, Tag) else ""
         names = [text(s) for s in cells[5].select("span strong")]
         if when is None or not kind:
-            raise MobiError(_LAYOUT)
+            raise LayoutError(_LAYOUT)
         rows.append(
             Assessment(
                 kind_raw=kind,

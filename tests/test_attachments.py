@@ -266,7 +266,34 @@ def test_pdf_without_text_is_probably_a_scan(school: FileSchool) -> None:
     school.serve(buffer.getvalue(), "application/pdf", "skan.pdf")
     error, content = call("read_attachment")
     assert not error, text_of(content)
-    assert "probably a scan" in text_of(content)
+    assert "Pages 1 to 1 of 1, as images." in text_of(content)
+    [image] = [c for c in content if c.type == "image"]
+    assert image.mime_type == "image/jpeg" and base64.b64decode(image.data)[:2] == b"\xff\xd8"
+
+
+def test_pdf_pages_come_as_images_on_request(school: FileSchool) -> None:
+    school.serve(pdf_with_text("Sprawdzian z fizyki"), "application/pdf", "s.pdf")
+    error, content = call("read_attachment", page=1)
+    assert not error, text_of(content)
+    assert [c.type for c in content] == ["text", "image"]
+    error, content = call("read_attachment", page=2)
+    assert error and "page must be from 1 to 1" in text_of(content)
+
+
+def test_read_old_word_file_returns_text(school: FileSchool) -> None:
+    data = (Path(__file__).parent / "fixtures" / "files" / "sample.doc").read_bytes()
+    school.serve(data, "application/msword", "zadanie.doc")
+    error, content = call("read_attachment")
+    assert not error, text_of(content)
+    text = text_of(content)
+    assert "Zadanie 1. Oblicz pole trójkąta." in text and "Zażółć gęślą jaźń." in text
+    assert "Second plain line." in text
+
+
+def test_damaged_old_word_file_is_refused_with_a_hint(school: FileSchool) -> None:
+    school.serve(b"\xd0\xcf\x11\xe0 not a document", "application/msword", "x.doc")
+    error, content = call("read_attachment")
+    assert error and "not a readable DOC document" in text_of(content)
 
 
 def test_read_docx_returns_text(school: FileSchool) -> None:

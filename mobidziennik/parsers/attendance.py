@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo
 
 from bs4 import BeautifulSoup, Tag
 
-from ..errors import MobiError
+from ..errors import LayoutError
 from ..models import (
     AttendanceCount,
     AttendanceRecord,
@@ -58,7 +58,7 @@ def _number(cell: Tag) -> int | None:
     try:
         return int(value) if value else None
     except ValueError:
-        raise MobiError(_LAYOUT.format("attendance summary")) from None
+        raise LayoutError(_LAYOUT.format("attendance summary")) from None
 
 
 def _tooltip(cell: Tag) -> str:
@@ -73,7 +73,7 @@ def parse_attendance_summary(html: str) -> list[AttendanceSummary]:
     soup = _soup(html)
     table = soup.select_one("table.frekwencja")
     if table is None:
-        raise MobiError(_LAYOUT.format("attendance summary"))
+        raise LayoutError(_LAYOUT.format("attendance summary"))
     heads = table.select("tr:nth-of-type(1) > th")
     subheads = table.select("tr:nth-of-type(2) > th")
     groups: list[tuple[str, list[Tag]]] = []
@@ -84,18 +84,18 @@ def parse_attendance_summary(html: str) -> list[AttendanceSummary]:
         start += span
     labels = [label for label, _ in groups]
     if "Cały rok" not in labels or len(set(labels)) != len(labels) or start != len(subheads):
-        raise MobiError(_LAYOUT.format("attendance summary"))
+        raise LayoutError(_LAYOUT.format("attendance summary"))
     for _, columns in groups:
         if len(columns) != len(_COLUMNS) or any(
             want and want not in f"{text(col)} {_tooltip(col)}"
             for want, col in zip(_COLUMNS, columns, strict=True)
         ):
-            raise MobiError(_LAYOUT.format("attendance summary"))
+            raise LayoutError(_LAYOUT.format("attendance summary"))
     summaries: list[AttendanceSummary] = []
     for row in table.select("tr[class^=komorka]"):
         cells = row.select(":scope > td")
         if len(cells) != 1 + len(subheads):
-            raise MobiError(_LAYOUT.format("attendance summary"))
+            raise LayoutError(_LAYOUT.format("attendance summary"))
         name = text(cells[0])
         start = 1
         for label, columns in groups:
@@ -112,7 +112,7 @@ def parse_attendance_summary(html: str) -> list[AttendanceSummary]:
                 raw = text(group[6]).replace(",", ".")
                 percentage = Decimal(raw) if raw else None
             except InvalidOperation:
-                raise MobiError(_LAYOUT.format("attendance summary")) from None
+                raise LayoutError(_LAYOUT.format("attendance summary")) from None
             summaries.append(
                 AttendanceSummary(
                     scope=CollectionScope(module="attendance", filter_description=label),
@@ -123,7 +123,7 @@ def parse_attendance_summary(html: str) -> list[AttendanceSummary]:
                 )
             )
     if sum(s.subject is None for s in summaries) != len(groups):
-        raise MobiError(_LAYOUT.format("attendance summary"))
+        raise LayoutError(_LAYOUT.format("attendance summary"))
     return summaries
 
 
@@ -133,7 +133,7 @@ def _legend(soup: BeautifulSoup) -> dict[str, str]:
     entries = [e.strip().rstrip(",") for e in items.stripped_strings] if items else []
     legend = {e.split(" ", 1)[0]: e.split(" ", 1)[1] for e in entries if " " in e}
     if not legend:
-        raise MobiError(_LAYOUT.format("attendance"))
+        raise LayoutError(_LAYOUT.format("attendance"))
     return legend
 
 
@@ -144,7 +144,7 @@ def parse_attendance_week(html: str) -> list[AttendanceRecord]:
     # the rest), so every one of them is read.
     tables = soup.select("table#obecnosci_tabela")
     if not tables:
-        raise MobiError(_LAYOUT.format("attendance"))
+        raise LayoutError(_LAYOUT.format("attendance"))
     legend = _legend(soup)
     days: list[date] = []
     slots: list[Tag] = []
@@ -152,18 +152,18 @@ def parse_attendance_week(html: str) -> list[AttendanceRecord]:
     for table in tables:
         rows = table.select("tr")
         if len(rows) != 3:
-            raise MobiError(_LAYOUT.format("attendance"))
+            raise LayoutError(_LAYOUT.format("attendance"))
         for head in rows[0].select(":scope > td")[1:]:
             try:
                 day = date.fromisoformat(str(head.get("rel")))
             except ValueError:
-                raise MobiError(_LAYOUT.format("attendance")) from None
+                raise LayoutError(_LAYOUT.format("attendance")) from None
             days += [day] * _span(head)
         # A day without lessons is one wide cell: repeat it so the columns still line up.
         slots += [cell for cell in rows[1].select(":scope > td")[1:] for _ in range(_span(cell))]
         marks += [cell for cell in rows[2].select(":scope > td")[1:] for _ in range(_span(cell))]
     if not (len(days) == len(slots) == len(marks)):
-        raise MobiError(_LAYOUT.format("attendance"))
+        raise LayoutError(_LAYOUT.format("attendance"))
     records: list[AttendanceRecord] = []
     for day, slot, mark in zip(days, slots, marks, strict=True):
         code = text(mark)
@@ -172,12 +172,12 @@ def parse_attendance_week(html: str) -> list[AttendanceRecord]:
         link, subject = slot.select_one("a.info"), slot.select_one("strong")
         times = _TIMES.search(text(slot))
         if code not in legend:
-            raise MobiError(
+            raise LayoutError(
                 f'Attendance mark "{code}" is not in the legend of the page; '
                 "the parser needs an update."
             )
         if link is None or subject is None or times is None:
-            raise MobiError(
+            raise LayoutError(
                 "A status mark sits on a slot without a lesson; the parser needs an update."
             )
         number = str(link.find(string=True, recursive=False) or "").strip()
@@ -209,10 +209,19 @@ def parse_attendance_week(html: str) -> list[AttendanceRecord]:
     return records
 
 
+def parse_attendance_mondays(html: str) -> set[date]:
+    """Every week the page offers: the weeks of the school year."""
+    options = _soup(html).select("select[name=data_poniedzialek] option")
+    try:
+        return {date.fromisoformat(str(option.get("value"))) for option in options}
+    except ValueError:
+        raise LayoutError(_LAYOUT.format("attendance")) from None
+
+
 def parse_attendance_week_start(html: str) -> date:
     """Monday of the week the page shows, from the selected option (not the requested URL)."""
     option = _soup(html).select_one("select[name=data_poniedzialek] option[selected]")
     try:
         return date.fromisoformat(str(option.get("value") if option else ""))
     except ValueError:
-        raise MobiError(_LAYOUT.format("attendance")) from None
+        raise LayoutError(_LAYOUT.format("attendance")) from None

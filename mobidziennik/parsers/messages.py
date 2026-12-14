@@ -4,7 +4,7 @@ from urllib.parse import parse_qsl, urlsplit
 from bs4 import BeautifulSoup, Tag
 from bs4.element import NavigableString
 
-from ..errors import MobiError, UnknownId
+from ..errors import LayoutError, UnknownId
 from ..models import (
     Attachment,
     Message,
@@ -47,23 +47,23 @@ def parse_message_list(html: str) -> tuple[list[MessageSummary], str | None]:
     logged_in(soup)
     table = soup.select_one("table.spis")
     if table is None:
-        raise MobiError(_LAYOUT)
+        raise LayoutError(_LAYOUT)
     headers = [text(th) for th in table.select("th")]
     # The inbox has a read column and a sender; the sent list has recipients.
     received = "Nadawca" in headers
     if not received and "Odbiorcy" not in headers:
-        raise MobiError(_LAYOUT)
+        raise LayoutError(_LAYOUT)
     width = 7 if received else 5
     messages: list[MessageSummary] = []
     for row in table.select("tr.podswietl[rel]"):
         cells = _cells(row)
         if len(cells) != width:
-            raise MobiError(_LAYOUT)
+            raise LayoutError(_LAYOUT)
         read: bool | None = None
         if received:
             state = text(cells[5]).split(" ")[0]
             if state not in ("Tak", "Nie"):
-                raise MobiError(_LAYOUT)
+                raise LayoutError(_LAYOUT)
             read = state == "Tak"
         number = _COUNT.search(text(cells[1].select_one("strong")))
         folder = "inbox" if received else "sent"
@@ -112,7 +112,7 @@ def _attachment(link: Tag) -> Attachment:
         or sorted(k for k, _ in query) != ["id", "zalacznik"]
         or not all(v.isascii() and v.isdigit() for _, v in query)
     ):
-        raise MobiError(_BODY_LAYOUT)
+        raise LayoutError(_BODY_LAYOUT)
     size = link.find("small")
     shown = _SIZE.search(text(size)) if isinstance(size, Tag) else None
     if isinstance(size, Tag):
@@ -144,7 +144,7 @@ def parse_message(html: str) -> Message:
             "Use list_messages to find a valid ID and folder."
         )
     if body is None or heading is None:
-        raise MobiError(_BODY_LAYOUT)
+        raise LayoutError(_BODY_LAYOUT)
     for icon in heading.select("a.info"):
         icon.extract()  # the paperclip and its tooltip
     sender: NamedRef | None = None
@@ -160,7 +160,7 @@ def parse_message(html: str) -> Message:
         for row in table.select("tr:not(.naglowek)"):
             cells = row.find_all("td", recursive=False)
             if len(cells) != 6:
-                raise MobiError(_BODY_LAYOUT)
+                raise LayoutError(_BODY_LAYOUT)
             img = cells[4].find("img")
             recipients.append(
                 MessageRecipient(
@@ -169,7 +169,7 @@ def parse_message(html: str) -> Message:
                 )
             )
         if not recipients:
-            raise MobiError(_BODY_LAYOUT)
+            raise LayoutError(_BODY_LAYOUT)
     return Message(
         subject=text(heading),
         sender=sender,

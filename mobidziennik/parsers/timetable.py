@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo
 
 from bs4 import BeautifulSoup
 
-from ..errors import MobiError
+from ..errors import LayoutError
 from ..models import NamedRef, SourceRef, Substitution, TimedPeriod, TimetableEntry
 from ..normalization import MONTHS
 from .grades import logged_in, text
@@ -17,10 +17,12 @@ _TIMES = re.compile(r"(\d\d):(\d\d) - (\d\d):(\d\d)")
 # "<class> - <teacher> (<room>)"; a cancelled lesson has only the class.
 _WHO = re.compile(r"^(?P<group>.+?)(?: - (?P<teacher>.+?))?(?: \((?P<room>[^)]*)\))?$")
 # Box class -> (raw status, model status). Unknown classes stay "unknown" with the class kept.
-_STATUS: dict[str, tuple[str, Literal["planned", "held", "cancelled", "unknown"]]] = {
+_STATUS: dict[
+    str, tuple[str, Literal["planned", "held", "cancelled", "substituted", "unknown"]]
+] = {
     "pz": ("plan", "planned"),
     "lo": ("odwołana", "cancelled"),
-    "lz": ("zastępstwo", "unknown"),
+    "lz": ("zastępstwo", "substituted"),
 }
 
 
@@ -28,7 +30,7 @@ def _soup(html: str, what: str) -> BeautifulSoup:
     soup = BeautifulSoup(html, "html.parser")
     logged_in(soup)
     if soup.select_one("#content") is None:
-        raise MobiError(_LAYOUT.format(what))
+        raise LayoutError(_LAYOUT.format(what))
     return soup
 
 
@@ -39,7 +41,7 @@ def _day(title: str) -> date:
             return date(int(match[3]), MONTHS[match[2]], int(match[1]))
     except ValueError:
         pass
-    raise MobiError(_LAYOUT.format("timetable"))
+    raise LayoutError(_LAYOUT.format("timetable"))
 
 
 def _clock(day: date, hour: str, minute: str) -> datetime:
@@ -52,9 +54,9 @@ def parse_timetable_weeks(html: str) -> list[date]:
     try:
         weeks = [date.fromisoformat(str(o.get("value"))) for o in options]
     except ValueError:
-        raise MobiError(_LAYOUT.format("timetable")) from None
+        raise LayoutError(_LAYOUT.format("timetable")) from None
     if not weeks:
-        raise MobiError(_LAYOUT.format("timetable"))
+        raise LayoutError(_LAYOUT.format("timetable"))
     return weeks
 
 
@@ -64,7 +66,7 @@ def parse_timetable_week_start(html: str) -> date:
     try:
         return date.fromisoformat(str(option.get("value") if option else ""))
     except ValueError:
-        raise MobiError(_LAYOUT.format("timetable")) from None
+        raise LayoutError(_LAYOUT.format("timetable")) from None
 
 
 def parse_timetable_week(html: str) -> list[TimetableEntry]:
@@ -72,7 +74,7 @@ def parse_timetable_week(html: str) -> list[TimetableEntry]:
     soup = _soup(html, "timetable")
     grid = soup.select_one("div.plansc")
     if grid is None or not (heads := grid.select("div.plansc_top > div")):
-        raise MobiError(_LAYOUT.format("timetable"))
+        raise LayoutError(_LAYOUT.format("timetable"))
     days = [_day(str(h.get("title"))) for h in heads]
     numbers = {
         m[0]: text(div.select_one("b"))
@@ -91,11 +93,11 @@ def parse_timetable_week(html: str) -> list[TimetableEntry]:
         left = re.search(r"left:\s*(\d+(?:\.\d+)?)%", str(box.get("style")))
         column = int(float(left[1]) // (100 / len(days))) if left else len(days)
         if column >= len(days):
-            raise MobiError(_LAYOUT.format("timetable"))
+            raise LayoutError(_LAYOUT.format("timetable"))
         day = days[column]
         found = next(((i, m) for i, s in enumerate(lines) if (m := _TIMES.fullmatch(s))), None)
         if found is None or not classes or len(lines) < found[0] + 2:
-            raise MobiError(_LAYOUT.format("timetable"))
+            raise LayoutError(_LAYOUT.format("timetable"))
         index, times = found
         subject, who = lines[index + 1], _WHO.match(" ".join(lines[index + 2 :]))
         raw, status = _STATUS.get(classes[0], (classes[0], "unknown"))
@@ -142,7 +144,7 @@ def parse_substitutions(html: str) -> list[Substitution]:
         if empty and not content.select_one("table, tr"):
             return []
     if table is None:
-        raise MobiError(_LAYOUT.format("substitutions"))
+        raise LayoutError(_LAYOUT.format("substitutions"))
     subs: list[Substitution] = []
     header_seen = False
     for row in table.find_all("tr"):
@@ -161,7 +163,7 @@ def parse_substitutions(html: str) -> list[Substitution]:
         except ValueError:
             day = None
         if day is None or times is None:
-            raise MobiError(_LAYOUT.format("substitutions"))
+            raise LayoutError(_LAYOUT.format("substitutions"))
         teacher, dash, subject = cells[2].partition(" - ")  # "<teacher> - <subject>"
         if not dash:
             teacher, subject = "", cells[2]
@@ -185,6 +187,7 @@ def parse_substitutions(html: str) -> list[Substitution]:
                 period=TimedPeriod(
                     start=_clock(day, times[1], times[2]), end=_clock(day, times[3], times[4])
                 ),
+                planned_lesson=cells[1] or None,
                 replacement_teacher=NamedRef(name=teacher) if teacher else None,
                 replacement_room=cells[3] or None,
                 description=f"{cells[1]} ({cells[0]}) -> {subject}",

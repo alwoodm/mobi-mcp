@@ -5,6 +5,7 @@ from pydantic import Field
 from .. import render
 from ..models import Assignment
 from ..service import Cached
+from ..service.homework import HOMEWORK_PATHS
 from . import core
 from .core import READ_ONLY, Limit, Refresh, Subject, mcp, school_errors
 
@@ -28,7 +29,8 @@ def list_homework(
         subject, due_from, due_to, include_archived, refresh
     )
     lines = [render.homework_line(t) for t in matching[:limit]]
-    return render.rows(lines, len(matching), limit, fetched_at, stale)
+    page = core.page(HOMEWORK_PATHS["current"])
+    return render.rows(lines, len(matching), limit, fetched_at, stale, page)
 
 
 def find_homework(
@@ -75,6 +77,7 @@ def get_homework(
     """Show one homework task (zadanie domowe): full text, existing answers and attachment IDs.
     Never sends or changes an answer."""
     (task, *_), answers, fetched_at, stale = core.service().homework_detail(id, refresh)
-    return "\n".join(
-        [*render.homework(id, task, answers, max_chars), render.freshness(fetched_at, stale)]
-    )
+    lines = render.homework(id, task, answers, max_chars)
+    if href := core.service().homework_href(id):
+        lines.append(core.page(href))
+    return "\n".join([*lines, render.freshness(fetched_at, stale)])

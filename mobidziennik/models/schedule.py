@@ -11,7 +11,7 @@ class Lesson(Entity):
     teacher: NamedRef | None = None
     room: str | None = None
     topic: str | None = None
-    status: Literal["planned", "held", "cancelled", "unknown"] = "unknown"
+    status: Literal["planned", "held", "cancelled", "substituted", "unknown"] = "unknown"
 
 
 class TimetableEntry(Lesson):
@@ -22,6 +22,7 @@ class TimetableEntry(Lesson):
 class Substitution(Entity):
     lesson: SourceRef | None = None
     period: Period | None = None
+    planned_lesson: str | None = None  # as the page words it: teacher and subject
     previous_teacher: NamedRef | None = None
     replacement_teacher: NamedRef | None = None
     previous_room: str | None = None

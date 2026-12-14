@@ -68,6 +68,19 @@ class ServiceCore:
         """The address of a school page, for a person to open in a browser."""
         return self._session.base_url + path
 
+    def save_unrecognized(self, name: str) -> Path | None:
+        """Keep the last fetched page next to the files folder, for whoever fixes the parser.
+        One file per tool, so the folder cannot grow."""
+        page = getattr(self._session, "last_page", "")
+        if not page:
+            return None
+        folder = self._files.parent / "unrecognized"
+        folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+        path = folder / f"{name}.html"
+        path.touch(mode=0o600)
+        path.write_text(page)
+        return path
+
     def _cached[T: BaseModel](
         self,
         section: str,

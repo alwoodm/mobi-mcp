@@ -9,7 +9,7 @@ from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from ..config import Settings
-from ..errors import MobiError
+from ..errors import LayoutError, MobiError
 from ..service import Service, open_service
 
 mcp = MCPServer(
@@ -53,7 +53,16 @@ def school_errors[**P, R](call: Callable[P, R]) -> Callable[P, R]:
     @wraps(call)
     def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
         try:
-            return call(*args, **kwargs)
+            try:
+                return call(*args, **kwargs)
+            except LayoutError:
+                # The school sometimes answers with another page, mostly after a long pause.
+                # Sections already read come from the store, so only the failed page is asked again.
+                return call(*args, **kwargs)
+        except LayoutError as error:
+            saved = service().save_unrecognized(call.__name__)
+            where = f" The page was saved to {saved} for diagnosis." if saved else ""
+            raise ToolError(f"{error}{where}") from None
         except MobiError as error:
             raise ToolError(str(error)) from None
 

@@ -9,20 +9,13 @@
   assistant and the user can get the file itself.
 - **0.2.1**: attendance includes Fridays and days without lessons; grades say
   what they are for; grades and messages link back to the register.
+- **0.3**: PDF pages as images and old `.doc` files; a grade summary; links
+  from homework, exams and events; full exam topics; substitutions name the
+  lesson they replace; an unknown page is asked for again and saved.
 
 ## Next
 
-Problems seen in real use, most painful first:
-
-| Problem | Plan |
-|---|---|
-| The first request after a long pause sometimes fails with "unknown layout" and works when repeated | Retry once, and save the unrecognized page for diagnosis |
-| Tasks inside a PDF as pictures are invisible; old `.doc` files cannot be read | Return PDF pages as images |
-| Only grades and messages link back to the register | Add the record's address to homework, exams and events |
-| Long lists are cut off by the client; averages must be worked out by hand | A per-subject grade summary and shorter rows |
-| Teachers appear twice, as "first last" and "last first" | One name form |
-| A substituted lesson does not show the original subject and teacher | Join the substitution into the timetable row |
-| Exam topics are cut and cannot be read in full | A detail tool or the full text |
+Nothing is queued. New entries come from problems seen in real use.
 
 ## Later
 
@@ -32,7 +25,6 @@ Problems seen in real use, most painful first:
 | Parent accounts | No test account yet |
 | Teacher accounts | Needs a teacher willing to help |
 | Many users with a web interface | Storing other people's school passwords is a separate security and legal project |
-| PyPI package | Docker and `uv` cover current use |
 
 ## Not planned
 
