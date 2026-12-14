@@ -3,7 +3,7 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.3.0] - 2026-12-14
 
 ### Added
 - `read_attachment` shows PDF pages as images (`page`), and does so by itself for a PDF
