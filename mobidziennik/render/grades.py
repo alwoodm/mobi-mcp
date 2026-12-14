@@ -56,3 +56,12 @@ def average_lines(grades: list[Grade]) -> list[str]:
     ]
     # One line keeps the default answer short.
     return ["Weighted averages (grades counted): " + "; ".join(parts)]
+
+
+def summary_lines(grades: list[Grade]) -> list[str]:
+    """One short line per subject: its marks, oldest first. Cancelled grades are left out."""
+    marks: dict[str, list[str]] = {}
+    for g in sorted(grades, key=lambda g: grade_day(g) or date.min):
+        if not g.is_struck_through:
+            marks.setdefault(g.subject, []).append(g.display_value)
+    return [f"{subject}: {', '.join(values)}" for subject, values in sorted(marks.items())]

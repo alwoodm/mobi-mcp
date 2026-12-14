@@ -26,6 +26,13 @@ def list_grades(
     final_only: Annotated[
         bool, Field(description="Only final grades (oceny klasyfikacyjne).")
     ] = False,
+    summary: Annotated[
+        bool,
+        Field(
+            description="One short line per subject with all its marks, instead of one row "
+            "per grade. Use it for an overview of every subject."
+        ),
+    ] = False,
     limit: Limit = render.DEFAULT_LIMIT,
     refresh: Refresh = False,
 ) -> str:
@@ -33,6 +40,7 @@ def list_grades(
     what the grade is for (opis), teacher. A mark like 5- also shows the register's numeric
     value (wartość oceny), as (= 4.75).
     Without from_ and to, a weighted average per subject follows the rows.
+    With summary, list every subject on one line with its marks, oldest first.
     With final_only, list the term's final grades (oceny klasyfikacyjne) instead."""
     limit = render.clamp_limit(limit)
     if final_only:
@@ -40,6 +48,11 @@ def list_grades(
         lines = [render.final_grade_line(g) for g in finals]
         return render.rows(lines, len(lines), limit, fetched_at, stale, core.page(GRADES_PAGE))
     matching, fetched_at, stale = find_grades(subject, term, from_, to, refresh)
+    if summary:
+        # Every subject fits: a line per subject is far below the size of a row per grade.
+        lines = render.summary_lines(matching)
+        notes = [*render.average_lines(matching), AVERAGE_NOTE, core.page(GRADES_PAGE)]
+        return render.rows(lines, len(lines), len(lines), fetched_at, stale, "\n".join(notes))
     lines = [render.grade_line(g) for g in matching[:limit]]
     notes = [core.page(GRADES_PAGE)]
     if not (from_ or to):  # an average of part of a term would mislead

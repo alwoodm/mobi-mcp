@@ -56,21 +56,37 @@ def download_attachment(id: AttachmentId) -> str:
 def read_attachment(
     id: AttachmentId,
     max_chars: Annotated[int, Field(ge=1, description="Longest text to return.")] = 8000,
+    page: Annotated[
+        int | None,
+        Field(
+            ge=1,
+            description="PDF only: show pages as images, up to 5 starting at this page. "
+            "Use it for tasks, tables or drawings that the text does not carry.",
+        ),
+    ] = None,
 ) -> str | list[str | Image]:
-    """Read one attachment (załącznik): the text of a PDF, DOCX, plain text, CSV or Markdown
-    file, or the image itself for PNG, JPEG, GIF and WebP up to 5 MB. Other types return
-    metadata only."""
+    """Read one attachment (załącznik): the text of a PDF, DOCX, DOC, plain text, CSV or
+    Markdown file, or the image itself for PNG, JPEG, GIF and WebP up to 5 MB. A PDF without
+    a text layer (a scan) comes back as page images. Other types return metadata only."""
     _, file, content = core.service().attachment_content(id)
     header = render.attachment_line(id, file)
+    scan = file.media_type == "application/pdf" and isinstance(content, str) and not content.strip()
+    if page or scan:
+        first = page or 1
+        images, total = core.service().attachment_pages(id, first)
+        last = first + len(images) - 1
+        more = f" Pass page={last + 1} for the next ones." if last < total else ""
+        note = f"Pages {first} to {last} of {total}, as images.{more}"
+        return [f"{header}\n{note}", *(Image(data=image, format="jpeg") for image in images)]
     if isinstance(content, bytes):
         return [header, Image(data=content, format=(file.media_type or "").split("/")[-1])]
     if content is None:
         return f"{header}\nThis file cannot be shown here. Use download_attachment to get it."
     if not content.strip():
-        scan = file.media_type == "application/pdf"
-        return f"{header}\n" + (
-            "The PDF has no text layer; it is probably a scan (skan). No OCR is done here."
-            if scan
-            else "The file has no text."
-        )
-    return f"{header}\n{render.cut(content, max_chars)}"
+        return f"{header}\nThe file has no text."
+    hint = (
+        "\nPictures in the PDF are not in this text. Pass page=1 to see the pages as images."
+        if file.media_type == "application/pdf"
+        else ""
+    )
+    return f"{header}\n{render.cut(content, max_chars)}{hint}"

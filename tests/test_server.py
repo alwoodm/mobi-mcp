@@ -782,3 +782,12 @@ def test_context_lists_a_teacher_once_under_two_name_orders(
     _, text = call({}, "get_context")
     line = next(row for row in text.splitlines() if row.startswith("Teachers: "))
     assert (teacher in line) != (swapped in line)
+
+
+def test_grade_summary_has_one_short_line_per_subject() -> None:
+    error, text = call({"summary": True})
+    lines = text.splitlines()
+    subjects = [line for line in lines if ": " in line and " | " not in line][:-3]
+    assert not error and len(subjects) > 3 and not any(ROW.match(line) for line in lines)
+    assert any(line.startswith("j. polski: ") and ", " in line for line in lines)
+    assert "more." not in text and len(text) < 2500
