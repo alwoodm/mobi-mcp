@@ -3,6 +3,25 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+- `read_attachment` shows PDF pages as images (`page`), and does so by itself for a PDF
+  without a text layer. It also reads old Word files (`.doc`).
+- `list_grades` has `summary`: one line per subject with all its marks.
+- Homework, exams and calendar events link back to the register.
+- A substituted lesson names the lesson it replaces; its status is `substituted`.
+
+### Changed
+- `list_exams` shows the whole topic.
+- `get_context` lists each teacher once.
+- New dependencies: `pypdfium2` and `pillow` draw PDF pages, `olefile` opens `.doc` files.
+
+### Fixed
+- `get_attendance` failed when the range started before the school year.
+- A page the parser does not recognise is asked for once more; if it is still unknown, it is
+  saved under `unrecognized/` in the data folder.
+
 ## [0.2.3] - 2026-11-28
 
 ### Fixed

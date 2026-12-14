@@ -187,7 +187,7 @@ To delete everything: `docker compose down -v`.
 | Symptom | What to do |
 |---|---|
 | Wrong password | Fix the value and restart. The server does not retry the login, so the account is not locked. |
-| "unknown layout" error | The register changed a page. [Report it](https://github.com/alwoodm/mobi-mcp/issues), without personal data. |
+| "unknown layout" error | The register changed a page. [Report it](https://github.com/alwoodm/mobi-mcp/issues), without personal data. The server keeps such a page in the `unrecognized` folder of the data volume; it holds your data, so do not post it in public. |
 | The word `STALE` | The school server does not answer; you see the last saved copy. Try later. |
 | Old data | Ask the assistant to refresh (`refresh=true`). |
 | Response 421 | The Host header does not match `MOBI_PUBLIC_URL`. |
