@@ -4,7 +4,7 @@ from typing import Literal
 
 from bs4 import BeautifulSoup, Tag
 
-from ..errors import MobiError
+from ..errors import LayoutError
 from ..models import BehaviorEntry, NamedRef
 from ..normalization import moment
 from .grades import logged_in, text
@@ -24,13 +24,13 @@ def parse_behavior(html: str) -> list[BehaviorEntry]:
     soup = BeautifulSoup(html, "html.parser")
     logged_in(soup)
     if not any(text(h).endswith("statystyka uwag") for h in soup.select("#content h1")):
-        raise MobiError(_LAYOUT)
+        raise LayoutError(_LAYOUT)
     notes = soup.select("#content div.uwaga")
     if not notes:
         # Empty only when the statistics prove it: every count cell reads 0.
         cells = [row.find_all("td") for row in soup.select("#content table.spis tr")]
         if any(text(c[-1]).isdigit() and text(c[-1]) != "0" for c in cells if c):
-            raise MobiError(_LAYOUT)
+            raise LayoutError(_LAYOUT)
     entries: list[BehaviorEntry] = []
     for note in notes:
         image = note.find("img")
@@ -48,7 +48,7 @@ def parse_behavior(html: str) -> list[BehaviorEntry]:
         when = moment(detail, _LAYOUT)
         clock = _AT.search(detail)
         if not kind_raw or not body or when is None or clock is None:
-            raise MobiError(_LAYOUT)
+            raise LayoutError(_LAYOUT)
         teacher = detail[clock.end() :].strip()
         found = _POINTS.search(text(points)) if points else None
         entries.append(

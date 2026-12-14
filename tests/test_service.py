@@ -787,3 +787,12 @@ def test_same_title_announcements_are_both_stored(
     monkeypatch.setattr(service_module, "parse_announcements", lambda html: items)
     Service(FakeSession({("/dziennik/komunikaty", ""): ""}), store, clock).announcements()
     assert len(store.records_first_seen_since("announcements", T0 - timedelta(seconds=1))) == 2
+
+
+def test_week_before_the_school_year_is_empty_not_an_error(store: Store, clock: Clock) -> None:
+    # The school answers a week it does not offer with another week.
+    early = date(2026, 8, 24)
+    session = FakeSession(
+        {("/dziennik/frekwencja", f"data_poniedzialek={early}"): week_page(date(2026, 8, 31))}
+    )
+    assert Service(session, store, clock).attendance_week(early)[0] == []

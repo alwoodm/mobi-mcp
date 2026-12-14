@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 
 from bs4 import BeautifulSoup
 
-from ..errors import MobiError
+from ..errors import LayoutError
 from ..models import AllDayPeriod, CalendarEvent, SourceRef, TimedPeriod
 from ..normalization import MONTHS
 from .grades import logged_in, text
@@ -29,7 +29,7 @@ def _when(value: object) -> date | datetime:
         parsed = datetime.fromisoformat(stamp)
         return parsed if parsed.tzinfo else parsed.replace(tzinfo=_ZONE)
     except ValueError:
-        raise MobiError(_LAYOUT) from None
+        raise LayoutError(_LAYOUT) from None
 
 
 def _period(start: date | datetime, end: date | datetime | None) -> AllDayPeriod | TimedPeriod:
@@ -38,16 +38,16 @@ def _period(start: date | datetime, end: date | datetime | None) -> AllDayPeriod
             return TimedPeriod(start=start, end=end if isinstance(end, datetime) else None)
         return AllDayPeriod(start=start, end=end if isinstance(end, date) else start)
     except ValueError:
-        raise MobiError(_LAYOUT) from None
+        raise LayoutError(_LAYOUT) from None
 
 
 def _from_array(items: object) -> list[CalendarEvent]:
     if not isinstance(items, list) or not all(isinstance(i, dict) for i in items):  # pyright: ignore[reportUnknownVariableType]
-        raise MobiError(_LAYOUT)
+        raise LayoutError(_LAYOUT)
     events: list[CalendarEvent] = []
     for item in cast(list[dict[str, Any]], items):
         if not item.get("title") or not item.get("start"):
-            raise MobiError(_LAYOUT)
+            raise LayoutError(_LAYOUT)
         key = str(item.get("id") or "")
         end = item.get("end")
         form = {"typ": str(item.get("typ", "")), "uczen": str(item.get("uczen", "")), "id": key}
@@ -73,24 +73,24 @@ def _from_array(items: object) -> list[CalendarEvent]:
 def _day(value: str) -> date:
     found = _DATE.search(value)
     if not found or found[2] not in MONTHS:
-        raise MobiError(_LAYOUT)
+        raise LayoutError(_LAYOUT)
     try:
         return date(int(found[3]), MONTHS[found[2]], int(found[1]))
     except ValueError:
-        raise MobiError(_LAYOUT) from None
+        raise LayoutError(_LAYOUT) from None
 
 
 def _from_table(soup: BeautifulSoup) -> list[CalendarEvent]:
     table = soup.select_one("#content table.spis")
     header = text(table.select_one("tr.naglowek")) if table else ""
     if table is None or "Termin" not in header or "Kategoria" not in header:
-        raise MobiError(_LAYOUT)
+        raise LayoutError(_LAYOUT)
     events: list[CalendarEvent] = []
     for row in table.select("tr[rel]"):
         cells = row.find_all("td", recursive=False)
         detail = row.find_next_sibling("tr")
         if len(cells) != 4 or not row.get("rel"):
-            raise MobiError(_LAYOUT)
+            raise LayoutError(_LAYOUT)
         days = [_day(part) for part in text(cells[0]).split(" - ")]
         comment = text(detail) if detail and not detail.get("rel") else ""
         events.append(
@@ -114,7 +114,7 @@ def parse_calendar_array(html: str) -> list[CalendarEvent] | None:
     try:
         items, _ = json.JSONDecoder().raw_decode(html, found.end())
     except ValueError:
-        raise MobiError(_LAYOUT) from None
+        raise LayoutError(_LAYOUT) from None
     return _from_array(items)
 
 
@@ -129,7 +129,7 @@ def parse_calendar(html: str) -> list[CalendarEvent]:
 def parse_calendar_event(html: str) -> tuple[str, str | None]:
     """Title and body lines of an event detail response (szczegóły wydarzenia)."""
     if not html.strip():
-        raise MobiError(
+        raise LayoutError(
             "The school returned an empty detail response for this event. Try again later."
         )
     soup = BeautifulSoup(html, "html.parser")
@@ -148,5 +148,5 @@ def parse_calendar_event(html: str) -> tuple[str, str | None]:
     lines = (" ".join(line.split()) for line in soup.get_text(" ").split("\n"))
     body = "\n".join(line for line in lines if line)
     if not title:
-        raise MobiError(_LAYOUT)
+        raise LayoutError(_LAYOUT)
     return title, body or None

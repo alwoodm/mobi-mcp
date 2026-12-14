@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo
 
 from bs4 import BeautifulSoup, Tag
 
-from ..errors import MobiError
+from ..errors import LayoutError
 from ..models import (
     AllDayPeriod,
     Assignment,
@@ -75,19 +75,19 @@ def parse_homework_list(html: str) -> tuple[list[Assignment], str | None]:
     logged_in(soup)
     table = soup.select_one("#content table.spis")
     if table is None or "Termin wykonania zadania" not in text(table.select_one("tr.naglowek")):
-        raise MobiError(_LIST_LAYOUT)
+        raise LayoutError(_LIST_LAYOUT)
     rows: list[Assignment] = []
     for row in table.select("tr.podswietl"):
         cells = row.find_all("td", recursive=False)
         ident, student = str(row.get("id_zadania", "")), str(row.get("uczen", ""))
         if len(cells) != 6 or not _digits(ident) or not _digits(student):
-            raise MobiError(_LIST_LAYOUT)
+            raise LayoutError(_LIST_LAYOUT)
         archived = row.has_attr("strona_ucznia")
         query = f"id_zadania={ident}&uczen={student}&o=zadaniadomowe"
         if archived:
             page = str(row["strona_ucznia"])
             if not _digits(page):
-                raise MobiError(_LIST_LAYOUT)
+                raise LayoutError(_LIST_LAYOUT)
             query += f"&strona={page}"
         tip = cells[2].find("span")
         names: list[Tag] = list(tip.select("strong")) if isinstance(tip, Tag) else []
@@ -125,7 +125,7 @@ def _attachment(link: Tag) -> Attachment:
         or sorted(k for k, _ in query) not in _ATTACHMENT_KEYS
         or not all(_digits(v) for _, v in query)
     ):
-        raise MobiError(_DETAIL_LAYOUT)
+        raise LayoutError(_DETAIL_LAYOUT)
     size = link.find("small")
     shown = _SIZE.search(text(size)) if isinstance(size, Tag) else None
     if isinstance(size, Tag):
@@ -173,7 +173,7 @@ def parse_homework_detail(html: str) -> tuple[Assignment, list[Submission]]:
     fields = _fields(tables[0]) if tables else {}
     body = fields.get("Treść zadania:")
     if body is None or "Termin wykonania zadania:" not in fields:
-        raise MobiError(_DETAIL_LAYOUT)
+        raise LayoutError(_DETAIL_LAYOUT)
     description, incomplete = _body(body)
     # Row labels such as "<name> wysłano zadanie:" and the status row are partly masked.
     done = next(
@@ -208,7 +208,7 @@ def parse_homework_detail(html: str) -> tuple[Assignment, list[Submission]]:
         values = _fields(table)
         content = values.get("Treść:")
         if content is None:
-            raise MobiError(_DETAIL_LAYOUT)
+            raise LayoutError(_DETAIL_LAYOUT)
         reply, frame = _body(content)
         task.content_incomplete = bool(task.content_incomplete or frame)
         rows = table.select("tr")

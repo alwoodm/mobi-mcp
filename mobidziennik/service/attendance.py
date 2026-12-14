@@ -6,6 +6,7 @@ from ..models import (
     AttendanceSummary,
 )
 from ..parsers.attendance import (
+    parse_attendance_mondays,
     parse_attendance_summary,
     parse_attendance_week,
     parse_attendance_week_start,
@@ -34,6 +35,8 @@ class AttendanceMixin(ServiceCore):
             html = self._session.get("/dziennik/frekwencja", {"data_poniedzialek": str(monday)})
             # A valid URL and HTTP 200 do not prove the week: check the selected option.
             shown = parse_attendance_week_start(html)
+            if monday not in parse_attendance_mondays(html):
+                return []  # outside the school year: the school shows another week instead
             if shown != monday:
                 raise MobiError(
                     f"The school returned the week of {shown} instead of {monday}. "

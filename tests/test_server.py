@@ -734,3 +734,21 @@ def test_average_weighs_values_and_skips_grades_not_counted() -> None:
         grade("0", "5"),
     ]
     assert render.average_lines(grades) == ["Weighted averages (grades counted): fizyka 4.25 (2)"]
+
+
+def test_unknown_layout_is_asked_again_once(session: FakeSession) -> None:
+    good = PAGES[("/mobile/oceny", "")]
+    answers = iter(["<html><body>try later</body></html>", good])
+    session.get = lambda path, params=None: next(answers)  # type: ignore[method-assign]
+    error, text = call({})
+    assert not error and ROW.match(text)
+
+
+def test_page_unknown_twice_is_saved_for_diagnosis(session: FakeSession, tmp_path: Path) -> None:
+    session.last_page = "<html><body>odd page</body></html>"  # type: ignore[attr-defined]
+    session.get = lambda path, params=None: session.last_page  # type: ignore[method-assign]
+    core.service()._files = tmp_path / "files"
+    error, text = call({})
+    saved = tmp_path / "unrecognized" / "list_grades.html"
+    assert error and "unknown layout" in text and str(saved) in text
+    assert saved.read_text() == "<html><body>odd page</body></html>"

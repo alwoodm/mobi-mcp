@@ -2,7 +2,7 @@ from typing import Any
 
 from bs4 import BeautifulSoup, Tag
 
-from ..errors import MobiError
+from ..errors import LayoutError, MobiError
 from ..models import ClassificationGrade, Grade, NamedRef
 from ..normalization import normalize_details
 
@@ -29,7 +29,7 @@ def parse_grades(html: str) -> list[Grade]:
     logged_in(soup)
     subjects = soup.select("tr.subject")
     if not subjects:
-        raise MobiError(
+        raise LayoutError(
             "The grades page has an unknown layout, so an empty list cannot be confirmed; "
             "the parser needs an update."
         )
@@ -39,11 +39,11 @@ def parse_grades(html: str) -> list[Grade]:
         for mark in subject.select(".page-marks-prt-subj-mrk[data-id]"):
             row = mark.find_parent("tr")
             if row is None:
-                raise MobiError("A grade sits outside a table row; the parser needs an update.")
+                raise LayoutError("A grade sits outside a table row; the parser needs an update.")
             marks = row.select(".page-marks-prt-subj-mrk[data-id]")
             detail = row.find_next_sibling("tr")
             if detail is None or "rowRolling" not in detail.get_attribute_list("class"):
-                raise MobiError("A grade has no details row; the parser needs an update.")
+                raise LayoutError("A grade has no details row; the parser needs an update.")
             groups: list[list[str]] = []
             for p in detail.select("p"):
                 value = text(p)
@@ -52,7 +52,7 @@ def parse_grades(html: str) -> list[Grade]:
                 if groups:
                     groups[-1].append(value)
             if len(groups) != len(marks):
-                raise MobiError(
+                raise LayoutError(
                     "Grades do not match their details one to one; the parser needs an update."
                 )
             template = mark.find_parent("section", attrs={"data-grade-template": "true"})
@@ -83,14 +83,14 @@ def parse_grades(html: str) -> list[Grade]:
             grade = Grade(**record, **normalize_details(details))
             key = grade.source_id
             if key in grades and grades[key] != grade:
-                raise MobiError(
+                raise LayoutError(
                     "One grade ID appears with different contents; the parser needs an update."
                 )
             grades[key] = grade
     # A summary tile without a detailed record indicates an incomplete HTML response.
     summary_ids = {str(n["data-id"]) for n in soup.select(".page-marks-prt-mrk[data-id]")}
     if summary_ids - grades.keys():
-        raise MobiError(
+        raise LayoutError(
             "Some grades on the page have no details; the page looks incomplete. "
             "Try again with refresh."
         )
@@ -103,7 +103,9 @@ def parse_final_grades(html: str) -> list[ClassificationGrade]:
     logged_in(soup)
     rolling = soup.select(".acc-elm-body tr.rowRolling")
     if not rolling:
-        raise MobiError("The final grades page has an unknown layout; the parser needs an update.")
+        raise LayoutError(
+            "The final grades page has an unknown layout; the parser needs an update."
+        )
     grades: list[ClassificationGrade] = []
     for detail in rolling:
         subject = detail.find_previous_sibling("tr")
@@ -112,11 +114,13 @@ def parse_final_grades(html: str) -> list[ClassificationGrade]:
         # inside it: search all cells and take the label from the first one's own text only.
         pairs = [row.find_all("td") for row in detail.select("table tr")]
         if not name or not pairs or any(len(cells) != 2 for cells in pairs):
-            raise MobiError("A final grades row has an unknown layout; the parser needs an update.")
+            raise LayoutError(
+                "A final grades row has an unknown layout; the parser needs an update."
+            )
         for label_cell, value_cell in pairs:
             kind = " ".join("".join(label_cell.find_all(string=True, recursive=False)).split())
             if not kind:  # label wrapped in a tag: an average could pass as a grade
-                raise MobiError(
+                raise LayoutError(
                     "A final grades row has an unknown layout; the parser needs an update."
                 )
             value = text(value_cell)
@@ -137,7 +141,7 @@ def parse_grade_subjects(html: str) -> list[NamedRef]:
     nodes = soup.select("tr.subject > td:first-child, .acc-elm-body tr > td > span.word-break")
     names = [text(node) for node in nodes]
     if not names or not all(names):
-        raise MobiError(
+        raise LayoutError(
             "The grades page lists no subjects it can read; the parser needs an update."
         )
     return [NamedRef(name=name) for name in dict.fromkeys(names)]

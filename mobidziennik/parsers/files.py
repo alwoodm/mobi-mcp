@@ -1,6 +1,6 @@
 from bs4 import BeautifulSoup
 
-from ..errors import MobiError
+from ..errors import LayoutError
 from ..models import Attachment, SourceRef
 from .grades import logged_in, text
 
@@ -14,13 +14,13 @@ def parse_file_library(html: str) -> list[Attachment]:
     logged_in(soup)
     table = soup.select_one("#content table.spis")
     if table is None or text(table.select_one("tr.naglowek th")) != "Plik":
-        raise MobiError(_LAYOUT)
+        raise LayoutError(_LAYOUT)
     found: list[Attachment] = []
     for row in table.select("tr.podswietl[rel]"):
         file_id = str(row["rel"]).strip()
         name = text(row.select_one("td"))
         if not file_id.isdigit() or not name:
-            raise MobiError(_LAYOUT)
+            raise LayoutError(_LAYOUT)
         found.append(
             Attachment(
                 source_ref=SourceRef(

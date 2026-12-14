@@ -120,6 +120,7 @@ class Session:
         self._lock = threading.RLock()
         self._logged_in = False
         self._rejected = False
+        self.last_page = ""  # kept so a page no parser recognises can be saved
         self._client = httpx.Client(
             timeout=30,
             follow_redirects=False,
@@ -141,7 +142,8 @@ class Session:
         return self._settings.base_url
 
     def get(self, path: str, params: Mapping[str, str] | None = None) -> str:
-        return self._fetch("GET", path, params=params).text
+        self.last_page = self._fetch("GET", path, params=params).text
+        return self.last_page
 
     def post_form(self, path: str, data: Mapping[str, str]) -> str:
         if path not in ALLOWED_POST_PATHS:
