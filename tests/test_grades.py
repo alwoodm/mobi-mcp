@@ -125,6 +125,18 @@ class GradesTests(unittest.TestCase):
             [("matematyka", "Śródroczna", "4")],
         )
 
+    def test_final_grades_skip_the_justification_of_a_grade(self):
+        # The register adds this row under a grade the teacher had to justify, such as a 6.
+        self.assertEqual(
+            [(g.kind_raw, g.display_value) for g in parse_final_grades(FINAL_JUSTIFIED_HTML)],
+            [("Śródroczna", "4")],
+        )
+
+    def test_final_grades_other_wide_row_is_an_unknown_layout(self):
+        html = FINAL_JUSTIFIED_HTML.replace("Uzasadnienie oceny:", "Nowa etykieta:")
+        with self.assertRaisesRegex(MobiError, "unknown layout"):
+            parse_final_grades(html)
+
     def test_final_grades_label_in_a_tag_is_an_unknown_layout(self):
         # An empty label would let an average through as a grade.
         html = FINAL_HTML.replace("<td>Średnia klasy</td>", "<td><b>Średnia klasy</b></td>")
@@ -157,6 +169,12 @@ FINAL_RAW_HTML = """<div class="acc-elm-body"><table>
 <td class="text-right">3,40</td></tr>
 </table> </div></div></td></tr>
 </table></div>"""
+
+FINAL_JUSTIFIED_HTML = FINAL_RAW_HTML.replace(
+    "<tr><td>Średnia klasy</td>",
+    """<tr><td class="text-justify" colspan="2"><b>Uzasadnienie oceny:</b> Tekst.</td></tr>
+<tr><td>Średnia klasy</td>""",
+)
 
 
 if __name__ == "__main__":

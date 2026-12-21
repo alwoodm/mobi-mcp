@@ -21,6 +21,7 @@ from .messages import plain
 
 _LIST_LAYOUT = "The homework list has an unknown layout; the parser needs an update."
 _DETAIL_LAYOUT = "The homework page has an unknown layout; the parser needs an update."
+_NO_HOMEWORK = "Brak zadań domowych."
 _DATE = re.compile(r"(\d{1,2}) (\w+) (\d{4})")
 _CLOCK = re.compile(r"(\d{1,2}):(\d{2})(?::(\d{2}))?")
 _SIZE = re.compile(r"\(([\d.]+) (B|KB|MB|GB)\)")
@@ -69,10 +70,20 @@ def _digits(value: str) -> bool:
     return value.isascii() and value.isdigit()
 
 
+def _no_homework(soup: BeautifulSoup) -> bool:
+    """Whether the page shows the "no homework" notice in place of the table."""
+    content = soup.select_one("#content")
+    if content is None or content.select_one("table"):
+        return False
+    return any(s.strip() == _NO_HOMEWORK for s in content.find_all(string=True, recursive=False))
+
+
 def parse_homework_list(html: str) -> tuple[list[Assignment], str | None]:
     """The rows of a task list page and the href of the next archive page, if any."""
     soup = BeautifulSoup(html, "html.parser")
     logged_in(soup)
+    if _no_homework(soup):
+        return [], None
     table = soup.select_one("#content table.spis")
     if table is None or "Termin wykonania zadania" not in text(table.select_one("tr.naglowek")):
         raise LayoutError(_LIST_LAYOUT)

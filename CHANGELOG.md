@@ -3,6 +3,13 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Fixed
+- `list_homework` failed with "unknown layout" when there was no current homework.
+- `list_grades` with `final_only` failed with "unknown layout" when a teacher added a
+  justification to a final grade.
+
 ## [0.3.0] - 2026-12-14
 
 ### Added
