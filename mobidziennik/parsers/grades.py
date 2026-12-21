@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from typing import Any
 
 from bs4 import BeautifulSoup, Tag
@@ -97,6 +98,11 @@ def parse_grades(html: str) -> list[Grade]:
     return list(grades.values())
 
 
+def _is_justification(cells: Sequence[Tag]) -> bool:
+    """Whether a row is the teacher's note under a grade ("Uzasadnienie oceny: ...")."""
+    return len(cells) == 1 and text(cells[0]).startswith("Uzasadnienie oceny:")
+
+
 def parse_final_grades(html: str) -> list[ClassificationGrade]:
     """Final grades (oceny klasyfikacyjne) from /mobile/oceny?koncowe=true; `-` means none yet."""
     soup = BeautifulSoup(html, "html.parser")
@@ -112,7 +118,8 @@ def parse_final_grades(html: str) -> list[ClassificationGrade]:
         name = text(subject.select_one("span.word-break")) if subject else ""
         # The server leaves the last label cell unclosed, so html.parser nests the value cell
         # inside it: search all cells and take the label from the first one's own text only.
-        pairs = [row.find_all("td") for row in detail.select("table tr")]
+        rows = [row.find_all("td") for row in detail.select("table tr")]
+        pairs = [cells for cells in rows if not _is_justification(cells)]
         if not name or not pairs or any(len(cells) != 2 for cells in pairs):
             raise LayoutError(
                 "A final grades row has an unknown layout; the parser needs an update."

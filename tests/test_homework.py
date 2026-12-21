@@ -84,6 +84,30 @@ def test_login_page_and_unknown_layout_raise(parse) -> None:  # type: ignore[no-
         parse("<html><body><div id='content'></div></body></html>")
 
 
+EMPTY_LIST = """<div id="content"><a name="tresc"></a>
+<h1>Nowak Jan - najbliższe zadania domowe</h1>
+        Brak zadań domowych.
+</div>"""
+
+
+def test_no_homework_notice_is_an_empty_list() -> None:
+    assert parse_homework_list(EMPTY_LIST) == ([], None)
+
+
+@pytest.mark.parametrize(
+    "html",
+    [
+        EMPTY_LIST.replace("Brak zadań domowych.", ""),
+        EMPTY_LIST.replace("Brak zadań domowych.", "<table><tr><td>x</td></tr></table>"),
+        EMPTY_LIST.replace("</div>", "<table><tr><td>x</td></tr></table></div>"),
+    ],
+    ids=["no notice", "other table", "notice next to a table"],
+)
+def test_list_is_empty_only_when_the_notice_stands_alone(html: str) -> None:
+    with pytest.raises(MobiError, match="unknown layout"):
+        parse_homework_list(html)
+
+
 def test_list_row_without_an_id_is_a_layout_error() -> None:
     html = page("zadaniadomowe.html").replace('id_zadania="10189"', 'x="10189"', 1)
     assert html != page("zadaniadomowe.html")
